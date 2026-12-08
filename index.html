@@ -5170,7 +5170,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="1.9.97";
+const APP_VERSION="1.9.98";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -6695,7 +6695,18 @@ window.syncAndroidFcmToken = function(){
       await ensureSupabaseClient();
       if(!innovalSupabase)return;
       const {data:auth}=await innovalSupabase.auth.getSession();
-      const userId=auth?.session?.user?.id;
+      let userId=auth?.session?.user?.id;
+      if(!userId&&navigator.onLine!==false){
+        // Session lost and the saved credential no longer works (e.g. admin reset):
+        // send the user back to sign in with the temporary password.
+        const ss=await cloudSession();userId=ss?.user?.id;
+        if(!userId&&/invalid login credentials/i.test(String(window.__innovalLastCloudError||""))){
+          logout();
+          const le=document.getElementById("loginError");
+          if(le){le.textContent="Your password was reset by the admin. Sign in with the temporary password, then create your own.";le.style.display="block";}
+          return;
+        }
+      }
       if(!userId)return;
       const {data:record,error}=await innovalSupabase.from("app_users")
         .select("must_change_password").eq("auth_user_id",userId).maybeSingle();
