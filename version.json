@@ -1,5 +1,5 @@
 {
-  "version": "1.9.89",
+  "version": "1.9.90",
   "url": "https://ebrahimemary93.github.io/Innoval-Field-Visit/Innoval-Field-Visit.apk",
-  "notes": "Colour HTML report email (desktop); compact expandable Customer List."
+  "notes": "Fixed Excel \"problem with some content\" error; layout adapts to small phones, tablets and large screens."
 }
