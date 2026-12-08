@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en"><head>
+<style id="ib-boot">html:not(.ib-ready) #loginScreen,html:not(.ib-ready) #appShell{visibility:hidden!important}</style><script>(function(){function r(){document.documentElement.classList.add("ib-ready")}document.addEventListener("DOMContentLoaded",function(){setTimeout(r,60)});setTimeout(r,8000)})();</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#063b91">
 <title>Innoval | Field Visit</title>
@@ -1587,23 +1588,23 @@ window.addEventListener('load',function(){setTimeout(hide,Math.max(0,1300-(Date.
   <div class="hx-hero">
     <div class="hx-greet">
       <div class="hx-avatar" id="hxAvatar"><svg class="ix" aria-hidden="true"><use href="#ix-user"/></svg></div>
-      <div class="hx-hello"><h1 id="homeGreeting">Hi</h1><p id="hxRole">Field Force</p><label class="hx-date" id="hxDateChip"><span class="hx-date-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14" r="1.2"/><circle cx="12" cy="14" r="1.2"/><circle cx="15.5" cy="14" r="1.2"/></svg></span><span class="hx-date-txt" id="hxDateTxt">Today</span><svg class="hx-date-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><input type="date" id="hxDateInput" aria-label="Choose day"></label></div>
+      <div class="hx-hello"><h1 id="homeGreeting">Hi</h1><p id="hxRole">Field Force</p></div><label class="hx-date" id="hxDateChip"><span class="hx-date-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14" r="1.2"/><circle cx="12" cy="14" r="1.2"/><circle cx="15.5" cy="14" r="1.2"/></svg></span><span class="hx-date-txt"><small id="hxDateSub">Today</small><b id="hxDateTxt">8 Dec</b></span><svg class="hx-date-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><input type="date" id="hxDateInput" aria-label="Choose day"></label>
     </div>
   </div>
   <div class="hx-kpis">
     <button type="button" class="hx-kpi" onclick="openVisits()">
-      <div class="hx-kpi-top"><span class="hx-kpi-ic"><svg class="ix" aria-hidden="true"><use href="#ix-pin"/></svg></span><span class="hx-kpi-label" id="hxTodayLabel">Today's Visits</span></div>
+      <div class="hx-kpi-top"><span class="hx-kpi-ic"><svg class="ix" aria-hidden="true"><use href="#ix-pin"/></svg></span><span class="hx-kpi-label" id="hxTodayLabel">Visits</span></div>
       <div class="hx-kpi-val"><b id="heroToday">0</b><small id="hxTodayOf"></small></div>
       <div class="hx-bar" id="hxTodayBarWrap"><i id="hxTodayBar"></i></div>
       <div class="hx-kpi-sub" id="hxTodaySub"></div>
     </button>
     <button type="button" class="hx-kpi" onclick="openCustomerCards()">
-      <div class="hx-kpi-top"><span class="hx-kpi-ic"><svg class="ix" aria-hidden="true"><use href="#ix-team"/></svg></span><span class="hx-kpi-label">Total Customers</span></div>
+      <div class="hx-kpi-top"><span class="hx-kpi-ic"><svg class="ix" aria-hidden="true"><use href="#ix-team"/></svg></span><span class="hx-kpi-label">Customers</span></div>
       <div class="hx-kpi-val"><b id="hxCustomers">0</b></div>
       <div class="hx-kpi-sub">Assigned to you</div>
     </button>
     <button type="button" class="hx-kpi" onclick="openDashboard()">
-      <div class="hx-kpi-top"><span class="hx-kpi-ic"><svg class="ix" aria-hidden="true"><use href="#ix-target"/></svg></span><span class="hx-kpi-label">Monthly Achievement</span></div>
+      <div class="hx-kpi-top"><span class="hx-kpi-ic"><svg class="ix" aria-hidden="true"><use href="#ix-target"/></svg></span><span class="hx-kpi-label">This Month</span></div>
       <div class="hx-kpi-val"><b id="hxAch">0%</b><span class="hx-trend" id="hxTrend">↗</span></div>
       <div class="hx-kpi-sub" id="hxAchSub"></div>
     </button>
@@ -5061,7 +5062,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="1.9.84";
+const APP_VERSION="1.9.85";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -7000,6 +7001,79 @@ body.drawer-open #bottomNav.bn5,body:has(#modal.forced-pw.open) #bottomNav.bn5{z
 .hx-date-chev{width:18px;height:18px;fill:none;stroke:#0a5bd0;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;margin-left:8px;flex:0 0 18px}
 .hx-date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;cursor:pointer;font-size:16px}
 .hx-date input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;opacity:0}
+
+#ibUpdating{position:fixed;inset:0;z-index:2147483000;background:#eef6ff url(splash-bg.webp) center bottom/cover no-repeat;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .25s ease}
+#ibUpdating.on{opacity:1}
+#ibUpdating .ibu-in{display:flex;flex-direction:column;align-items:center;gap:14px;color:#12305e;font-family:inherit}
+#ibUpdating img{width:min(210px,56vw)}
+#ibUpdating b{font-size:15px}#ibUpdating small{font-size:12px;color:#5a6f8f}
+#ibUpdating .ibu-bar{width:140px;height:4px;border-radius:4px;background:rgba(10,90,200,.15);overflow:hidden}
+#ibUpdating .ibu-bar i{display:block;width:40%;height:100%;border-radius:4px;background:#0a6fd6;animation:ibu 1.1s ease-in-out infinite}
+@keyframes ibu{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+
+/* ===== v1.9.85 Home re-arrangement (calmer layout) ===== */
+#homeScreen .hx-hero{padding-bottom:14px!important}
+#homeScreen .hx-greet{display:flex!important;align-items:center!important;gap:12px!important}
+#homeScreen .hx-avatar{width:50px!important;height:50px!important;flex:0 0 50px}
+#homeScreen .hx-hello{flex:1;min-width:0}
+#homeScreen .hx-hello h1{font-size:22px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#homeScreen .hx-hello p{font-size:13px!important;margin-top:1px!important}
+#homeScreen .hx-date{margin:0!important;padding:6px 8px 6px 7px!important;gap:7px!important;border-radius:14px!important;flex:0 0 auto;align-self:center;box-shadow:0 4px 12px rgba(10,80,170,.10)!important;background:rgba(255,255,255,.95)!important}
+#homeScreen .hx-date-ic{width:30px!important;height:30px!important;flex:0 0 30px!important;border-radius:9px!important}
+#homeScreen .hx-date-txt{display:flex;flex-direction:column;line-height:1.1}
+#homeScreen .hx-date-txt small{font-size:10.5px;font-weight:700;color:#5a6f8f;text-transform:uppercase;letter-spacing:.3px}
+#homeScreen .hx-date-txt b{font-size:14px;font-weight:800;color:#12305e}
+#homeScreen .hx-date-chev{margin-left:2px!important;width:15px!important;height:15px!important}
+/* KPIs: one calm card with three columns */
+#homeScreen .hx-kpis{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:0!important;background:#fff!important;border:1px solid #e4edf8!important;border-radius:20px!important;box-shadow:0 8px 24px rgba(10,60,140,.07)!important;padding:4px 0!important;overflow:hidden}
+#homeScreen .hx-kpi{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:12px 10px!important;min-height:0!important;position:relative;text-align:left}
+#homeScreen .hx-kpi+.hx-kpi::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:#e7eef8}
+#homeScreen .hx-kpi-top{gap:6px!important;margin-bottom:6px!important}
+#homeScreen .hx-kpi-ic{width:22px!important;height:22px!important}
+#homeScreen .hx-kpi-label{font-size:11.5px!important;color:#5a6f8f!important;font-weight:700!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#homeScreen .hx-kpi-val b{font-size:26px!important}
+#homeScreen .hx-kpi-sub{font-size:10.5px!important;color:#8090a8!important;margin-top:2px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Quick actions: no extra box, just clean tiles */
+#homeScreen .hx-actions{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;gap:10px!important;margin-top:14px!important}
+#homeScreen .hx-actions button{background:#fff!important;border:1px solid #e4edf8!important;border-radius:18px!important;box-shadow:0 4px 14px rgba(10,60,140,.06)!important;padding:12px 4px 10px!important;min-height:0!important;gap:6px!important}
+#homeScreen .hx-actions button b{font-size:11.5px!important;font-weight:700!important;line-height:1.2}
+#homeScreen .hx-act-ic{width:42px!important;height:42px!important}
+#homeScreen .hx-row{margin-top:14px!important;gap:14px!important}
+#homeScreen .hx-card{border-radius:20px!important;box-shadow:0 8px 24px rgba(10,60,140,.06)!important;border:1px solid #e4edf8!important}
+#homeScreen .hx-card-head h3{font-size:16px!important}
+#homeScreen .hx-donut{width:96px!important;height:96px!important}
+#homeScreen .hx-donut-c b{font-size:24px!important}
+
+/* ===== v1.9.85 One-tap calendar ===== */
+input[type="date"][data-ibro]{cursor:pointer;caret-color:transparent}
+#ibCal{position:fixed;inset:0;z-index:2147480000;background:rgba(6,26,58,.42);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px}
+#ibCal.open{display:flex;animation:dlgFade .15s ease}
+#ibCal .ibc-box{width:min(360px,100%);background:#fff;border-radius:22px;box-shadow:0 28px 70px rgba(6,30,80,.30);padding:16px 14px 12px;animation:dlgIn .2s cubic-bezier(.2,.85,.25,1)}
+#ibCal .ibc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+#ibCal .ibc-title{font-size:17px;color:#12305e;font-weight:800}
+#ibCal .ibc-nav{width:40px;height:40px;border-radius:50%;border:0;background:#eef4fc;color:#0a4fb8;font-size:24px;font-weight:700;line-height:1;cursor:pointer}
+#ibCal .ibc-nav:disabled{opacity:.3}
+#ibCal .ibc-wd,#ibCal .ibc-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+#ibCal .ibc-wd span{font-size:11.5px;font-weight:800;color:#7a8aa3;padding:4px 0}
+#ibCal .ibc-day{aspect-ratio:1/1;border:0;border-radius:12px;background:transparent;font-size:15px;font-weight:700;color:#12305e;cursor:pointer}
+#ibCal .ibc-day:hover{background:#eef4fc}
+#ibCal .ibc-day.now{box-shadow:inset 0 0 0 2px #0a6fd6;color:#0a4fb8}
+#ibCal .ibc-day.sel{background:linear-gradient(135deg,#0a4fb8,#1597e5);color:#fff;box-shadow:0 6px 14px rgba(10,90,200,.3)}
+#ibCal .ibc-day:disabled{color:#c3cddb;cursor:default;background:transparent;box-shadow:none}
+#ibCal .ibc-foot{display:flex;gap:8px;margin-top:12px}
+#ibCal .ibc-foot button{flex:1;border:1px solid #d6e2f1;background:#fff;border-radius:12px;padding:10px;font-weight:800;color:#0a4fb8;cursor:pointer}
+#ibCal .ibc-foot .ibc-today{background:#0a6fd6;color:#fff;border-color:#0a6fd6}
+#ibCal .ibc-foot button:disabled{opacity:.4}
+
+/* ===== v1.9.85 Home: date under the photo, cards lower ===== */
+#homeScreen .hx-greet{flex-wrap:wrap!important;row-gap:12px!important}
+#homeScreen .hx-date{order:3;flex-basis:auto;margin:0!important;align-self:flex-start}
+#homeScreen .hx-date-txt{flex-direction:row!important;align-items:baseline;gap:6px}
+#homeScreen .hx-date-txt small{font-size:11px}
+#homeScreen .hx-date-txt b{font-size:14.5px}
+#homeScreen .hx-hero{padding-bottom:26px!important}
+#homeScreen .hx-kpis{margin-top:10px!important}
+#homeScreen .hx-greet::after{content:"";order:2;flex-basis:100%;height:0}
 </style>
 <div id="v13OfflineBanner" class="v13-offline-banner" role="status" aria-live="polite">
   <div class="v13-offline-icon">📴</div><div><b>Offline Mode</b><small>No Internet connection. Your saved data remains available locally and new changes will be queued for Cloud synchronization.</small></div>
@@ -8892,7 +8966,7 @@ async function loadFieldMonitor(){const out=$('monitorResult');if(!out||!isDataC
       if(!$('hxKpiGuard')&&!document.querySelector('.hx-kpis'))return;
       const p=profile();if(!p||!p.rep)return;
       const realT=today();let t=(window.__hxDate&&window.__hxDate<=realT)?window.__hxDate:realT;const m=realT.slice(0,7);
-      try{const di=$('hxDateInput');if(di){di.max=realT;if(di.value!==t)di.value=t;}const dd=new Date(t+'T00:00:00'),wd=dd.toLocaleDateString('en-GB',{weekday:'short'}),mo=dd.toLocaleDateString('en-GB',{month:'short'});const yd=new Date(realT+'T00:00:00');yd.setDate(yd.getDate()-1);const ys=yd.getFullYear()+'-'+String(yd.getMonth()+1).padStart(2,'0')+'-'+String(yd.getDate()).padStart(2,'0');const pre=t===realT?'Today, ':(t===ys?'Yesterday, ':'');$('hxDateTxt').textContent=pre+wd+' '+dd.getDate()+' '+mo+' '+dd.getFullYear();$('hxTodayLabel').textContent=t===realT?"Today's Visits":(t===ys?"Yesterday's Visits":'Visits on '+dd.getDate()+' '+mo);}catch(e){}
+      try{const di=$('hxDateInput');if(di){di.max=realT;if(di.value!==t)di.value=t;}const dd=new Date(t+'T00:00:00'),wd=dd.toLocaleDateString('en-GB',{weekday:'short'}),mo=dd.toLocaleDateString('en-GB',{month:'short'});const yd=new Date(realT+'T00:00:00');yd.setDate(yd.getDate()-1);const ys=yd.getFullYear()+'-'+String(yd.getMonth()+1).padStart(2,'0')+'-'+String(yd.getDate()).padStart(2,'0');const pre=t===realT?'Today, ':(t===ys?'Yesterday, ':'');$('hxDateTxt').textContent=wd+', '+dd.getDate()+' '+mo+' '+dd.getFullYear();$('hxDateSub').textContent=t===realT?'Today':(t===ys?'Yesterday':'');$('hxDateSub').style.display=(t===realT||t===ys)?'':'none';$('hxTodayLabel').textContent=t===realT?"Visits":(t===ys?"Yesterday":dd.getDate()+' '+mo);}catch(e){}
       const mine=visits().filter(v=>v.rep===p.rep);
       const plans=weeklyPlanRows().filter(x=>x.rep===p.rep);
       // Greeting
@@ -8908,7 +8982,7 @@ async function loadFieldMonitor(){const out=$('monitorResult');if(!out||!isDataC
       $('hxTodayOf').textContent=plannedToday?' / '+plannedToday:'';
       $('hxTodayBarWrap').style.display=plannedToday?'':'none';
       $('hxTodayBar').style.width=plannedToday?Math.min(100,Math.round(todayCount*100/plannedToday))+'%':'0';
-      $('hxTodaySub').textContent=plannedToday?(t===realT?'planned today':'planned that day'):(t===realT?'No plan for today':'No plan that day');
+      $('hxTodaySub').textContent=plannedToday?(t===realT?'planned today':'planned'):(t===realT?'Today':'No plan');
       // Customers
       let cust=0;try{cust=customerListData().length}catch(e){}
       $('hxCustomers').textContent=cust;
@@ -8919,7 +8993,7 @@ async function loadFieldMonitor(){const out=$('monitorResult');if(!out||!isDataC
       const dayOfMonth=Number(t.slice(8,10)),daysInMonth=new Date(Number(t.slice(0,4)),Number(t.slice(5,7)),0).getDate();
       const onTrack=monthCount>=MONTHLY_TARGET*dayOfMonth/daysInMonth;
       const tr=$('hxTrend');tr.textContent=onTrack?'↗':'↘';tr.classList.toggle('down',!onTrack);
-      $('hxAchSub').textContent=monthCount+' / '+MONTHLY_TARGET+' visits this month';
+      $('hxAchSub').textContent=monthCount+' of '+MONTHLY_TARGET+' visits';
       // Week overview (Saturday → Friday)
       const wk=weeklyCurrentRange();
       const weekVisits=mine.filter(v=>v.date>=wk.start&&v.date<=wk.end);
@@ -8962,7 +9036,7 @@ nav.addEventListener("click",function(e){
 <script id="v1983-home-date">(function(){var i=document.getElementById('hxDateInput'),c=document.getElementById('hxDateChip');if(!i)return;
 function rerender(){try{if(typeof window.renderHomeX==='function')window.renderHomeX();else if(typeof update==='function')update()}catch(e){}}
 i.addEventListener('change',function(){window.__hxDate=i.value||'';rerender()});
-c&&c.addEventListener('click',function(e){if(e.target!==i&&typeof i.showPicker==='function'){try{i.showPicker();e.preventDefault()}catch(_){}}});
+
 })();</script>
 <script id="v1984-auto-update">
 /* Automatic updates: when a newer version is published, the app refreshes
@@ -8985,7 +9059,11 @@ c&&c.addEventListener('click',function(e){if(e.target!==i&&typeof i.showPicker==
     var key="innovalAutoUpdateTried_"+v;
     if(sessionStorage.getItem(key))return; // never loop on the same version
     sessionStorage.setItem(key,"1");
-    try{typeof toast==="function"&&toast("Updating to version "+v+" …")}catch(e){}
+    try{
+      var o=document.createElement("div");o.id="ibUpdating";
+      o.innerHTML='<div class="ibu-in"><img src="innoval-logo-blue.png" alt="Innoval"><div class="ibu-bar"><i></i></div><b>Updating to the latest version…</b><small>v'+v+'</small></div>';
+      document.body.appendChild(o);requestAnimationFrame(function(){o.classList.add("on")});
+    }catch(e){}
     setTimeout(function(){
       if(isFile){location.replace(LOADER);return}
       var go=function(){location.reload()};
@@ -9031,6 +9109,59 @@ c&&c.addEventListener('click',function(e){if(e.target!==i&&typeof i.showPicker==
   window.addEventListener("online",function(){check(true)});
   // When a window is closed, apply a waiting update.
   if(typeof window.closeModal==="function"){var cm=window.closeModal;window.closeModal=function(){var r=cm.apply(this,arguments);if(pendingVersion)setTimeout(function(){apply(pendingVersion)},600);return r}}
+})();
+</script>
+<script id="v1985-one-tap-calendar">
+/* One-tap calendar for every date field: tapping a day applies it at once
+   (no OK button). The native picker is replaced; onchange handlers still run. */
+(function(){
+  var WD=["Sat","Sun","Mon","Tue","Wed","Thu","Fri"];
+  var MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+  function parse(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||"");return m?new Date(+m[1],+m[2]-1,+m[3]):null}
+  var ov,cur,view;
+  function build(){
+    ov=document.createElement("div");ov.id="ibCal";ov.innerHTML='<div class="ibc-box" role="dialog" aria-label="Choose date"><div class="ibc-head"><button type="button" class="ibc-nav" data-n="-1" aria-label="Previous month">‹</button><b class="ibc-title"></b><button type="button" class="ibc-nav" data-n="1" aria-label="Next month">›</button></div><div class="ibc-wd">'+WD.map(function(w){return"<span>"+w+"</span>"}).join("")+'</div><div class="ibc-grid"></div><div class="ibc-foot"><button type="button" class="ibc-today">Today</button><button type="button" class="ibc-clear">Clear</button><button type="button" class="ibc-close">Close</button></div></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener("click",function(e){
+      if(e.target===ov)return close();
+      var n=e.target.closest(".ibc-nav");if(n){view.setMonth(view.getMonth()+(+n.dataset.n));render();return}
+      var d=e.target.closest(".ibc-day");if(d&&!d.disabled){pick(d.dataset.v);return}
+      if(e.target.closest(".ibc-today")){var t=iso(new Date());if(ok(t))pick(t);return}
+      if(e.target.closest(".ibc-clear")){pick("");return}
+      if(e.target.closest(".ibc-close"))close();
+    });
+  }
+  function ok(v){if(!cur)return false;if(cur.min&&v<cur.min)return false;if(cur.max&&v>cur.max)return false;return true}
+  function render(){
+    ov.querySelector(".ibc-title").textContent=MN[view.getMonth()]+" "+view.getFullYear();
+    var first=new Date(view.getFullYear(),view.getMonth(),1),off=(first.getDay()+1)%7,days=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
+    var sel=cur.value,today=iso(new Date()),h="";
+    for(var i=0;i<off;i++)h+="<span></span>";
+    for(var d=1;d<=days;d++){var v=iso(new Date(view.getFullYear(),view.getMonth(),d));
+      h+='<button type="button" class="ibc-day'+(v===sel?" sel":"")+(v===today?" now":"")+'" data-v="'+v+'"'+(ok(v)?"":" disabled")+">"+d+"</button>";}
+    ov.querySelector(".ibc-grid").innerHTML=h;
+    var pm=new Date(view.getFullYear(),view.getMonth(),0),nm=new Date(view.getFullYear(),view.getMonth()+1,1);
+    ov.querySelector('[data-n="-1"]').disabled=!!(cur.min&&iso(pm)<cur.min);
+    ov.querySelector('[data-n="1"]').disabled=!!(cur.max&&iso(nm)>cur.max);
+    ov.querySelector(".ibc-clear").style.display=cur.required?"none":"";
+    ov.querySelector(".ibc-today").disabled=!ok(today);
+  }
+  function open(inp){
+    if(!ov)build();cur=inp;view=parse(inp.value)||parse(inp.max&&iso(new Date())>inp.max?inp.max:"")||new Date();view=new Date(view.getFullYear(),view.getMonth(),1);
+    render();ov.classList.add("open");
+  }
+  function close(){if(ov)ov.classList.remove("open");cur=null}
+  function pick(v){var inp=cur;close();if(!inp)return;if(inp.value!==v){inp.value=v;inp.dispatchEvent(new Event("input",{bubbles:true}));inp.dispatchEvent(new Event("change",{bubbles:true}))}}
+  function prep(inp){if(inp.dataset.ibcal)return;inp.dataset.ibcal="1";if(!inp.readOnly){inp.readOnly=true;inp.dataset.ibro="1"}}
+  function scan(root){(root.querySelectorAll?root:document).querySelectorAll('input[type="date"]').forEach(prep)}
+  document.addEventListener("click",function(e){var inp=e.target.closest&&e.target.closest('input[type="date"]');if(!inp||inp.disabled)return;if(inp.dataset.ibcal&&!inp.dataset.ibro)return;e.preventDefault();open(inp)},true);
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&ov&&ov.classList.contains("open"))close();var inp=e.target;if(inp&&inp.dataset&&inp.dataset.ibro&&(e.key==="Enter"||e.key===" ")){e.preventDefault();open(inp)}},true);
+  // keep "required" working for read-only date fields
+  document.addEventListener("submit",function(e){var bad=[].slice.call(e.target.querySelectorAll('input[type="date"][required]')).filter(function(i){return !i.value})[0];if(bad){e.preventDefault();e.stopImmediatePropagation();try{toast("Please choose a date")}catch(_){};open(bad)}},true);
+  scan(document);
+  new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1){if(n.matches&&n.matches('input[type="date"]'))prep(n);else if(n.querySelector&&n.querySelector('input[type="date"]'))scan(n)}})})}).observe(document.body,{childList:true,subtree:true});
+  window.innovalOpenCalendar=open;
 })();
 </script>
 </body></html>
