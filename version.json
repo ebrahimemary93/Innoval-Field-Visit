@@ -1,5 +1,5 @@
 {
-  "version": "1.9.76",
+  "version": "1.9.77",
   "url": "https://github.com/ebrahimemary93/Innoval-Field-Visit/releases/latest/download/Innoval-Field-Visit.apk",
-  "notes": "Innoval Field Visit v1.9.76: unique visit IDs, Send Report email with summary body and attached Excel, new splash, login and icons."
+  "notes": "Innoval Field Visit v1.9.77: change password verified with Supabase, first-login screen fixed, buttons no longer blocked by notifications, Send Report sharing fixed on iPhone and mobile."
 }
