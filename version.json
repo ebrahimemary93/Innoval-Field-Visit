@@ -1,5 +1,5 @@
 {
-  "version": "1.9.90",
+  "version": "1.9.91",
   "url": "https://ebrahimemary93.github.io/Innoval-Field-Visit/Innoval-Field-Visit.apk",
-  "notes": "Fixed Excel \"problem with some content\" error; layout adapts to small phones, tablets and large screens."
+  "notes": "Customer Type list in Arabic only."
 }
