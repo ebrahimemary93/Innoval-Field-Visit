@@ -1688,6 +1688,17 @@ window.addEventListener('load',function(){setTimeout(hide,Math.max(0,1300-(Date.
 <main class="content"><div class="welcome page-with-close"><div><h1>Record a New Visit</h1><p>Fast, simple and standardized field visit registration.</p></div><button class="page-close" type="button" onclick="closeVisitPage()" aria-label="Back to Home">✕</button></div>
 <section class="card"><div class="card-head"><h2>▣ &nbsp; Visit Details</h2><span id="todayLabel"></span></div>
 <form class="form" id="visitForm">
+<div class="qv" id="qv">
+ <div class="qv-card">
+  <div class="qv-h"><span class="qv-step">1</span><b>Customer</b><button type="button" class="qv-date" id="qvDate" onclick="qvPickDate()"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><span id="qvDateTxt">Today</span></button></div>
+  <div id="qvSelected" hidden></div>
+  <div id="qvPick">
+   <div class="qv-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="qvSearch" type="search" placeholder="Search customer name…" autocomplete="off"></div>
+   <div id="qvLists"></div>
+   <button type="button" class="qv-new" onclick="qvNewCustomer()">+ New customer</button>
+  </div>
+ </div>
+</div>
 <div class="visit-section vs-blue">
   <div class="visit-section-head"><div class="section-art art-calendar">▣</div><div><span>STEP 01</span><h3>Visit & Customer</h3><p>Start with the visit date and customer.</p></div></div>
   <div class="section-grid">
@@ -5129,7 +5140,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="1.9.93";
+const APP_VERSION="1.9.94";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -7196,6 +7207,60 @@ body.drawer-open #bottomNav.bn5,body:has(#modal.forced-pw.open) #bottomNav.bn5{z
 .modal.open{padding-top:calc(var(--ib-hdr,70px) + 10px)!important;padding-bottom:calc(84px + env(safe-area-inset-bottom))!important;align-items:center!important}
 .modal.open:not(:has(.monitor-dashboard)) .modal-box{max-height:calc((100dvh - var(--ib-hdr,70px) - 104px - env(safe-area-inset-bottom)) / var(--ib-z,1))!important;margin-top:0!important;margin-bottom:0!important}
 .modal.open .modal-head{position:sticky;top:0;z-index:5;background:inherit}
+
+/* ===== v1.9.94 Quick Visit ===== */
+#visitForm .vs-blue:not(.attendance-final) .visit-section-head,#visitForm .vs-blue:not(.attendance-final) .field:not(.qv-keep){display:none!important}
+#visitForm .vs-blue:not(.attendance-final):not(:has(.qv-keep)){display:none!important}
+.qv-card{background:#fff;border:1px solid #dbe7f6;border-radius:18px;padding:14px;margin:0 0 14px;box-shadow:0 6px 18px rgba(10,80,170,.06)}
+.qv-h{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+.qv-h b{flex:1;font-size:16px;color:#12305e}
+.qv-step{width:26px;height:26px;border-radius:9px;background:#0a5bd0;color:#fff;font-weight:800;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+.qv-date{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:11px;border:1px solid #d7e6fb;background:#f3f8ff;color:#0a4fb8;font-weight:800;font-size:12.5px;cursor:pointer}
+.qv-date svg{width:16px;height:16px;fill:none;stroke:#0a5bd0;stroke-width:1.9;stroke-linecap:round}
+.qv-search{position:relative}
+.qv-search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:none;stroke:#7a8aa3;stroke-width:2;stroke-linecap:round}
+.qv-search input{width:100%;height:48px;border:1px solid #d6e2f4;border-radius:14px;padding:0 14px 0 40px!important;font-size:16px;background:#f8fbff;box-sizing:border-box}
+.qv-sub{font-size:11px;font-weight:800;color:#7a8aa3;text-transform:uppercase;letter-spacing:.5px;margin:13px 2px 7px}
+.qv-chips{display:flex;flex-wrap:wrap;gap:7px}
+.qv-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:38px;padding:6px 12px;border-radius:12px;border:1px solid #d7e6fb;background:#fff;color:#12305e;font-size:13.5px;font-weight:700;cursor:pointer;text-align:start}
+.qv-chip.plan{border-color:#bfe3c9;background:#f2fbf4}
+.qv-chip i{font-style:normal;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;background:#e3f4e8;color:#1e7b34}
+.qv-chip.done{opacity:.55}
+.qv-res{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto}
+.qv-row{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid #e3ecf7;border-radius:12px;background:#fff;cursor:pointer;text-align:start;width:100%}
+.qv-row b{display:block;font-size:14px;color:#12305e}.qv-row small{display:block;font-size:11.5px;color:#7a8aa3}
+.qv-empty{font-size:12.5px;color:#7a8aa3;padding:8px 2px}
+.qv-new{width:100%;height:42px;margin-top:12px;border-radius:12px;border:1.5px dashed #b9cfee;background:#f8fbff;color:#0a4fb8;font-weight:800;font-size:13.5px;cursor:pointer}
+.qv-sel{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:14px;background:linear-gradient(135deg,#f3f8ff,#eef9f6);border:1px solid #cfe2f8}
+.qv-av{flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:#0a5bd0;color:#fff;font-weight:800;font-size:18px;display:inline-flex;align-items:center;justify-content:center}
+.qv-sel-t{flex:1;min-width:0}.qv-sel-t b{display:block;font-size:15.5px;color:#12305e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qv-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.qv-tag{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:8px;background:#fff;color:#40526e;border:1px solid #dbe7f6}
+.qv-tag.pl{background:#e3f4e8;color:#1e7b34;border-color:#bfe3c9}.qv-tag.np{background:#fff1dc;color:#b45309;border-color:#f6d9a8}
+.qv-change{flex:0 0 auto;height:32px;padding:0 11px;border-radius:10px;border:1px solid #cfe2f8;background:#fff;color:#0a4fb8;font-weight:800;font-size:12px;cursor:pointer}
+/* collapsed customer details */
+.qv-prof-sum{display:none;align-items:center;gap:10px;padding:10px 12px;border-radius:13px;background:#fff;border:1px solid #d4efe9;margin-top:6px}
+.qv-prof-sum span{flex:1;font-size:12.5px;color:#33435e;line-height:1.5}.qv-prof-sum b{color:#12305e}
+.qv-prof-sum button{flex:0 0 auto;height:32px;padding:0 12px;border-radius:10px;border:1px solid #cdeee9;background:#f1fbf9;color:#0e8f8a;font-weight:800;font-size:12px;cursor:pointer}
+.visit-section.qv-collapsed .qv-prof-sum{display:flex}
+.visit-section.qv-collapsed>.section-grid{display:none!important}
+/* objective chips */
+.qv-obj{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.qv-obj button{display:flex;align-items:center;gap:9px;min-height:50px;padding:8px 11px;border-radius:13px;border:1.5px solid #e2dbf6;background:#fff;color:#12305e;font-size:12.5px;font-weight:700;text-align:start;cursor:pointer;line-height:1.25}
+.qv-obj button span{flex:0 0 30px;width:30px;height:30px;border-radius:9px;background:#f3effc;display:inline-flex;align-items:center;justify-content:center;font-size:16px}
+.qv-obj button.on{border-color:#7a4fd0;background:#f8f5ff;box-shadow:0 4px 12px rgba(122,79,208,.15)}
+.qv-obj button.on span{background:#7a4fd0;filter:none}
+#visitForm .qv-objfield-hidden{display:none!important}
+/* product chips */
+.qv-prod{display:flex;flex-wrap:wrap;gap:7px;margin:2px 0 8px}
+.qv-prod button{min-height:38px;padding:6px 12px;border-radius:12px;border:1.5px solid #f2dcb4;background:#fff;color:#12305e;font-size:13px;font-weight:700;cursor:pointer}
+.qv-prod button.on{border-color:#d68a15;background:#fff6e6;color:#8a4b00}
+.qv-prod button.on::before{content:"✓ ";font-weight:900}
+.qv-prod button.more{border-style:dashed;color:#b45309}
+/* next visit quick */
+.qv-next{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.qv-next button{height:34px;padding:0 12px;border-radius:10px;border:1px solid #d7e6fb;background:#fff;color:#0a4fb8;font-weight:800;font-size:12px;cursor:pointer}
+.qv-next button.on{background:#0a5bd0;border-color:#0a5bd0;color:#fff}
 #ibUpdating{position:fixed;inset:0;z-index:2147483000;background:#eef6ff url(splash-bg.webp) center bottom/cover no-repeat;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .25s ease}
 #ibUpdating.on{opacity:1}
 #ibUpdating .ibu-in{display:flex;flex-direction:column;align-items:center;gap:14px;color:#12305e;font-family:inherit}
@@ -9359,4 +9424,117 @@ i.addEventListener('change',function(){window.__hxDate=i.value||'';rerender()});
 })();
 </script>
 <script id="v1990-fit">(function(){function f(){var t=document.querySelector('.top');if(t&&t.offsetHeight)document.documentElement.style.setProperty('--ib-hdr',t.offsetHeight+'px')}f();addEventListener('resize',f);addEventListener('orientationchange',function(){setTimeout(f,300)});document.addEventListener('DOMContentLoaded',f);setTimeout(f,800)})();</script>
+<script id="v1994-quick-visit">(function(){
+ const $$=id=>document.getElementById(id);
+ const norm=t=>String(t||'').trim().toLowerCase();
+ let cur='';
+ const vd=()=>($$('visitDate')&&$$('visitDate').value)||today();
+ function fire(el,t){if(el)el.dispatchEvent(new Event(t||'change',{bubbles:true}))}
+ function areaOk(row){const a=$$('area')?.value||'';return !a||a==='A00'||String(row.areaId||'')===String(a)}
+ function pool(){const a=$$('area')?.value||'';return customerListData().filter(c=>!a||isAdminUser()||!c.areaId||c.areaId===a)}
+ function planRows(){try{return plannedRowsForCurrentUser().filter(r=>r.date===vd()&&areaOk(r))}catch(e){return []}}
+ function myVisits(){const rep=profile().rep;return visits().filter(v=>v.rep===rep)}
+ function dateTxt(){const d=vd(),t=today();const y=new Date(Date.now()-864e5).toISOString().slice(0,10);if(d===t)return 'Today';if(d===y)return 'Yesterday';try{return new Date(d+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short'})}catch(e){return d}}
+ function chip(name,cls,tag){return '<button type="button" class="qv-chip '+(cls||'')+'" data-n="'+esc(name)+'">'+esc(name)+(tag?'<i>'+tag+'</i>':'')+'</button>'}
+ function renderLists(){
+  const box=$$('qvLists');if(!box)return;$$('qvDateTxt').textContent=dateTxt();
+  const q=norm($$('qvSearch')?.value);
+  if(q){const rows=pool().filter(c=>norm(c.name).includes(q)||norm(c.area).includes(q)||norm(c.gov).includes(q)).slice(0,40);
+   box.innerHTML=rows.length?'<div class="qv-sub">Results</div><div class="qv-res">'+rows.map(c=>'<button type="button" class="qv-row" data-n="'+esc(c.name)+'"><span class="qv-av" style="flex-basis:34px;width:34px;height:34px;font-size:14px;border-radius:10px">'+esc(String(c.name||'?').trim().charAt(0))+'</span><span><b>'+esc(c.name)+'</b><small>'+esc(c.area||'—')+' · '+esc(c.gov||'—')+'</small></span></button>').join('')+'</div>':'<div class="qv-empty">No customer found. Use “+ New customer”.</div>';return}
+  const done=new Set(myVisits().filter(v=>v.date===vd()).map(v=>norm(v.customer)));
+  const plan=planRows();let h='';
+  if(plan.length)h+='<div class="qv-sub">Planned for '+esc(dateTxt())+'</div><div class="qv-chips">'+plan.map(r=>chip(r.customer,'plan'+(done.has(norm(r.customer))?' done':''),done.has(norm(r.customer))?'✓ done':'Plan')).join('')+'</div>';
+  const names=new Set(pool().map(c=>norm(c.name)));const seen=new Set(plan.map(r=>norm(r.customer)));const rec=[];
+  myVisits().slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).forEach(v=>{const k=norm(v.customer);if(k&&!seen.has(k)&&names.has(k)&&rec.length<8){seen.add(k);rec.push(v.customer)}});
+  if(rec.length)h+='<div class="qv-sub">Recent customers</div><div class="qv-chips">'+rec.map(n=>chip(n)).join('')+'</div>';
+  if(!h)h='<div class="qv-empty">Search for the customer above.</div>';
+  box.innerHTML=h;
+ }
+ function renderSel(){
+  const sel=$$('qvSelected'),pick=$$('qvPick');if(!sel)return;
+  if(!cur){sel.hidden=true;pick.hidden=false;return}
+  const c=customerListData().find(x=>x.name===cur)||{};const planned=$$('visitType')?.value==='Planned';
+  sel.innerHTML='<div class="qv-sel"><span class="qv-av">'+esc(String(cur).trim().charAt(0))+'</span><div class="qv-sel-t"><b>'+esc(cur)+'</b><div class="qv-tags"><span class="qv-tag '+(planned?'pl':'np')+'">'+(planned?'Planned':'Not Planned')+'</span>'+(c.area?'<span class="qv-tag">'+esc(c.area)+'</span>':'')+(c.potential?'<span class="qv-tag">'+esc(c.potential)+'</span>':'')+'</div></div><button type="button" class="qv-change" onclick="qvChange()">Change</button></div>';
+  sel.hidden=false;pick.hidden=true;
+ }
+ function lastVisitOf(name){return myVisits().filter(v=>v.customer===name).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0]||null}
+ function applyProfile(name){
+  const c=customerListData().find(x=>x.name===name);
+  if(c){if($$('type')&&c.type&&c.type!=='Other')$$('type').value=innovalArType(c.type);if(c.potential)$$('potential').value=c.potential;if(c.loyalty)$$('loyalty').value=c.loyalty}
+  const lv=lastVisitOf(name);
+  if(lv){if($$('meted')&&!$$('meted').value)$$('meted').value=lv.meted||'';if($$('jobTitle')&&!$$('jobTitle').value)$$('jobTitle').value=lv.jobTitle||'';if($$('type')&&!$$('type').value&&lv.type)$$('type').value=innovalArType(lv.type)}
+  profSummary(true);
+ }
+ window.qvSelect=function(name){
+  if(!name)return;cur=name;
+  if($$('meted'))$$('meted').value='';if($$('jobTitle'))$$('jobTitle').value='';
+  const row=planRows().find(r=>norm(r.customer)===norm(name));
+  const vt=$$('visitType');
+  if(row){vt.value='Planned';fire(vt);setTimeout(()=>{const ps=$$('plannedVisitCustomer');if(ps){if(![...ps.options].some(o=>o.value===String(row.id))){ps.insertAdjacentHTML('beforeend','<option value="'+esc(row.id)+'">'+esc(row.customer)+'</option>')}ps.value=String(row.id);fire(ps)}applyProfile(name);renderSel()},30)}
+  else{vt.value='Not Planned';fire(vt);const m=$$('notPlannedMode');if(m){m.value='Existing Customer'}if(typeof syncVisitCustomerMode==='function')syncVisitCustomerMode();
+   $$('customer').value=name;const pk=$$('customerPicker');if(pk){pk.textContent=name;pk.classList.add('selected')}
+   const c=customerListData().find(x=>x.name===name);if(c&&isAdminUser()&&c.areaId&&$$('area'))$$('area').value=c.areaId;
+   applyProfile(name);renderSel()}
+  setTimeout(()=>{const t=document.querySelector('.qv-objective');if(t&&!$$('objective').value)t.scrollIntoView({behavior:'smooth',block:'center'})},250);
+ };
+ window.qvChange=function(){cur='';const vt=$$('visitType');if(vt){vt.value='';fire(vt)}$$('customer').value='';renderSel();renderLists();setTimeout(()=>$$('qvSearch')?.focus(),50)};
+ window.qvNewCustomer=function(){const vt=$$('visitType');vt.value='Not Planned';fire(vt);const m=$$('notPlannedMode');m.value='New Customer';fire(m)};
+ window.qvPickDate=function(){const i=$$('visitDate');if(window.innovalOpenCalendar)window.innovalOpenCalendar(i);else i.click()};
+ // customer details (collapsed)
+ const prof=document.querySelector('#visitForm .vs-teal');
+ if(prof&&!prof.querySelector('.qv-prof-sum'))prof.querySelector('.visit-section-head').insertAdjacentHTML('afterend','<div class="qv-prof-sum"><span id="qvProfTxt"></span><button type="button" onclick="this.closest(\'.visit-section\').classList.remove(\'qv-collapsed\')">Edit</button></div>');
+ function profSummary(collapse){
+  if(!prof)return;const t=$$('type')?.value,p=$$('potential')?.value,l=$$('loyalty')?.value,m=$$('meted')?.value,j=$$('jobTitle')?.value;
+  const txt=[t&&'<b>'+esc(t)+'</b>',p&&esc(p),l&&esc(l)].filter(Boolean).join(' · ')+(m?'<br>Met: <b>'+esc(m)+'</b>'+(j?' — '+esc(j):''):'');
+  if($$('qvProfTxt'))$$('qvProfTxt').innerHTML=txt||'—';
+  if(collapse!==undefined)prof.classList.toggle('qv-collapsed',!!(collapse&&cur&&t));
+ }
+ // objective chips
+ const objSel=$$('objective');
+ function objIcon(o){o=norm(o);return /collection/.test(o)?'💰':/order/.test(o)&&/promotion/.test(o)?'🛒':/order/.test(o)?'🧾':/technical|problem/.test(o)?'🛠️':/marketing/.test(o)?'📣':/public|personal/.test(o)?'🤝':/promotion|sales call/.test(o)?'💊':'🎯'}
+ function renderObj(){
+  if(!objSel)return;const f=objSel.closest('.field');let g=document.querySelector('.qv-obj');
+  if(!g){g=document.createElement('div');g.className='qv-obj qv-objective';f.parentNode.insertBefore(g,f);f.classList.add('qv-objfield-hidden');
+   g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;objSel.value=b.dataset.v;fire(objSel);renderObj();renderProd();setTimeout(()=>{const pf=$$('productPickerField');(pf&&pf.style.display!=='none'?pf:$$('conclusion'))?.scrollIntoView({behavior:'smooth',block:'center'})},120)})}
+  g.innerHTML=[...objSel.options].filter(o=>o.value).map(o=>'<button type="button" data-v="'+esc(o.value)+'" class="'+(o.value===objSel.value?'on':'')+'"><span>'+objIcon(o.value)+'</span>'+esc(o.textContent)+'</button>').join('');
+ }
+ // product chips
+ function renderProd(){
+  const sel=$$('products'),pf=$$('productPickerField');if(!sel||!pf)return;let g=pf.querySelector('.qv-prod');
+  if(!g){g=document.createElement('div');g.className='qv-prod';pf.querySelector('label').insertAdjacentElement('afterend',g);
+   g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('more')){toggleProductCheckList();return}
+    const o=[...sel.options].find(x=>x.value===b.dataset.v);if(!o)return;if(!o.selected&&selectedProducts().length>=3){toast('Maximum 3 products');return}o.selected=!o.selected;drawProductCheckList()})}
+  const freq={};myVisits().forEach(v=>[v.p1,v.p2,v.p3].forEach(p=>{if(p)freq[p]=(freq[p]||0)+1}));
+  const opts=[...sel.options].map((o,i)=>({v:o.value,t:o.textContent,s:o.selected,i,f:freq[o.value]||0})).sort((a,b)=>(b.s-a.s)||(b.f-a.f)||(a.i-b.i));
+  const top=opts.slice(0,Math.max(8,opts.filter(o=>o.s).length));
+  g.innerHTML=top.map(o=>'<button type="button" data-v="'+esc(o.v)+'" class="'+(o.s?'on':'')+'">'+esc(o.t)+'</button>').join('')+(opts.length>top.length?'<button type="button" class="more">All products ('+opts.length+')</button>':'');
+ }
+ const odraw=window.drawProductCheckList;if(typeof odraw==='function')window.drawProductCheckList=function(){const r=odraw.apply(this,arguments);try{renderProd()}catch(e){}return r};
+ // next visit quick buttons
+ const nd=$$('nextDate');
+ if(nd&&!document.querySelector('.qv-next')){nd.closest('.field').insertAdjacentHTML('beforeend','<div class="qv-next"><button type="button" data-d="7">+1 week</button><button type="button" data-d="14">+2 weeks</button><button type="button" data-d="30">+1 month</button></div>');
+  document.querySelector('.qv-next').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=new Date(vd()+'T12:00:00');d.setDate(d.getDate()+Number(b.dataset.d));nd.value=d.toISOString().slice(0,10);fire(nd,'input');fire(nd);document.querySelectorAll('.qv-next button').forEach(x=>x.classList.toggle('on',x===b))})}
+ // admins keep the Area chooser
+ function areaVis(){const a=$$('area');if(!a)return;const f=a.closest('.field');f.classList.toggle('qv-keep',isAdminUser()&&!a.disabled)}
+ // events
+ document.addEventListener('click',e=>{const b=e.target.closest('#qvLists [data-n]');if(b){e.preventDefault();qvSelect(b.dataset.n)}});
+ $$('qvSearch')?.addEventListener('input',renderLists);
+ $$('visitDate')?.addEventListener('change',()=>{renderLists();if(cur){const n=cur;setTimeout(()=>qvSelect(n),20)}});
+ $$('area')?.addEventListener('change',()=>setTimeout(renderLists,20));
+ ['type','potential','loyalty','meted','jobTitle'].forEach(id=>$$(id)?.addEventListener('change',()=>profSummary()));
+ // guard before native validation (hidden required fields)
+ document.querySelector('#visitForm .visit-save')?.addEventListener('click',e=>{
+  let msg='',to=null;
+  if(!$$('visitType').value||(!cur&&$$('notPlannedMode').value!=='New Customer')){msg='Choose the customer first';to=$$('qv')}
+  else if(!$$('type').value){prof&&prof.classList.remove('qv-collapsed');msg='Choose the customer type';to=prof}
+  else if(!objSel.value){msg='Choose the visit objective';to=document.querySelector('.qv-objective')}
+  else if(isProductPromotionObjective(objSel.value)&&!selectedProducts().length){msg='Choose at least one product';to=$$('productPickerField')}
+  if(msg){e.preventDefault();e.stopImmediatePropagation();toast(msg);to&&to.scrollIntoView({behavior:'smooth',block:'center'})}
+ },true);
+ function reset(){cur='';if($$('qvSearch'))$$('qvSearch').value='';prof&&prof.classList.remove('qv-collapsed');document.querySelectorAll('.qv-next button').forEach(x=>x.classList.remove('on'));areaVis();renderSel();renderLists();renderObj();renderProd();profSummary(false)}
+ const osv=window.showVisitPage;if(typeof osv==='function')window.showVisitPage=function(){const r=osv.apply(this,arguments);setTimeout(()=>{reset();try{$$('qvSearch').blur()}catch(e){}},0);return r};
+ const osvc=window.showVisitPageForCustomer;if(typeof osvc==='function')window.showVisitPageForCustomer=function(name){const r=osvc.apply(this,arguments);setTimeout(()=>qvSelect(name),40);return r};
+ const fs=$$('visitForm');fs&&fs.addEventListener('reset',()=>setTimeout(reset,0));
+ setTimeout(reset,600);
+})();</script>
 </body></html>
