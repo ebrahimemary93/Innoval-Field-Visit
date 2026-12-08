@@ -1,5 +1,5 @@
 {
-  "version": "1.9.86",
+  "version": "1.9.87",
   "url": "https://ebrahimemary93.github.io/Innoval-Field-Visit/Innoval-Field-Visit.apk",
-  "notes": "Send Report: daily + cumulative (month-to-date) Excel sheets with new subject/body; Greeting selector removed; desktop Home hero aligned."
+  "notes": "Simpler report email body; branded colour Excel template for Send Report."
 }

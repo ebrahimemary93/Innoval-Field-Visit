@@ -4645,7 +4645,40 @@ function xlsxXmlEsc(v){
   return String(v??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
 }
 function xlsxColName(n){let s='';n=Number(n)+1;while(n){let r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26);}return s;}
-function buildXlsxSheetXml(rows,customWidths,boldRows,freeze){
+// Branded colour template: title band, subtitle band, blue table header, striped rows,
+// green/orange Planned / Not Planned badges and a teal totals row.
+function buildXlsxTplSheetXml(rows,customWidths,tpl){
+  const H=tpl.header||0,maxCols=rows.reduce((m,r)=>Math.max(m,r.length),0),last=rows.length,lastCol=xlsxColName(Math.max(maxCols,1)-1);
+  let xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>';
+  xml+='<dimension ref="A1:'+lastCol+Math.max(last,1)+'"/>';
+  xml+='<sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="'+(H+1)+'" topLeftCell="A'+(H+2)+'" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="20"/><cols>';
+  for(let i=0;i<maxCols;i++)xml+='<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+((customWidths||[])[i]||18)+'" customWidth="1"/>';
+  xml+='</cols><sheetData>';const merges=[];
+  rows.forEach((row,ri)=>{
+    const rn=ri+1;let ht='',st=null;
+    if(ri<H){st=ri===0?3:4;ht=ri===0?' ht="34" customHeight="1"':' ht="24" customHeight="1"';merges.push('A'+rn+':'+lastCol+rn);}
+    else if(ri===H){st=5;ht=' ht="30" customHeight="1"';}
+    else if(tpl.total&&ri===last-1){st=10;ht=' ht="24" customHeight="1"';}
+    else if(row.length===1&&maxCols>1){merges.push('A'+rn+':'+lastCol+rn);}
+    xml+='<row r="'+rn+'"'+ht+'>';
+    const stripe=(ri-H)%2===0;
+    for(let ci=0;ci<(ri<H?1:maxCols);ci++){
+      const v=ci<row.length?row[ci]:'',ref=xlsxColName(ci)+rn;let s=st;
+      if(s==null){s=(v==='Planned'||v==='Visited')?8:(v==='Not Planned'||v==='Missed')?9:(typeof v==='number'?(stripe?12:11):(stripe?7:6));}
+      if(v===''||v==null)xml+='<c r="'+ref+'" s="'+s+'"/>';
+      else if(typeof v==='number'&&isFinite(v))xml+='<c r="'+ref+'" s="'+s+'"><v>'+v+'</v></c>';
+      else xml+='<c r="'+ref+'" s="'+s+'" t="inlineStr"><is><t xml:space="preserve">'+xlsxXmlEsc(v)+'</t></is></c>';
+    }
+    xml+='</row>';
+  });
+  xml+='</sheetData>';
+  if(last>H+1&&!tpl.total)xml+='<autoFilter ref="A'+(H+1)+':'+lastCol+last+'"/>';
+  if(merges.length)xml+='<mergeCells count="'+merges.length+'">'+merges.map(m=>'<mergeCell ref="'+m+'"/>').join('')+'</mergeCells>';
+  xml+='<pageMargins left="0.25" right="0.25" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>';
+  return xml;
+}
+function buildXlsxSheetXml(rows,customWidths,boldRows,freeze,tpl){
+  if(tpl)return buildXlsxTplSheetXml(rows,customWidths,tpl);
   freeze=freeze||1;
   const maxCols=rows.reduce((m,r)=>Math.max(m,r.length),0);
   const widths=customWidths||[14,10,22,18,30,14,12,24,22,34,24,24,24,46,18,18,18,46];
@@ -4700,9 +4733,9 @@ function buildXlsxBlob(sheetDefs){
   files.push({name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sheetDefs.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>'});
   files.push({name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'});
   files.push({name:'xl/workbook.xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+sheetDefs.map((x,i)=>'<sheet name="'+esc(x.name.slice(0,31))+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets><calcPr calcId="191029" fullCalcOnLoad="1" forceFullCalc="1"/></workbook>'});
-  files.push({name:'xl/_rels/workbook.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheetDefs.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'</Relationships>'});
-  files.push({name:'xl/styles.xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="0"/><fonts count="2"><font><sz val="11"/><name val="Aptos"/></font><font><b/><sz val="11"/><name val="Aptos"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="D9EAF7"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'});
-  sheetDefs.forEach((x,i)=>files.push({name:'xl/worksheets/sheet'+(i+1)+'.xml',data:buildXlsxSheetXml(x.rows,x.widths,x.bold,x.freeze)}));
+  files.push({name:'xl/_rels/workbook.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheetDefs.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'});
+  files.push({name:'xl/styles.xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="7"><font><sz val="11"/><name val="Aptos"/></font><font><b/><sz val="11"/><name val="Aptos"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Aptos"/></font><font><b/><sz val="16"/><color rgb="FFFFFFFF"/><name val="Aptos"/></font><font><b/><sz val="11"/><color rgb="FF0A3D8F"/><name val="Aptos"/></font><font><b/><sz val="11"/><color rgb="FF1E7B34"/><name val="Aptos"/></font><font><b/><sz val="11"/><color rgb="FFB45309"/><name val="Aptos"/></font></fonts><fills count="9"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9EAF7"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0A4FB8"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF3F8FE"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE3F4E8"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF1DC"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8F1FF"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0E8F8A"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFD5E1F0"/></left><right style="thin"><color rgb="FFD5E1F0"/></right><top style="thin"><color rgb="FFD5E1F0"/></top><bottom style="thin"><color rgb="FFD5E1F0"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="13"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="3" fillId="3" borderId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="left" vertical="center" indent="1"/></xf><xf numFmtId="0" fontId="4" fillId="7" borderId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="left" vertical="center" indent="1"/></xf><xf numFmtId="0" fontId="2" fillId="3" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="4" borderId="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="5" fillId="5" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="6" fillId="6" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="8" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="4" borderId="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'});
+  sheetDefs.forEach((x,i)=>files.push({name:'xl/worksheets/sheet'+(i+1)+'.xml',data:buildXlsxSheetXml(x.rows,x.widths,x.bold,x.freeze,x.tpl)}));
   return zipStoredXlsx(files);
 }
 function rowsFromVisits(list){
@@ -4942,16 +4975,16 @@ function buildUnifiedReportWorkbook(fromStr,toStr){
    const W=[13,12,8,16,20,30,14,13,12,12,22,22,30,20,20,20,13,24,46];
    const row=v=>[v.date||'',v.date?new Date(v.date+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long'}):'',v.visitNo||'',v.gov||'',v.area||'',v.customer||'',v.type||'',v.visitType||(v.planId?'Planned':'Not Planned'),v.potential||'',v.loyalty||'',v.meted||'',v.jobTitle||'',v.objective||'',v.p1||'',v.p2||'',v.p3||'',v.nextDate||'',(Array.isArray(v.jointUserIds)?v.jointUserIds:[]).map(innovalReportUserName).join(', '),v.conclusion||''];
    const dl=innovalShortDay(C.day);
-   sheets.push({name:'Daily '+innovalDM(C.day),widths:W,bold:[0,2],freeze:3,rows:[['Daily Visits Report — '+dl],['Representative: '+(p.rep||'')+'   |   Visits: '+C.daily.length+' ('+C.dailyPlanned+' planned, '+(C.daily.length-C.dailyPlanned)+' not planned)'],H,...(C.daily.length?C.daily.map(row):[['No visits recorded on this day']])]});
+   sheets.push({name:'Daily '+innovalDM(C.day),widths:W,tpl:{header:2},rows:[['INNOVAL  |  Daily Field Visits Report — '+dl],['Representative: '+(p.rep||'')+'   |   Visits: '+C.daily.length+' ('+C.dailyPlanned+' planned, '+(C.daily.length-C.dailyPlanned)+' not planned)'],H,...(C.daily.length?C.daily.map(row):[['No visits recorded on this day']])]});
    let run=0;
-   sheets.push({name:'Cumulative '+innovalDM(C.start)+' - '+innovalDM(C.day),widths:[10].concat(W),bold:[0,2],freeze:3,rows:[['Cumulative Visits — '+innovalShortDay(C.start)+' to '+dl],['Total: '+C.cum.length+' visits   |   '+C.cumCustomers+' customers   |   '+C.pct+'% of monthly target ('+C.target+')'],['Cum. #'].concat(H),...C.cum.map((v,i)=>[i+1].concat(row(v)))]});
-   sheets.push({name:'Daily Summary',widths:[22,14,14,14,16],bold:[0],rows:[['Date','Visits','Planned','Not Planned','Cumulative Total'],...C.perDay.map(d=>{run+=d.n;return [innovalShortDay(d.date),d.n,d.planned,d.n-d.planned,run]}),['Total',C.cum.length,C.cumPlanned,C.cum.length-C.cumPlanned,C.cum.length]]});
+   sheets.push({name:'Cumulative '+innovalDM(C.start)+' - '+innovalDM(C.day),widths:[10].concat(W),tpl:{header:2},rows:[['INNOVAL  |  Cumulative Visits — '+innovalShortDay(C.start)+' to '+dl],['Total: '+C.cum.length+' visits   |   '+C.cumCustomers+' customers   |   '+C.pct+'% of monthly target ('+C.target+')'],['Cum. #'].concat(H),...C.cum.map((v,i)=>[i+1].concat(row(v)))]});
+   sheets.push({name:'Daily Summary',widths:[22,14,14,14,18],tpl:{header:2,total:true},rows:[['INNOVAL  |  Daily Summary'],[(p.rep||'')+'   |   '+innovalShortDay(C.start)+' to '+dl],['Date','Visits','Planned','Not Planned','Cumulative Total'],...C.perDay.map(d=>{run+=d.n;return [innovalShortDay(d.date),d.n,d.planned,d.n-d.planned,run]}),['Total',C.cum.length,C.cumPlanned,C.cum.length-C.cumPlanned,C.cum.length]]});
  }
  if(types.includes('plan')){
-   sheets.push({name:'Weekly Plan',widths:[13,12,30,22,14,22],rows:[['Plan Date','Day','Customer','Area','Status','Recorded By'],...R.plans.map(x=>[x.date||'',x.day||(x.date?new Date(x.date+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long'}):''),x.customer||'',x.area||'',R.planDone(x)?'Visited':(x.date<today()?'Missed':'Planned'),p.rep||''])]});
+   sheets.push({name:'Weekly Plan',widths:[13,12,30,22,14,22],tpl:{header:0},rows:[['Plan Date','Day','Customer','Area','Status','Recorded By'],...R.plans.map(x=>[x.date||'',x.day||(x.date?new Date(x.date+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long'}):''),x.customer||'',x.area||'',R.planDone(x)?'Visited':(x.date<today()?'Missed':'Planned'),p.rep||''])]});
  }
  if(types.includes('database')){
-   sheets.push({name:'Area Database',widths:[30,20,22,16,13,12,22,16,10,10,10,13],rows:[['Customer','Area','Governorate / Center','Customer Type','Potentiality','Loyalty','Responsible','Phone','Broiler','Layer','Breeder','Snapshot Date'],...R.customers.map(x=>[x.name||'',x.area||'',x.gov||'',x.type||'',x.potential||'',x.loyalty||'',x.responsible||'',x.phone||'',x.tasmim||0,x.bayad||0,x.omhat||0,today()])]});
+   sheets.push({name:'Area Database',widths:[30,20,22,16,13,12,22,16,10,10,10,13],tpl:{header:0},rows:[['Customer','Area','Governorate / Center','Customer Type','Potentiality','Loyalty','Responsible','Phone','Broiler','Layer','Breeder','Snapshot Date'],...R.customers.map(x=>[x.name||'',x.area||'',x.gov||'',x.type||'',x.potential||'',x.loyalty||'',x.responsible||'',x.phone||'',x.tasmim||0,x.bayad||0,x.omhat||0,today()])]});
  }
  {const vi=sheets.findIndex(x=>/^Daily /.test(x.name));const si=sheets.findIndex(x=>x.name==='Summary');if(vi>0&&si===0){const sm=sheets.shift();sheets.push(sm);}}
  const safeName=String(p.rep||'Rep').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'');
@@ -4975,26 +5008,12 @@ function innovalCumulative(fromStr,toStr){
 }
 function buildReportSubject(report,from,to){
  const C=report.cum||innovalCumulative(from,to),n=C.daily.length;
- return 'Daily Field Visits Report — '+innovalShortDay(C.day)+' — '+n+' Visit'+(n===1?'':'s')+' (MTD '+C.cum.length+') — '+(profile().rep||'');
+ return 'Daily Field Visits Report — '+innovalShortDay(C.day)+' — '+(profile().rep||'');
 }
+function innovalMyMobile(){const p=profile();for(const k of ['innovalProfile_uid_'+p.id,'innovalProfile_'+p.rep]){try{const d=JSON.parse(localStorage.getItem(k)||'null');if(d&&(d.mobile||d.whatsapp))return d.mobile||d.whatsapp}catch(e){}}return ''}
 function buildReportEmailBody(report,from,to,managers){
- const C=report.cum||innovalCumulative(from,to),p=(report.data&&report.data.p)||profile(),n=C.daily.length;
- const L=[innovalReportGreeting(),'',
-  'Kindly find attached my daily field visits report for '+innovalLongDay(C.day)+'.','',
-  'Today: '+n+' visit'+(n===1?'':'s')+(n?' ('+C.dailyPlanned+' planned, '+(n-C.dailyPlanned)+' not planned)':''),
-  'Cumulative ('+innovalDM(C.start)+' – '+innovalShortDay(C.day)+'): '+C.cum.length+' visit'+(C.cum.length===1?'':'s')+' | '+C.cumCustomers+' customers | '+C.pct+'% of monthly target ('+C.monthN+' of '+C.target+')'];
- if(n){
-  L.push('','Today’s visits:');
-  C.daily.slice(0,25).forEach((v,i)=>{const prods=[v.p1,v.p2,v.p3].filter(Boolean).join(', ');
-   L.push((i+1)+'. '+(v.customer||'')+(v.area?' ('+v.area+')':'')+' — '+(v.visitType||(v.planId?'Planned':'Not Planned'))+(v.objective?' — '+v.objective:'')+(prods?' — '+prods:''));});
-  if(n>25)L.push('… and '+(n-25)+' more in the attached sheet.');
- }
- L.push('','The attached Excel sheet includes:',
-  '• Daily '+innovalDM(C.day)+': full details of today’s visits',
-  '• Cumulative '+innovalDM(C.start)+' – '+innovalDM(C.day)+': all visits month-to-date with a running number',
-  '• Daily Summary: visits per day and the cumulative total',
-  '','Best regards,',p.rep||'',[p.role,p.area].filter(Boolean).join(' — '));
- return L.join('\n');
+ const C=report.cum||innovalCumulative(from,to),p=(report.data&&report.data.p)||profile(),mob=innovalMyMobile();
+ return [innovalReportGreeting(),'','Kindly find attached the daily field visits report regarding '+innovalLongDay(C.day)+'.','','Best regards,',p.rep||''].concat(mob?['Mobile: '+mob]:[]).join('\n');
 }
 function blobToBase64(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onloadend=()=>res(String(r.result||'').split(',')[1]||'');r.onerror=()=>rej(r.error);r.readAsDataURL(blob);});}
 function mimeWordUtf8(t){return /^[\x20-\x7e]*$/.test(t)?t:'=?UTF-8?B?'+btoa(unescape(encodeURIComponent(t)))+'?=';}
@@ -5085,7 +5104,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="1.9.86";
+const APP_VERSION="1.9.87";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
