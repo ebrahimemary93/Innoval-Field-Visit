@@ -1534,7 +1534,7 @@ function openDailyActivityChooser(){
     </div>
     <form id="loginForm">
       <div class="login-field"><label>Official Outlook Email</label><input id="loginEmail" type="email" inputmode="email" autocomplete="username" placeholder="name@ift-online.com" required></div>
-      <div class="login-field"><label>Password</label><input id="loginPassword" type="password" inputmode="text" autocomplete="current-password" placeholder="Enter password" required></div>
+      <div class="login-field"><label>Password</label><div class="login-pw-wrap"><input id="loginPassword" type="password" inputmode="text" autocomplete="current-password" placeholder="Enter password" required><button type="button" class="login-pw-eye" aria-label="Show password" onclick="innovalToggleLoginPw(this)"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
       <button class="login-btn" type="submit">Login</button>
       <button class="forgot-link" type="button" onclick="forgotPassword()">Forgot Password?</button>
       <div class="login-error" id="loginError">Incorrect employee name or password.</div>
@@ -1885,7 +1885,8 @@ window.addEventListener('load',function(){setTimeout(hide,Math.max(0,1300-(Date.
     </div>
     <div class="customer-success-kicker">INNOVAL FIELD VISIT</div>
     <h2>Password Updated Successfully</h2>
-    <p>Your new password has been updated successfully and synced with your cloud account.</p>
+    <div class="success-ar" style="font-size:15px;font-weight:800;color:#12a36a;margin:4px 0 6px;direction:rtl">تم تغيير كلمة المرور بنجاح ✓</div>
+    <p>Your new password is saved to your cloud account. You will stay signed in on this device.</p>
     <button type="button" class="customer-success-primary" onclick="closePasswordUpdateSuccess()">OK</button>
   </div>
 </div>
@@ -4392,9 +4393,8 @@ async function changePassword(){
   if(btn){btn.disabled=true;btn.textContent='Updating…'}
   try{
     if(typeof ensureSupabaseClient==='function')await ensureSupabaseClient();
-    const session=await cloudSession();
-    if(!session||!innovalSupabase)throw new Error('You are offline. Connect to the internet and try again.');
-    const email=String(session.user?.email||p.email||'').trim().toLowerCase();
+    if(navigator.onLine===false||!innovalSupabase)throw new Error('You are offline. Connect to the internet and try again.');
+    const email=String(p.email||'').trim().toLowerCase();
     // Verify the current password against Supabase itself (not a cached local copy).
     const {error:authErr}=await innovalSupabase.auth.signInWithPassword({email,password:oldPass});
     if(authErr){
@@ -5170,7 +5170,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="1.9.99";
+const APP_VERSION="2.0.0";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -6617,11 +6617,19 @@ window.syncAndroidFcmToken = function(){
     firstLoginBusy=true;
     if(btn){btn.disabled=true;btn.textContent="Updating…";}
     try{
-      const session=await cloudSession();
-      if(!session||!innovalSupabase)throw new Error("Cloud account is not connected. Please connect to the internet and try again.");
-      const {error}=await innovalSupabase.auth.updateUser({password:p1});
+      if(navigator.onLine===false)throw new Error("You are offline. Connect to the internet and try again.");
+      await ensureSupabaseClient();
+      if(!innovalSupabase)throw new Error("Cloud account is not connected. Please try again.");
+      const email=String(profile().email||"").trim().toLowerCase();
+      // Use the current session when it is valid; otherwise sign in again with the
+      // temporary password (the account is still on it) and retry once.
+      let {error}=await innovalSupabase.auth.updateUser({password:p1});
+      if(error&&/session|jwt|token|not authenticated|sign.?in/i.test(error.message||"")){
+        const re=await innovalSupabase.auth.signInWithPassword({email,password:INITIAL_PASSWORD});
+        if(re.error)throw new Error(/invalid/i.test(re.error.message||"")?"Your session expired. Log out and sign in again with the temporary password.":re.error.message);
+        ({error}=await innovalSupabase.auth.updateUser({password:p1}));
+      }
       if(error)throw error;
-      const email=String(session?.user?.email||profile().email||"").trim().toLowerCase();
       const list=employeeList();
       const emp=list.find(x=>String(x.email||"").trim().toLowerCase()===email);
       if(emp){
@@ -6696,7 +6704,7 @@ window.syncAndroidFcmToken = function(){
       if(!innovalSupabase)return;
       const {data:auth}=await innovalSupabase.auth.getSession();
       let userId=auth?.session?.user?.id;
-      if(!userId&&navigator.onLine!==false){
+      if(!userId&&navigator.onLine!==false&&Date.now()-(window.__ibLoginAt||0)>20000){
         // Session lost and the saved credential no longer works (e.g. admin reset):
         // send the user back to sign in with the temporary password.
         const ss=await cloudSession();userId=ss?.user?.id;
@@ -6716,6 +6724,7 @@ window.syncAndroidFcmToken = function(){
     finally{cloudGateBusy=false;}
   }
   document.getElementById("loginForm")?.addEventListener("submit",()=>{
+    window.__ibLoginAt=Date.now();
     setTimeout(checkMandatoryPasswordChange,1800);
     setTimeout(checkMandatoryPasswordChange,4000);
   });
@@ -7347,6 +7356,15 @@ body.drawer-open #bottomNav.bn5,body:has(#modal.forced-pw.open) #bottomNav.bn5{z
 .success-progress small{display:block;text-align:center;font-size:12.5px;font-weight:800;color:#1e7b34;margin-top:6px}
 
 
+
+/* v2.0.0 login show/hide password */
+.login-pw-wrap{position:relative}
+.login-pw-wrap input{padding-right:46px!important;width:100%}
+.login-pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:transparent;color:#71809a;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.login-pw-eye svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.login-pw-eye.on{color:#0b66d1}
+.login-pw-eye.on svg path{stroke-dasharray:none}
+.login-pw-eye.on:after{content:"";position:absolute;width:22px;height:2px;background:currentColor;transform:rotate(-45deg);border-radius:2px}
 /* v1.9.97 profile photo actions: one clean row */
 html body .profile-modal-photo-actions{left:-4px;top:84px;width:max-content;max-width:calc(100vw - 48px);min-width:0;display:flex;flex-direction:row;gap:2px;padding:6px;border-radius:14px;grid-template-columns:none}
 html body .profile-modal-photo-actions button{min-height:0;width:64px;padding:8px 2px 7px;border:0;background:transparent;border-radius:10px;gap:5px;color:#0b66d1}
@@ -9768,5 +9786,9 @@ i.addEventListener('change',function(){window.__hxDate=i.value||'';rerender()});
  paint();setTimeout(check,3500);
  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check()});
 })();
+</script>
+
+<script id="v200-login-eye">
+window.innovalToggleLoginPw=function(b){var i=document.getElementById('loginPassword');if(!i)return;var show=i.type==='password';i.type=show?'text':'password';b.classList.toggle('on',show);b.setAttribute('aria-label',show?'Hide password':'Show password');try{i.focus({preventScroll:true})}catch(e){}};
 </script>
 </body></html>

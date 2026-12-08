@@ -1,5 +1,5 @@
 {
-  "version": "1.9.99",
+  "version": "2.0.0",
   "url": "https://ebrahimemary93.github.io/Innoval-Field-Visit/Innoval-Field-Visit.apk",
-  "notes": "Users aligned with the latest sheet: Mostafa Mahmoud Gohar and Mostafa Khalil moved to Menoufia (A04)"
+  "notes": "Password change fixed (no more 'Auth session missing'), clear success message, show/hide password on the login screen"
 }
