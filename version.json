@@ -1,5 +1,5 @@
 {
-  "version": "1.9.79",
+  "version": "1.9.80",
   "url": "https://ebrahimemary93.github.io/Innoval-Field-Visit/Innoval-Field-Visit.apk",
-  "notes": "Innoval Field Visit v1.9.79: new home page, new bottom navigation (Home, Customers, New Visit, Dashboard, Profile), centered dialogs and balanced header logos."
+  "notes": "Innoval Field Visit v1.9.80: bottom bar works while a window is open, fits every screen size (phone, tablet, desktop), old startup logo screen removed."
 }
