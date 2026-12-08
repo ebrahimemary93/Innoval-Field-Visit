@@ -4329,7 +4329,7 @@ async function changePassword(){
       if(emp){emp.password=newp;localStorage.setItem('innovalEmployeesFinal',JSON.stringify(list));}
       localStorage.setItem('innovalPasswordUpdatedAt_'+String(p.id||p.rep),new Date().toISOString());
     }catch(_e){}
-    try{await innovalSupabase.from('app_users').update({must_change_password:false}).eq('auth_user_id',session.user.id);}catch(_e){}
+    try{await innovalSupabase.rpc('clear_my_password_flag');}catch(_e){}
     closeModal();
     showPasswordUpdateSuccess();
   }catch(e){
@@ -5008,7 +5008,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION = "1.9.77";
+const APP_VERSION = "1.9.78";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -6466,16 +6466,13 @@ window.syncAndroidFcmToken = function(){
         localStorage.setItem("innovalEmployeesFinal",JSON.stringify(list));
         localStorage.setItem("innovalPasswordUpdatedAt_"+String(emp.id||emp.userId||email),new Date().toISOString());
       }
-      // The server-side onboarding flag must be cleared after the password changes.
-      const {data:cleared,error:clearError}=await innovalSupabase.from("app_users")
-        .update({must_change_password:false})
-        .eq("auth_user_id",session.user.id)
-        .select("user_id,must_change_password");
-      if(clearError || !Array.isArray(cleared) || cleared.length!==1 || cleared[0].must_change_password!==false){
-        console.warn("Password updated but onboarding flag could not be cleared:",clearError?.message||"No updated row");
-        showErr("Password updated in Supabase, but account setup could not be completed. Contact Admin before retrying.");
-        return;
-      }
+      // Clear the server-side onboarding flag through a narrow SECURITY DEFINER RPC
+      // (regular users cannot update app_users directly). The password itself is
+      // already saved, so never keep the user locked if this step fails.
+      try{
+        const {error:clearError}=await innovalSupabase.rpc("clear_my_password_flag");
+        if(clearError)console.warn("Onboarding flag not cleared:",clearError.message);
+      }catch(flagErr){console.warn("Onboarding flag not cleared:",flagErr?.message||flagErr);}
       forcedFirstLogin=false;
       $("modal")?.classList.remove("forced-pw");
       closeModal();
