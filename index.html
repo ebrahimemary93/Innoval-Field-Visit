@@ -1457,7 +1457,7 @@ img,svg,video,canvas{max-width:100%;height:auto}
 })();
 
 function openDailyActivityChooser(){
- $('modalTitle').textContent='Daily Activity';$('modalBody').innerHTML='<div class="activity-chooser"><p>What would you like to record?</p><button onclick="closeModal();showVisitPage()"><span class="ac-icon">＋</span><span><b>New Visit</b><small>Record a customer field visit</small></span><span>›</span></button><button onclick="openMyDailyActivity()"><span class="ac-icon mission-icon">▣</span><span><b>Mission</b><small>Leave, Meeting, Training, Bank & more</small></span><span>›</span></button></div>';openModalLayer('modal');}
+ $('modalTitle').textContent='Daily Activity';$('modalBody').innerHTML='<div class="activity-chooser"><p>What would you like to record?</p><button onclick="closeModal();showVisitPage()"><span class="ac-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-pin"/></svg></span><span><b>New Visit</b><small>Record a customer field visit</small></span><span>›</span></button><button onclick="openMyDailyActivity()"><span class="ac-icon mission-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-clipboard"/></svg></span><span><b>Mission</b><small>Leave, Meeting, Training, Bank & more</small></span><span>›</span></button></div>';openModalLayer('modal');}
 
 </script>
 <style>
@@ -1587,18 +1587,53 @@ window.addEventListener('load',function(){setTimeout(hide,Math.max(0,1300-(Date.
   </div>
 </div>
 <div id="appShell">
-<header class="top"><div class="top-left"><div class="brand-pair" aria-label="Innoval and IFT"><img class="brand-innoval" src="innoval-logo-white.png" alt="Innoval"><img class="brand-ift" src="ift-logo.png" alt="IFT Corporation"></div></div><button class="top-notification" id="notificationBtn" type="button" onclick="openNotifications()" aria-label="Notifications"><span class="notification-bell"><svg class="ix" aria-hidden="true"><use href="#ix-bell"/></svg></span><span class="notification-badge hidden" id="notificationBadge">0</span></button></header>
+<header class="top"><div class="top-left"><div class="brand-pair" aria-label="Innoval and IFT"><img class="brand-innoval" src="innoval-logo-white.png" alt="Innoval"><img class="brand-ift" src="ift-logo.png" alt="IFT Corporation"></div></div><div class="top-actions"><button class="top-notification" id="notificationBtn" type="button" onclick="openNotifications()" aria-label="Notifications"><span class="notification-bell"><svg class="ix" aria-hidden="true"><use href="#ix-bell"/></svg></span><span class="notification-badge hidden" id="notificationBadge">0</span></button><button class="top-menu-btn" id="topMenuBtn" type="button" onclick="openMenu()" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></div></header>
 <section class="home-screen" id="homeScreen">
-  <div class="home-hero innoval-new-hero">
-    <h1 id="homeGreeting">Hi Ibrahim 👋</h1><p>Welcome to Innoval Field Visit · Your field activity at a glance</p>
-    <div class="hero-stats"><div class="hero-stat"><strong id="heroToday">0</strong><span>Today's Visits</span></div><div class="hero-stat"><strong id="heroMonth">0</strong><span>This Week</span></div><div class="hero-stat"><strong id="heroFollowup">0</strong><span>Follow-up Due</span></div></div>
+  <div class="hx-hero">
+    <div class="hx-greet">
+      <div class="hx-avatar" id="hxAvatar"><svg class="ix" aria-hidden="true"><use href="#ix-user"/></svg></div>
+      <div class="hx-hello"><h1 id="homeGreeting">Hi</h1><p id="hxRole">Field Force</p></div>
+    </div>
   </div>
+  <div class="hx-kpis">
+    <button type="button" class="hx-kpi" onclick="openVisits()">
+      <div class="hx-kpi-top"><span class="hx-kpi-ic"><svg class="ix" aria-hidden="true"><use href="#ix-pin"/></svg></span><span class="hx-kpi-label">Today's Visits</span></div>
+      <div class="hx-kpi-val"><b id="heroToday">0</b><small id="hxTodayOf"></small></div>
+      <div class="hx-bar" id="hxTodayBarWrap"><i id="hxTodayBar"></i></div>
+      <div class="hx-kpi-sub" id="hxTodaySub"></div>
+    </button>
+    <button type="button" class="hx-kpi" onclick="openCustomerCards()">
+      <div class="hx-kpi-top"><span class="hx-kpi-ic"><svg class="ix" aria-hidden="true"><use href="#ix-team"/></svg></span><span class="hx-kpi-label">Total Customers</span></div>
+      <div class="hx-kpi-val"><b id="hxCustomers">0</b></div>
+      <div class="hx-kpi-sub">Assigned to you</div>
+    </button>
+    <button type="button" class="hx-kpi" onclick="openDashboard()">
+      <div class="hx-kpi-top"><span class="hx-kpi-ic"><svg class="ix" aria-hidden="true"><use href="#ix-target"/></svg></span><span class="hx-kpi-label">Monthly Achievement</span></div>
+      <div class="hx-kpi-val"><b id="hxAch">0%</b><span class="hx-trend" id="hxTrend">↗</span></div>
+      <div class="hx-kpi-sub" id="hxAchSub"></div>
+    </button>
+  </div>
+  <section class="hx-actions">
+    <button type="button" onclick="openAddCustomer()"><span class="hx-act-ic"><svg class="ix" aria-hidden="true"><use href="#ix-addcust"/></svg></span><b>Add Customer</b></button>
+    <button type="button" onclick="openWeeklyPlan()"><span class="hx-act-ic"><svg class="ix" aria-hidden="true"><use href="#ix-calcheck"/></svg></span><b>Visit Plan</b></button>
+    <button type="button" onclick="openDailyReport()"><span class="hx-act-ic"><svg class="ix" aria-hidden="true"><use href="#ix-mail"/></svg></span><b>Send Report</b></button>
+    <button type="button" onclick="openVisits()"><span class="hx-act-ic"><svg class="ix" aria-hidden="true"><use href="#ix-history"/></svg></span><b>Visit History</b></button>
+  </section>
+  <div class="hx-row">
+    <section class="hx-card">
+      <button type="button" class="hx-card-head" onclick="openDashboard()"><span class="hx-card-ic"><svg class="ix" aria-hidden="true"><use href="#ix-history"/></svg></span><h3>Visits Overview</h3><small>This week</small><span class="hx-chev">›</span></button>
+      <div class="hx-overview">
+        <div class="hx-donut"><svg viewBox="0 0 42 42" id="hxDonut"></svg><div class="hx-donut-c"><b id="hxWeekTotal">0</b><span>Visits</span></div></div>
+        <ul class="hx-legend" id="hxLegend"></ul>
+      </div>
+    </section>
+    <section class="hx-card">
+      <button type="button" class="hx-card-head" onclick="openVisits()"><span class="hx-card-ic"><svg class="ix" aria-hidden="true"><use href="#ix-history"/></svg></span><h3>Recent Visits</h3><span class="hx-chev">›</span></button>
+      <div class="hx-recent" id="hxRecent"></div>
+    </section>
+  </div>
+  <span hidden id="heroMonth"></span><span hidden id="heroFollowup"></span>
   <div class="home-grid home-grid-rich home-command-grid">
-    <section class="innoval-quick-section"><h3>Quick Actions</h3><div class="innoval-action-grid">
-      <button type="button" onclick="openDailyActivityChooser()"><span class="quick-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-clipboard"/></svg></span><b>Daily Activity</b><small>New Visit or Mission</small></button>
-      <button type="button" onclick="openWeeklyPlan()"><span class="quick-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-calcheck"/></svg></span><b>Weekly Plan</b><small>Plan by date</small></button>
-      <button type="button" onclick="openVisits()"><span class="quick-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-history"/></svg></span><b>Visit History</b><small>Recorded visits</small></button>
-    </div></section>
   <section class="home-command-card customers-card">
     <div class="command-head">
       <div class="command-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-team"/></svg></div>
@@ -1732,9 +1767,11 @@ window.addEventListener('load',function(){setTimeout(hide,Math.max(0,1300-(Date.
 
 <button class="save visit-save" type="submit"><span class="save-icon">✓</span><span><b>Save Visit</b><small>Submit this field visit</small></span><span class="save-arrow">→</span></button>
 </form></section></main></div>
-<nav class="bottom" id="bottomNav" style="grid-template-columns:repeat(4,1fr)">
-<button id="bnMenu" onclick="openMenu()"><i><svg class="ix" aria-hidden="true"><use href="#ix-menu"/></svg></i><span>Menu</span></button> <button id="bnHome" onclick="menuHome()"><i><svg class="ix" aria-hidden="true"><use href="#ix-home"/></svg></i><span>Home</span></button>
-<button id="bnReport" onclick="openDailyReport()"><i><svg class="ix" aria-hidden="true"><use href="#ix-mail"/></svg></i><span>Send Report</span></button>
+<nav class="bottom bn5" id="bottomNav">
+<button id="bnHome" onclick="menuHome()"><i><svg class="ix" aria-hidden="true"><use href="#ix-home"/></svg></i><span>Home</span></button>
+<button id="bnCustomers" onclick="closeMenu();openCustomerCards('Customer List');setBottomActive('bnCustomers')"><i><svg class="ix" aria-hidden="true"><use href="#ix-team"/></svg></i><span>Customers</span></button>
+<button id="bnNew" class="bn-fab" onclick="closeMenu();openDailyActivityChooser()" aria-label="New Visit"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i><span>New Visit</span></button>
+<button id="bnDash" onclick="closeMenu();openDashboard();setBottomActive('bnDash')"><i><svg class="ix" aria-hidden="true"><use href="#ix-chart"/></svg></i><span>Dashboard</span></button>
 <button id="bnProfile" onclick="openSettings()"><i class="bottom-profile-avatar" id="bottomProfileAvatar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.7-4 3.2-6 7-6s6.3 2 7 6"></path></svg></i><span>Profile</span></button>
 </nav>
 <div class="toast" id="toast"></div>
@@ -1764,15 +1801,13 @@ window.addEventListener('load',function(){setTimeout(hide,Math.max(0,1300-(Date.
   <div class="drawer-section">
     <div class="drawer-section-label">MAIN</div>
     
-    <button class="drawer-item" onclick="menuDailyActivity()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-pin"/></svg></span><span>Daily Activity</span></button>
+        <button class="drawer-item" onclick="closeMenu();openWeeklyPlan()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-calcheck"/></svg></span><span>Weekly Plan</span></button>
+    <button class="drawer-item" onclick="closeMenu();openDailyReport()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-mail"/></svg></span><span>Send Report</span></button>
     <button class="drawer-item" onclick="menuVisits()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-history"/></svg></span><span>Visit History</span></button>
     <button class="drawer-item" onclick="menuExport()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-report"/></svg></span><span>Export Visit History</span></button>
-    <button class="drawer-item" onclick="menuCustomers()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-team"/></svg></span><span>Customer List</span></button>
-    <button class="drawer-item" onclick="menuCustomerDatabase()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-farm"/></svg></span><span>Area Database</span></button>
+        <button class="drawer-item" onclick="menuCustomerDatabase()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-farm"/></svg></span><span>Area Database</span></button>
     <button class="drawer-item" onclick="menuAddCustomer()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-addcust"/></svg></span><span>Add New Customer</span></button>
-    <button class="drawer-item" onclick="menuDashboard()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-chart"/></svg></span><span>Dashboard</span></button>
-
-    <button class="drawer-item admin-only-item" id="adminDataCenterItem" style="display:none" onclick="menuAdminDataCenter()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-usergear"/></svg></span><span>Admin Data Center</span></button>
+        <button class="drawer-item admin-only-item" id="adminDataCenterItem" style="display:none" onclick="menuAdminDataCenter()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-usergear"/></svg></span><span>Admin Data Center</span></button>
 <button class="drawer-item admin-only-item" id="fieldMonitoringItem" style="display:none" onclick="menuFieldMonitoring()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-monitor"/></svg></span><span>Field Monitoring</span></button>
   </div>
 
@@ -3509,7 +3544,7 @@ $("visitForm").addEventListener("submit",async e=>{
 function update(){const p=profile(),d=visits().filter(x=>x.rep===p.rep),t=today(),m=t.slice(0,7),todayCount=d.filter(x=>x.date===t).length,monthCount=d.filter(x=>x.date.startsWith(m)).length,followup=d.filter(x=>x.nextDate&&x.nextDate>=t&&x.nextDate<=addDaysISO(t,7)).length;$("today").textContent=todayCount;$("month").textContent=monthCount;$("high").textContent=d.filter(x=>x.potential==="High").length;$("ach").textContent=d.length?Math.min(100,Math.round(monthCount/30*100))+"%":"0%";$("heroToday")&&( $("heroToday").textContent=todayCount);$("heroMonth")&&($("heroMonth").textContent=monthCount);$("heroFollowup")&&($("heroFollowup").textContent=followup)}
 function addDaysISO(iso,n){const d=new Date(iso+"T00:00:00");d.setDate(d.getDate()+n);return isoDate(d)}
 
-function setBottomActive(id){["bnHome","bnMenu","bnSettings","bnReport","bnProfile"].forEach(x=>$(x)?.classList.remove("active"));$(id)?.classList.add("active")}
+function setBottomActive(id){["bnHome","bnMenu","bnSettings","bnReport","bnProfile","bnCustomers","bnDash","bnNew"].forEach(x=>$(x)?.classList.remove("active"));$(id)?.classList.add("active")}
 function applyHomeLayout(){const el=$("homeScreen");if(!el)return;const focus=localStorage.getItem("innovalHomeLayout")!=="compact";el.classList.toggle("home-layout-focus",focus);return focus}
 function toggleHomeLayout(){const compact=localStorage.getItem("innovalHomeLayout")==="compact";localStorage.setItem("innovalHomeLayout",compact?"focus":"compact");applyHomeLayout();openAppSettings();toast((compact?"Visual Focus":"Compact")+" home layout selected ✓")}
 function showHome(){
@@ -5008,7 +5043,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION = "1.9.78";
+const APP_VERSION="1.9.79";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -6783,6 +6818,126 @@ body{background:linear-gradient(180deg,#f4f9ff 0%,#eaf3fd 100%) fixed}
 #modal.forced-pw .modal-head .close{display:none!important}
 .first-login-logout{display:block;margin:12px auto 0;border:0;background:none;color:#64748b;font-size:12px;text-decoration:underline;cursor:pointer}
 #toast{pointer-events:none!important;z-index:100000!important}
+
+/* ===== v1.9.79 Home (mockup) ===== */
+.top{background:rgba(255,255,255,.82)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 1px 0 rgba(10,80,170,.08)!important;color:var(--brand-navy)!important}
+.top .brand-innoval{height:38px!important;width:auto!important;max-width:150px;object-fit:contain}
+.top .brand-ift{height:34px!important;width:34px!important}
+.top-notification{background:#fff!important;box-shadow:0 4px 14px rgba(10,80,170,.14)!important;border:1px solid #e3eefa!important;border-radius:50%!important}
+#homeScreen{background:transparent}
+.hx-hero{position:relative;margin:-104px 0 0;padding:120px 18px 22px;min-height:236px;overflow:hidden;border-radius:0 0 28px 28px;background:linear-gradient(180deg,#eaf5ff 0%,#dcefff 100%)}
+.hx-hero::before{content:"";position:absolute;inset:0;background:url(splash-bg.webp) center 82%/cover no-repeat;transform:scaleX(-1);opacity:.95}
+.hx-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(240,248,255,.96) 0%,rgba(240,248,255,.75) 45%,rgba(240,248,255,0) 75%)}
+.hx-greet{position:relative;z-index:1;display:flex;align-items:center;gap:14px}
+.hx-avatar{width:58px;height:58px;border-radius:50%;background:linear-gradient(160deg,#5aa9f0,#2a78d8);display:flex;align-items:center;justify-content:center;padding:13px;box-shadow:0 6px 16px rgba(10,90,190,.25);overflow:hidden;flex:0 0 58px;color:#fff;font-weight:900;font-size:20px}
+.hx-avatar .ix{filter:brightness(0) invert(1)}
+.hx-avatar img{width:58px;height:58px;object-fit:cover;margin:-13px}
+.hx-hello h1{margin:0;font-size:25px;font-weight:900;color:var(--brand-navy);letter-spacing:-.3px}
+.hx-hello p{margin:2px 0 0;color:#40506b;font-size:14px;font-weight:600}
+.hx-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:-30px 12px 0;position:relative;z-index:2}
+.hx-kpi{border:1px solid #e3eefa;background:#fff;border-radius:18px;padding:11px 10px;text-align:left;box-shadow:0 8px 22px rgba(10,80,170,.10);display:flex;flex-direction:column;gap:6px;min-width:0;cursor:pointer;color:var(--brand-navy)}
+.hx-kpi-top{display:flex;align-items:center;gap:6px;min-width:0}
+.hx-kpi-ic{width:26px;height:26px;flex:0 0 26px}
+.hx-kpi-label{font-size:10.5px;font-weight:700;color:#33435e;line-height:1.15}
+.hx-kpi-val{display:flex;align-items:baseline;gap:3px}
+.hx-kpi-val b{font-size:25px;font-weight:900;line-height:1}
+.hx-kpi-val small{font-size:14px;font-weight:700;color:#53627c}
+.hx-kpi-val b.good{color:#16a34a}
+.hx-trend{color:#16a34a;font-weight:900;font-size:15px}
+.hx-trend.down{color:#e0861a}
+.hx-kpi-sub{font-size:9.5px;color:#6b7a90;line-height:1.2}
+.hx-bar{height:6px;border-radius:6px;background:#e1ebf6;overflow:hidden}
+.hx-bar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#19b6ee,#0a8fe0);transition:width .6s ease}
+.hx-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 12px 0;padding:12px;background:rgba(255,255,255,.75);border:1px solid #e3eefa;border-radius:22px;box-shadow:0 6px 20px rgba(10,80,170,.07)}
+.hx-actions button{border:1px solid #e6eff9;background:linear-gradient(180deg,#fff,#f5f9ff);border-radius:16px;padding:12px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--brand-navy);cursor:pointer;box-shadow:0 3px 10px rgba(10,80,170,.07)}
+.hx-actions button:active{transform:scale(.97)}
+.hx-act-ic{width:40px;height:40px}
+.hx-actions b{font-size:11.5px;font-weight:800;line-height:1.15;text-align:center}
+.hx-row{display:grid;grid-template-columns:1fr;gap:12px;margin:14px 12px 4px}
+@media(min-width:620px){.hx-row{grid-template-columns:1fr 1fr}}
+.hx-card{background:#fff;border:1px solid #e3eefa;border-radius:20px;padding:12px 14px 14px;box-shadow:0 6px 20px rgba(10,80,170,.07)}
+.hx-card-head{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:0 0 10px;border-bottom:1px solid #edf2f8;cursor:pointer;color:var(--brand-navy)}
+.hx-card-ic{width:26px;height:26px}
+.hx-card-head h3{margin:0;font-size:16px;font-weight:900}
+.hx-card-head small{color:#7b8aa0;font-size:11px;margin-left:2px}
+.hx-chev{margin-left:auto;font-size:24px;color:#0a6fd6;line-height:1}
+.hx-overview{display:flex;align-items:center;gap:16px;padding-top:12px}
+.hx-donut{position:relative;width:118px;height:118px;flex:0 0 118px}
+.hx-donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.hx-donut-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hx-donut-c b{font-size:28px;font-weight:900;color:var(--brand-navy);line-height:1}
+.hx-donut-c span{font-size:12px;font-weight:700;color:#40506b}
+.hx-legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;font-size:13px;color:#22324f;font-weight:600}
+.hx-legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+.hx-recent{display:flex;flex-direction:column}
+.hx-rv{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f0f4f9;cursor:pointer}
+.hx-rv:last-child{border-bottom:0}
+.hx-rv-ic{width:40px;height:40px;flex:0 0 40px;border-radius:12px;background:linear-gradient(160deg,#fff,#e7f2fd);border:1px solid #d9e9fa;padding:6px}
+.hx-rv-main{min-width:0;flex:1}
+.hx-rv-main b{display:block;font-size:13.5px;color:var(--brand-navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hx-rv-main small{display:block;font-size:11.5px;color:#6b7a90;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hx-rv-time{flex:0 0 auto;font-size:11px;font-weight:700;color:#0a4fb8;background:#eaf3fe;border-radius:20px;padding:5px 9px}
+.hx-empty{padding:16px 4px;color:#7b8aa0;font-size:13px;text-align:center}
+/* Bottom navigation — active pill */
+#bottomNav{background:rgba(255,255,255,.92)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(10,80,170,.10)!important;padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important}
+#bottomNav button{border-radius:16px!important;background:transparent!important;color:#5b6b85!important;transition:background .2s,color .2s}
+#bottomNav button.active{background:linear-gradient(120deg,#0a4fb8,#0a6fd6)!important;color:#fff!important;box-shadow:0 6px 16px rgba(10,90,200,.3)}
+#bottomNav button.active .ix{filter:brightness(0) invert(1)}
+#bottomNav button.active .bottom-profile-avatar svg{stroke:#fff}
+
+/* ===== v1.9.79 Centered professional dialogs ===== */
+.modal.open:not(:has(.monitor-dashboard)){align-items:center!important;justify-content:center!important;padding:16px!important;background:rgba(6,26,58,.42)!important;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:dlgFade .18s ease}
+.modal.open:not(:has(.monitor-dashboard)) .modal-box{border-radius:22px!important;width:min(600px,100%)!important;max-height:min(86dvh,900px)!important;margin:0!important;box-shadow:0 28px 70px rgba(6,30,80,.30),0 2px 8px rgba(6,30,80,.08)!important;animation:dlgIn .24s cubic-bezier(.2,.85,.25,1);overscroll-behavior:contain}
+.modal.open:not(:has(.monitor-dashboard)) .modal-head{position:sticky;top:-18px;z-index:5;background:#fff;margin:-18px -18px 14px!important;padding:16px 18px 12px!important;border-bottom:1px solid #eef2f8;border-radius:22px 22px 0 0}
+.modal.open .modal-head h3{color:var(--brand-navy);font-weight:900}
+.modal.open .modal-head .close{width:36px;height:36px;border-radius:50%!important;background:#f1f5fb!important;border:1px solid #e3eaf4!important;display:inline-flex;align-items:center;justify-content:center;transition:background .15s,transform .15s}
+.modal.open .modal-head .close:hover{background:#e6eef9!important}
+.modal.open .modal-head .close:active{transform:scale(.92)}
+@keyframes dlgIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes dlgFade{from{background:rgba(6,26,58,0)}}
+@media (prefers-reduced-motion:reduce){.modal.open .modal-box,.modal.open{animation:none!important}}
+/* Daily Activity chooser */
+.activity-chooser p{color:#40506b;font-weight:600}
+.activity-chooser button{border-radius:16px!important;border:1px solid #e3eefa!important;box-shadow:0 4px 14px rgba(10,80,170,.07);transition:transform .15s,box-shadow .15s,border-color .15s}
+.activity-chooser button:hover{border-color:#bcd7f5!important;box-shadow:0 8px 20px rgba(10,80,170,.12)}
+.activity-chooser button:active{transform:scale(.98)}
+.activity-chooser .ac-icon.ix-tile{width:48px!important;height:48px!important;min-width:48px;border-radius:14px!important;padding:8px}
+/* Buttons feel */
+.hx-kpi,.hx-actions button,.hx-card-head,.hx-rv{-webkit-tap-highlight-color:transparent;transition:transform .15s,box-shadow .15s}
+.hx-kpi:active{transform:scale(.97)}
+
+/* ===== v1.9.79 Header logo symmetry ===== */
+.top{min-height:64px!important;height:auto!important;display:flex!important;align-items:center!important;justify-content:space-between!important;padding-top:max(10px,env(safe-area-inset-top))!important;padding-bottom:10px!important}
+.top .top-left{display:flex!important;align-items:center!important;flex:1;min-width:0}
+.top .brand-pair{display:flex!important;align-items:center!important;gap:12px!important;height:44px!important}
+.top .brand-pair .brand-innoval{height:36px!important;max-height:36px!important;width:auto!important;max-width:42vw!important;object-fit:contain!important;object-position:left center!important}
+.top .brand-pair .brand-ift{height:40px!important;width:40px!important;max-width:40px!important;border-radius:50%!important;object-fit:cover!important;box-shadow:0 2px 8px rgba(10,60,140,.18)}
+.top .brand-pair .brand-innoval+.brand-ift{border-left:0;position:relative}
+.top .brand-pair::after{content:none}
+.top .brand-pair .brand-ift{margin-left:12px}
+.top .brand-pair{position:relative}
+.top .brand-pair .brand-innoval{padding-right:12px;border-right:1px solid #d6e2f1}
+.top .top-notification{width:44px!important;height:44px!important;flex:0 0 44px;display:inline-flex!important;align-items:center!important;justify-content:center!important;margin:0!important;align-self:center!important}
+
+/* ===== v1.9.79 Header logo symmetry (final) ===== */
+.top .brand-pair{gap:0!important;height:44px!important}
+.top .brand-pair .brand-innoval{height:40px!important;max-height:40px!important;max-width:44vw!important;padding:0 14px 0 0!important;border-right:0!important;box-sizing:content-box!important}
+.top .brand-pair .brand-ift{height:40px!important;width:40px!important;margin:0 0 0 14px!important;box-shadow:none!important;border-radius:50%!important;object-fit:contain!important}
+.top .brand-pair .brand-innoval{border-right:1.5px solid #d3dfee!important;padding-right:14px!important;height:40px!important}
+
+/* ===== v1.9.79 New navigation ===== */
+#bottomNav.bn5{display:grid!important;grid-template-columns:repeat(5,1fr)!important;align-items:end!important;overflow:visible!important}
+#bottomNav.bn5 button{min-width:0;padding:6px 2px!important}
+#bottomNav.bn5 button span{font-size:10.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bottomNav .bn-fab{background:transparent!important;box-shadow:none!important;color:#0a4fb8!important;position:relative}
+#bottomNav .bn-fab i{width:58px!important;height:58px!important;border-radius:50%!important;margin:-30px auto 3px!important;display:flex!important;align-items:center;justify-content:center;background:linear-gradient(135deg,#0a4fb8,#1597e5)!important;box-shadow:0 10px 22px rgba(10,90,200,.38),0 0 0 5px #fff!important}
+#bottomNav .bn-fab i svg{width:28px;height:28px;stroke:#fff;stroke-width:2.6;fill:none;stroke-linecap:round}
+#bottomNav .bn-fab span{font-weight:800;color:#0a4fb8}
+#bottomNav .bn-fab.active{background:transparent!important;box-shadow:none!important}
+#bottomNav .bn-fab:active i{transform:scale(.94)}
+.top .top-actions{display:flex;align-items:center;gap:8px}
+.top .top-menu-btn{width:44px;height:44px;border-radius:50%;border:0;background:#fff;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(10,80,170,.12);cursor:pointer}
+.top .top-menu-btn svg{width:22px;height:22px;stroke:#0a4fb8;stroke-width:2.3;fill:none;stroke-linecap:round}
 </style>
 <div id="v13OfflineBanner" class="v13-offline-banner" role="status" aria-live="polite">
   <div class="v13-offline-icon">📴</div><div><b>Offline Mode</b><small>No Internet connection. Your saved data remains available locally and new changes will be queued for Cloud synchronization.</small></div>
@@ -8650,4 +8805,81 @@ async function loadFieldMonitor(){const out=$('monitorResult');if(!out||!isDataC
 
 </script>
 
+
+<script id="v1979-home">
+(function(){
+  const MONTHLY_TARGET=30; // same target the Dashboard "Achievement" uses
+  const H=s=>String(s??'').replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+  const ixs=n=>'<svg class="ix" aria-hidden="true"><use href="#ix-'+n+'"/></svg>';
+  function arcs(parts){
+    const total=parts.reduce((a,p)=>a+p.v,0),r=15.915;let off=0,out='<circle cx="21" cy="21" r="'+r+'" fill="none" stroke="#e5edf6" stroke-width="5.2"/>';
+    if(!total)return out;
+    parts.forEach(p=>{if(!p.v)return;const len=p.v/total*100;out+='<circle cx="21" cy="21" r="'+r+'" fill="none" stroke="'+p.c+'" stroke-width="5.2" stroke-dasharray="'+len+' '+(100-len)+'" stroke-dashoffset="'+(-off)+'"/>';off+=len;});
+    return out;
+  }
+  function timeLabel(v,t){
+    const d=v.recordedAt?new Date(v.recordedAt):null;
+    const hm=d&&!isNaN(d)?d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'';
+    if(v.date===t)return 'Today'+(hm?', '+hm:'');
+    const y=new Date(t+'T00:00:00');y.setDate(y.getDate()-1);
+    if(v.date===y.toISOString().slice(0,10)&&false)return 'Yesterday';
+    return v.date?new Date(v.date+'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short'}):'';
+  }
+  function renderHomeX(){
+    try{
+      if(!$('hxKpiGuard')&&!document.querySelector('.hx-kpis'))return;
+      const p=profile();if(!p||!p.rep)return;
+      const t=today(),m=t.slice(0,7);
+      const mine=visits().filter(v=>v.rep===p.rep);
+      const plans=weeklyPlanRows().filter(x=>x.rep===p.rep);
+      // Greeting
+      const first=String(p.rep).split(/\s+/)[0];
+      $('homeGreeting').textContent='Hi, '+first;
+      $('hxRole').textContent=p.role||'Field Force';
+      const av=$('hxAvatar');const photo=typeof profilePhotoData==='function'?profilePhotoData():'';
+      if(av)av.innerHTML=photo?'<img src="'+photo+'" alt="">':ixs('user');
+      // Today
+      const todayCount=mine.filter(v=>v.date===t).length;
+      const plannedToday=plans.filter(x=>x.date===t).length;
+      $('heroToday').textContent=todayCount;
+      $('hxTodayOf').textContent=plannedToday?' / '+plannedToday:'';
+      $('hxTodayBarWrap').style.display=plannedToday?'':'none';
+      $('hxTodayBar').style.width=plannedToday?Math.min(100,Math.round(todayCount*100/plannedToday))+'%':'0';
+      $('hxTodaySub').textContent=plannedToday?'planned today':'No plan for today';
+      // Customers
+      let cust=0;try{cust=customerListData().length}catch(e){}
+      $('hxCustomers').textContent=cust;
+      // Monthly achievement
+      const monthCount=mine.filter(v=>String(v.date||'').startsWith(m)).length;
+      const pct=Math.round(monthCount*100/MONTHLY_TARGET);
+      const ach=$('hxAch');ach.textContent=pct+'%';ach.classList.toggle('good',pct>=100);
+      const dayOfMonth=Number(t.slice(8,10)),daysInMonth=new Date(Number(t.slice(0,4)),Number(t.slice(5,7)),0).getDate();
+      const onTrack=monthCount>=MONTHLY_TARGET*dayOfMonth/daysInMonth;
+      const tr=$('hxTrend');tr.textContent=onTrack?'↗':'↘';tr.classList.toggle('down',!onTrack);
+      $('hxAchSub').textContent=monthCount+' / '+MONTHLY_TARGET+' visits this month';
+      // Week overview (Saturday → Friday)
+      const wk=weeklyCurrentRange();
+      const weekVisits=mine.filter(v=>v.date>=wk.start&&v.date<=wk.end);
+      const visited=x=>weekVisits.some(v=>(v.planId&&v.planId===x.id)||(v.date===x.date&&String(v.customer||'').trim().toLowerCase()===String(x.customer||'').trim().toLowerCase()));
+      const weekPlans=plans.filter(x=>x.date>=wk.start&&x.date<=wk.end&&!visited(x));
+      const upcoming=weekPlans.filter(x=>x.date>=t).length,missed=weekPlans.filter(x=>x.date<t).length;
+      const parts=[{l:'Completed',v:weekVisits.length,c:'#22b357'},{l:'Planned',v:upcoming,c:'#2f8ef0'},{l:'Missed',v:missed,c:'#c3ccd8'}];
+      $('hxDonut').innerHTML=arcs(parts);
+      $('hxWeekTotal').textContent=weekVisits.length;
+      $('hxLegend').innerHTML=parts.map(x=>'<li><i style="background:'+x.c+'"></i>'+x.l+' ('+x.v+')</li>').join('');
+      // Recent visits
+      const recent=mine.slice().sort((a,b)=>String(b.recordedAt||b.date||'').localeCompare(String(a.recordedAt||a.date||''))).slice(0,3);
+      $('hxRecent').innerHTML=recent.length?recent.map(v=>'<div class="hx-rv" onclick="openVisits()"><span class="hx-rv-ic">'+ixs('farm')+'</span><div class="hx-rv-main"><b>'+H(v.customer||'Customer')+'</b><small>'+H([v.type,v.area].filter(Boolean).join(' • ')||v.objective||'')+'</small></div><span class="hx-rv-time">'+H(timeLabel(v,t))+'</span></div>').join(''):'<div class="hx-empty">No visits yet — tap <b>New Visit</b> to record your first one.</div>';
+    }catch(e){console.warn('Home render:',e);}
+  }
+  window.renderHomeX=renderHomeX;
+  // Re-render whenever the app refreshes the home numbers.
+  if(typeof window.update==='function'){const prev=window.update;window.update=function(){const r=prev.apply(this,arguments);renderHomeX();return r;};try{update=window.update}catch(e){}}
+  // Use the blue logo in the light header.
+  const logo=document.querySelector('.top .brand-innoval');if(logo)logo.src='innoval-logo-blue.png';
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderHomeX();});
+  setTimeout(renderHomeX,300);setTimeout(renderHomeX,2500);
+})();
+</script>
+<script id="v1979-nav">(function(){var c=window.closeModal;if(typeof c==="function"){window.closeModal=function(){var r=c.apply(this,arguments);try{if(!document.querySelector(".modal.open")&&typeof setBottomActive==="function")setBottomActive("bnHome")}catch(e){}return r}}})();</script>
 </body></html>
