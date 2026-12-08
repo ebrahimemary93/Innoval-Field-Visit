@@ -1,5 +1,5 @@
 {
-  "version": "1.9.80",
+  "version": "1.9.81",
   "url": "https://ebrahimemary93.github.io/Innoval-Field-Visit/Innoval-Field-Visit.apk",
-  "notes": "Innoval Field Visit v1.9.80: bottom bar works while a window is open, fits every screen size (phone, tablet, desktop), old startup logo screen removed."
+  "notes": "Innoval Field Visit v1.9.81: new report email (greeting, day and visit count in the subject, visit list), Visits sheet first in Excel with products kept, profile saved to your account, new Customers icon."
 }
