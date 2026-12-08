@@ -1,5 +1,5 @@
 
-const CACHE = 'innoval-field-visit-shell-v1.9.75';
+const CACHE = 'innoval-field-visit-shell-v1.9.76';
 
 const SHELL = [
   './',
@@ -7,7 +7,8 @@ const SHELL = [
   './manifest.json',
   './icon-180.png',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './splash-bg.webp'
 ];
 
 const APP_ORIGIN = self.location.origin;
