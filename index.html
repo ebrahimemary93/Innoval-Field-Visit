@@ -5123,6 +5123,14 @@ async function sendDailyVisitsReport(){
   // 2) Phones (iOS / mobile browser): open the share sheet IMMEDIATELY (no await before it —
   //    iOS Safari refuses navigator.share once the tap gesture is lost). Outlook receives the
   //    Excel attachment + subject + body; recipients are offered in a copy panel.
+  // Android: always land in Outlook. Old APKs (no Outlook bridge) are asked to update;
+  // Chrome / home-screen app opens the Outlook app directly.
+  if(/Android/i.test(navigator.userAgent)){
+   if(window.Android||/; wv\)/.test(navigator.userAgent)){innovalOldApkSheet(recipients,subject,body,report,file);return;}
+   showReportMobileHelp(recipients,subject,body,report,file);
+   innovalOpenOutlookCompose(recipients,subject,body,report);
+   return;
+  }
   if(mobile&&navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
    showReportMobileHelp(recipients,subject,body,report,file);
    let shareErr=null;
@@ -5170,7 +5178,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="2.0.2";
+const APP_VERSION="2.0.3";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -7368,7 +7376,7 @@ a.mini-btn.ol-get{text-decoration:none;display:inline-flex;align-items:center;ju
 #ibOlSheet b{display:block;font-size:15px;color:#163b66}
 #ibOlSheet small{display:block;color:#5f7188;font-size:12px;line-height:1.6;margin:6px 0 12px}
 #ibOlSheet .ol-row{display:flex;gap:8px}
-#ibOlSheet .ol-btn{flex:1;display:block;border:0;border-radius:12px;padding:12px;background:linear-gradient(135deg,#0b4fb3,#0b78d0);color:#fff;font-weight:800;font-size:14px;text-decoration:none;cursor:pointer}
+#ibOlSheet .ol-btn{flex:1;display:block;width:100%;box-sizing:border-box;border:0;border-radius:12px;padding:12px;background:linear-gradient(135deg,#0b4fb3,#0b78d0);color:#fff;font-weight:800;font-size:14px;text-decoration:none;cursor:pointer}
 #ibOlSheet .ol-btn.alt{background:#eef2f7;color:#163b66}
 #ibOlSheet .ol-link{margin-top:8px;border:0;background:none;color:#71809a;font-size:12px;text-decoration:underline;cursor:pointer}
 /* v2.0.0 login show/hide password */
@@ -9842,6 +9850,41 @@ window.innovalToggleLoginPw=function(b){var i=document.getElementById('loginPass
   o.querySelector('#olYes').onclick=function(){localStorage.setItem('innovalOutlookOk','1');o.remove();toast('تمام ✓')};
   o.querySelector('#olNo').onclick=function(){o.remove();innovalOutlookMissing()};
  }
+})();
+</script>
+
+<script id="v203-outlook-direct">
+(function(){
+ var APK='https://ebrahimemary93.github.io/Innoval-Field-Visit/Innoval-Field-Visit.apk';
+ window.innovalOldApkSheet=function(recipients,subject,body,report,file){
+  var o=document.getElementById('ibOlSheet');if(o)o.remove();
+  o=document.createElement('div');o.id='ibOlSheet';
+  o.innerHTML='<div class="ol-card"><div class="ol-ic">📲</div><b>حدّث الأبلكيشن عشان التقرير يفتح على <bdi>Outlook</bdi> على طول</b><small>النسخة المتثبّتة على الموبايل قديمة ومش بتقدر تفتح <bdi>Outlook</bdi> مباشرة. نزّل النسخة الجديدة وثبّتها مرة واحدة بس — بياناتك مش هتتمسح.</small><button type="button" class="ol-btn" id="olUpd">Update app</button><button type="button" class="ol-link" id="olAny">Send now anyway (choose Outlook)</button></div>';
+  document.body.appendChild(o);requestAnimationFrame(function(){o.classList.add('on')});
+  o.addEventListener('click',function(e){if(e.target===o)o.remove()});
+  o.querySelector('#olUpd').onclick=function(){
+   o.remove();toast('Downloading the new app…');
+   try{
+    if(window.Android&&typeof Android.downloadAndInstallApk==='function'){Android.downloadAndInstallApk(APK,(window.getInnovalAppVersion&&getInnovalAppVersion())||'');return}
+    if(window.Android&&typeof Android.openUrl==='function'){Android.openUrl(APK);return}
+   }catch(e){}
+   location.href=APK;
+  };
+  o.querySelector('#olAny').onclick=function(){
+   o.remove();
+   showReportMobileHelp(recipients,subject,body,report,file);
+   if(file&&navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){navigator.share({files:[file],title:subject,text:body}).catch(function(){})}
+   else openReportMailto(recipients,subject,body,report);
+  };
+ };
+ // Save the Excel through the Android bridge when available (blob downloads fail in WebViews).
+ var od=window.downloadUnifiedReport;
+ window.downloadUnifiedReport=function(report){
+  if(window.Android&&typeof Android.downloadExcel==='function'){
+   try{var r=new FileReader();r.onload=function(){try{Android.downloadExcel(report.fileName,String(r.result).split(',')[1])}catch(e){od(report)}};r.readAsDataURL(report.blob);return}catch(e){}
+  }
+  return od(report);
+ };
 })();
 </script>
 </body></html>
