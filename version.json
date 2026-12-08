@@ -1,5 +1,5 @@
 {
-  "version": "1.9.92",
+  "version": "1.9.93",
   "url": "https://ebrahimemary93.github.io/Innoval-Field-Visit/Innoval-Field-Visit.apk",
-  "notes": "Removed duplicated left sidebar; redesigned Send Reports screen."
+  "notes": "Popups fit between the header and the bottom bar on every screen."
 }

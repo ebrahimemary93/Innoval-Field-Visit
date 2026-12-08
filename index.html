@@ -5129,7 +5129,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="1.9.92";
+const APP_VERSION="1.9.93";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -7191,6 +7191,11 @@ body.drawer-open #bottomNav.bn5,body:has(#modal.forced-pw.open) #bottomNav.bn5{z
 .rp-reports.unified-report-options{padding:0!important;margin:0!important;border:0!important;background:none!important;max-height:none!important;overflow:visible!important;box-shadow:none!important}
 .rp-reports.unified-report-options label{padding:0!important;border:0!important;background:none!important;box-shadow:none!important;min-height:0!important}
 @media (max-width:480px){.rp-reports{gap:6px}.rp-reports label span{padding:8px 10px 8px 34px}}
+
+/* ===== v1.9.93 Second pages / popups fit between the header and the bottom bar ===== */
+.modal.open{padding-top:calc(var(--ib-hdr,70px) + 10px)!important;padding-bottom:calc(84px + env(safe-area-inset-bottom))!important;align-items:center!important}
+.modal.open:not(:has(.monitor-dashboard)) .modal-box{max-height:calc((100dvh - var(--ib-hdr,70px) - 104px - env(safe-area-inset-bottom)) / var(--ib-z,1))!important;margin-top:0!important;margin-bottom:0!important}
+.modal.open .modal-head{position:sticky;top:0;z-index:5;background:inherit}
 #ibUpdating{position:fixed;inset:0;z-index:2147483000;background:#eef6ff url(splash-bg.webp) center bottom/cover no-repeat;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .25s ease}
 #ibUpdating.on{opacity:1}
 #ibUpdating .ibu-in{display:flex;flex-direction:column;align-items:center;gap:14px;color:#12305e;font-family:inherit}
