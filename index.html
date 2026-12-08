@@ -5126,10 +5126,11 @@ async function sendDailyVisitsReport(){
   // Android: always land in Outlook. Old APKs (no Outlook bridge) are asked to update;
   // Chrome / home-screen app opens the Outlook app directly.
   if(/Android/i.test(navigator.userAgent)){
-   if(window.Android||/; wv\)/.test(navigator.userAgent)){innovalOldApkSheet(recipients,subject,body,report,file);return;}
-   showReportMobileHelp(recipients,subject,body,report,file);
-   innovalOpenOutlookCompose(recipients,subject,body,report);
-   return;
+   if(!window.Android&&!/; wv\)/.test(navigator.userAgent)){
+    showReportMobileHelp(recipients,subject,body,report,file);
+    innovalOpenOutlookCompose(recipients,subject,body,report);
+    return;
+   }
   }
   if(mobile&&navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
    showReportMobileHelp(recipients,subject,body,report,file);
@@ -5178,7 +5179,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="2.0.3";
+const APP_VERSION="2.0.4";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -9836,7 +9837,7 @@ window.innovalToggleLoginPw=function(b){var i=document.getElementById('loginPass
   return o;
  }
  window.innovalOutlookMissing=function(){
-  sheet('<div class="ol-ic">📧</div><b><bdi>Outlook</bdi> مش متثبّت على الموبايل</b><small>التقرير لازم يتبعت من <bdi>Outlook</bdi> بإيميل الشركة. ثبّت Outlook وسجّل بإيميلك الرسمي، وبعدين ابعت التقرير تاني.</small><a class="ol-btn" href="'+innovalOutlookStoreUrl()+'" target="_blank" rel="noopener">Install Outlook</a><button type="button" class="ol-link" data-x>Close</button>');
+  sheet('<div class="ol-ic">📧</div><b><bdi>Outlook</bdi> ماتفتحش</b><small>جرّب تاني، أو افتح <bdi>Outlook</bdi> وأرفق ملف الإكسيل اللي اتحفظ على الموبايل. لو <bdi>Outlook</bdi> مش متثبّت، ثبّته من هنا.</small><a class="ol-btn" href="'+innovalOutlookStoreUrl()+'" target="_blank" rel="noopener">Install Outlook</a><button type="button" class="ol-link" data-x>Close</button>');
  };
  // Android app: after returning from the share step, confirm which app opened (until Outlook is confirmed once).
  window.innovalOutlookCheckLater=function(){
@@ -9848,7 +9849,7 @@ window.innovalToggleLoginPw=function(b){var i=document.getElementById('loginPass
  function ask(){
   var o=sheet('<div class="ol-ic">✉️</div><b>التقرير اتفتح في أنهي تطبيق؟</b><small>لازم يتبعت من <bdi>Outlook</bdi> بإيميل الشركة.</small><div class="ol-row"><button type="button" class="ol-btn" id="olYes">Outlook ✓</button><button type="button" class="ol-btn alt" id="olNo">Gmail / تاني</button></div>');
   o.querySelector('#olYes').onclick=function(){localStorage.setItem('innovalOutlookOk','1');o.remove();toast('تمام ✓')};
-  o.querySelector('#olNo').onclick=function(){o.remove();innovalOutlookMissing()};
+  o.querySelector('#olNo').onclick=function(){o.remove();sheet('<div class="ol-ic">👆</div><b>المرة الجاية اختار <bdi>Outlook</bdi></b><small>لما تظهر قايمة <bdi>Send report with…</bdi> دوس على <bdi>Outlook</bdi> — الإكسيل والرسالة بيتحطّوا لوحدهم.<br>لو <bdi>Outlook</bdi> مش ظاهر في القايمة، ابعت سكرين شوت للأدمن.</small><button type="button" class="ol-btn" data-x>تمام</button>')};
  }
 })();
 </script>
