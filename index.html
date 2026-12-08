@@ -5061,7 +5061,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="1.9.83";
+const APP_VERSION="1.9.84";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -8964,4 +8964,73 @@ function rerender(){try{if(typeof window.renderHomeX==='function')window.renderH
 i.addEventListener('change',function(){window.__hxDate=i.value||'';rerender()});
 c&&c.addEventListener('click',function(e){if(e.target!==i&&typeof i.showPicker==='function'){try{i.showPicker();e.preventDefault()}catch(_){}}});
 })();</script>
+<script id="v1984-auto-update">
+/* Automatic updates: when a newer version is published, the app refreshes
+   itself at a safe moment (no window open, nobody typing). Works in the
+   browser, the installed PWA and the Android app (live loader). */
+(function(){
+  var isFile=location.protocol==="file:";
+  var LOADER=window.__INNOVAL_LOADER_URL||(isFile?"file:///android_asset/index.html":"");
+  var canLive=!isFile||!!window.__INNOVAL_LIVE||/\/android_asset\/app\.html$/.test(location.pathname);
+  var SRC=isFile?"https://ebrahimemary93.github.io/Innoval-Field-Visit/version.json":"version.json";
+  var pendingVersion="";
+  function busy(){
+    if(document.querySelector(".modal.open,.app-drawer.open,.customer-success-overlay.open,.customer-warning-overlay.open"))return true;
+    var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;
+    return false;
+  }
+  function apply(v){
+    pendingVersion=v;
+    if(busy()||document.visibilityState==="hidden")return;
+    var key="innovalAutoUpdateTried_"+v;
+    if(sessionStorage.getItem(key))return; // never loop on the same version
+    sessionStorage.setItem(key,"1");
+    try{typeof toast==="function"&&toast("Updating to version "+v+" …")}catch(e){}
+    setTimeout(function(){
+      if(isFile){location.replace(LOADER);return}
+      var go=function(){location.reload()};
+      try{
+        var reg=(typeof innovalSwRegistration!=="undefined")?innovalSwRegistration:null;if(reg&&reg.update){reg.update().then(go,go);return}
+        if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update().then(go,go);else go()},go);return}
+      }catch(e){}
+      go();
+    },900);
+  }
+  var last=0,inflight=false;
+  function check(force){
+    if(!canLive||inflight)return;
+    if(navigator.onLine===false)return;
+    if(!force&&Date.now()-last<60*1000)return;
+    last=Date.now();inflight=true;
+    var RAW="https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
+    var get=function(u){return fetch(u+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null})};
+    get(SRC).catch(function(){return isFile?get(RAW):null}).then(function(d){
+      inflight=false;
+      var v=d&&String(d.version||"").trim();
+      if(v&&typeof compareVersions==="function"&&compareVersions(v,APP_VERSION)>0)apply(v);
+    }).catch(function(){inflight=false});
+  }
+  window.innovalCheckLiveUpdate=check;
+  // The built-in "Check for Update" button: refresh instead of downloading an APK
+  // when this copy can update itself.
+  if(canLive&&typeof window.checkForUpdate==="function"){
+    var old=window.checkForUpdate;
+    window.checkForUpdate=async function(options){
+      options=options||{};
+      try{
+        var r=await fetch(SRC+"?t="+Date.now(),{cache:"no-store"});var d=await r.json();var v=String(d.version||"").trim();
+        if(v&&compareVersions(v,APP_VERSION)>0){sessionStorage.removeItem("innovalAutoUpdateTried_"+v);try{closeModal()}catch(e){}apply(v);return}
+        if(!options.silent&&typeof toast==="function")toast("You are up to date ✓ (v"+APP_VERSION+")");
+        try{setUpdateHomeState("You're Up to Date","Current version "+APP_VERSION,"✓",false)}catch(e){}
+      }catch(e){return old(options)}
+    };
+  }
+  setTimeout(function(){check(true)},2500);
+  setInterval(function(){if(document.visibilityState==="visible")check(false);if(pendingVersion)apply(pendingVersion)},5*60*1000);
+  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"){if(pendingVersion)apply(pendingVersion);else check(false)}});
+  window.addEventListener("online",function(){check(true)});
+  // When a window is closed, apply a waiting update.
+  if(typeof window.closeModal==="function"){var cm=window.closeModal;window.closeModal=function(){var r=cm.apply(this,arguments);if(pendingVersion)setTimeout(function(){apply(pendingVersion)},600);return r}}
+})();
+</script>
 </body></html>
