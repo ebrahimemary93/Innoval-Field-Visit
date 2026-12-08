@@ -2917,7 +2917,7 @@ async function downloadLatestAndroidApk(){
     // present in the repository. If its URL is stale, use the newest known
     // public APK as a safe fallback instead of leaving the user with a dead
     // download action.
-    const fallback="https://github.com/ebrahimemary93/Innoval-Field-Visit/releases/latest/download/Innoval-Field-Visit.apk";
+    const fallback="https://ebrahimemary93.github.io/Innoval-Field-Visit/Innoval-Field-Visit.apk";
 
     const openDownload=(target)=>{
       const a=document.createElement("a");
@@ -2941,7 +2941,7 @@ async function downloadLatestAndroidApk(){
     // Last-resort direct APK fallback so the Download button remains usable
     // even if version.json is temporarily unavailable.
     try{
-      const fallback="https://github.com/ebrahimemary93/Innoval-Field-Visit/releases/latest/download/Innoval-Field-Visit.apk";
+      const fallback="https://ebrahimemary93.github.io/Innoval-Field-Visit/Innoval-Field-Visit.apk";
       const a=document.createElement("a");
       a.href=fallback; a.target="_blank"; a.rel="noopener noreferrer";
       a.download="Innoval-Field-Visit.apk";

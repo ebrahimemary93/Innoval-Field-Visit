@@ -1,2 +1,5 @@
 *.apk
-.DS_Store
+!Innoval-Field-Visit.apk
+*.p12
+*.jks
+*.keystore
