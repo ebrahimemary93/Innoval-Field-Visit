@@ -1920,19 +1920,8 @@ window.addEventListener('load',function(){setTimeout(hide,Math.max(0,1300-(Date.
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal-box"><div class="modal-head"><h3 id="modalTitle">My Visits</h3><button class="close" onclick="closeModal()">✕</button></div><div id="modalBody"></div></div></div><div class="modal" id="exportModal" onclick="if(event.target===this)closeExport()"><div class="modal-box"><div class="modal-head"><h3>Export Visit History</h3><button class="close" onclick="closeExport()">✕</button></div><p class="settings-note">Export visits in the selected date range using the HR-style monthly report structure.</p><div class="export-grid"><div class="field"><label>From</label><input id="exportFrom" class="date-input" type="date" onchange="updateExportCount()"></div><div class="field"><label>To</label><input id="exportTo" class="date-input" type="date" onchange="updateExportCount()"></div></div><div class="quick-title">Quick Range</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:7px"><button class="close" onclick="setExportRange('week')">This Week</button><button class="close" onclick="setExportRange('lastweek')">Last Week</button><button class="close" onclick="setExportRange('month')">This Month</button></div><div class="export-count" id="exportCount">Select a date range</div><div class="export-actions"><button class="save" type="button" onclick="exportHRExcel()">📊 &nbsp; Export &amp; Download Excel</button></div><p class="settings-note" style="margin-top:10px">The Excel file will download automatically to your device after export.</p></div></div>
 
 <div class="modal daily-report-modal" id="dailyReportModal" onclick="if(event.target===this)closeDailyReport()"><div class="modal-box unified-reports-box"><div class="modal-head"><h3>📊 Send Reports</h3><button class="close" type="button" onclick="closeDailyReport()" aria-label="Close">✕</button></div>
-<p class="settings-note">Select a date range, one or more reports and your official Outlook recipients.</p>
-<div class="export-grid unified-report-date-row"><div class="field"><label>From</label><input id="dailyReportFrom" class="date-input" type="date" onchange="updateDailyReportCount()"></div><div class="field"><label>To</label><input id="dailyReportTo" class="date-input" type="date" onchange="updateDailyReportCount()"></div></div>
-<div class="quick-title">Quick Range</div><div class="unified-range"><button type="button" data-range="today" onclick="setDailyReportRange('today')">Today</button><button type="button" data-range="week" onclick="setDailyReportRange('week')">This Week</button><button type="button" data-range="lastweek" onclick="setDailyReportRange('lastweek')">Last Week</button><button type="button" data-range="month" onclick="setDailyReportRange('month')">This Month</button></div>
-<div class="sendto-label">Select Reports</div><details class="manager-dropdown unified-report-dropdown" id="unifiedReportsDropdown"><summary><span id="unifiedReportSummary">3 reports selected</span></summary><div class="manager-dropdown-panel unified-report-options">
-<label><input class="unified-report-check" type="checkbox" value="visits" checked onchange="updateUnifiedReportSummary()"><span><b>Visits Report</b><small>Recorded field visits during this period</small></span></label>
-<label><input class="unified-report-check" type="checkbox" value="plan" checked onchange="updateUnifiedReportSummary()"><span><b>Weekly Plan</b><small>Planned visits during this period</small></span></label>
-<label><input class="unified-report-check" type="checkbox" value="database" checked onchange="updateUnifiedReportSummary()"><span><b>Area Database</b><small>Current customer snapshot (not historical)</small></span></label>
-</div></details><div class="unified-report-chips" id="unifiedReportChips"></div>
-<div class="daily-report-toolbar"><span class="daily-report-count" id="dailyReportCount">Loading Send To…</span><div><button type="button" class="mini-btn" onclick="selectAllDailyManagers()">Select All</button><button type="button" class="mini-btn" onclick="clearDailyManagers()">Clear</button></div></div>
-<div class="sendto-label">Send To — Outlook Recipients</div><details class="manager-dropdown" id="dailyManagerDropdown"><summary><span class="manager-selected-label" id="dailyManagerSummary">Send To</span></summary><div class="manager-dropdown-panel" id="dailyManagerList"><div class="settings-note">Loading Send To list…</div></div></details>
-<div class="daily-report-actions"><button type="button" class="daily-report-secondary" onclick="closeDailyReport()">Cancel</button><button type="button" class="daily-report-primary" onclick="sendDailyVisitsReport()">✉ Send via Outlook</button></div>
-<div class="daily-report-result" id="dailyReportResult" hidden></div>
-<div class="daily-report-note">The email is prepared with a written summary and one Excel workbook attached (Summary sheet + one sheet per selected report). Review it in Outlook, then press Send.</div>
+<p class="settings-note rp-intro">Choose the period, the reports and who receives them — the email opens ready in Outlook.</p><section class="rp-sec rp-when"><div class="rp-sec-h"><span class="rp-ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></span><div><b>1 · Period</b><small>Today, this week, this month or a custom range</small></div></div><div class="unified-range"><button type="button" data-range="today" onclick="setDailyReportRange('today')">Today</button><button type="button" data-range="week" onclick="setDailyReportRange('week')">This Week</button><button type="button" data-range="lastweek" onclick="setDailyReportRange('lastweek')">Last Week</button><button type="button" data-range="month" onclick="setDailyReportRange('month')">This Month</button></div><div class="export-grid unified-report-date-row"><div class="field"><label>From</label><input id="dailyReportFrom" class="date-input" type="date" onchange="document.querySelectorAll('.unified-range button').forEach(b=>b.classList.remove('active'));updateDailyReportCount()"></div><div class="field"><label>To</label><input id="dailyReportTo" class="date-input" type="date" onchange="document.querySelectorAll('.unified-range button').forEach(b=>b.classList.remove('active'));updateDailyReportCount()"></div></div></section><section class="rp-sec rp-what"><div class="rp-sec-h"><span class="rp-ic"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><div><b>2 · Reports</b><small>Sheets included in the Excel file</small></div><span class="rp-badge" id="unifiedReportSummary">3 reports selected</span></div><div class="rp-reports unified-report-options"><label><input class="unified-report-check" type="checkbox" value="visits" checked onchange="updateUnifiedReportSummary()"><span><b>Visits Report</b><small>Daily + cumulative visits</small></span></label><label><input class="unified-report-check" type="checkbox" value="plan" checked onchange="updateUnifiedReportSummary()"><span><b>Weekly Plan</b><small>Planned visits in the period</small></span></label><label><input class="unified-report-check" type="checkbox" value="database" checked onchange="updateUnifiedReportSummary()"><span><b>Area Database</b><small>Current customer snapshot</small></span></label></div><div class="unified-report-chips" id="unifiedReportChips" hidden></div></section><section class="rp-sec rp-who"><div class="rp-sec-h"><span class="rp-ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14c2.6.1 4.4 1.6 5 4.5"/></svg></span><div><b>3 · Send To</b><small>Your official Outlook recipients</small></div><div class="rp-mini"><button type="button" onclick="selectAllDailyManagers()">All</button><button type="button" onclick="clearDailyManagers()">Clear</button></div></div><details class="manager-dropdown" id="dailyManagerDropdown"><summary><span class="manager-selected-label" id="dailyManagerSummary">Send To</span></summary><div class="manager-dropdown-panel" id="dailyManagerList"><div class="settings-note">Loading Send To list…</div></div></details></section><div class="rp-summary"><span class="daily-report-count" id="dailyReportCount">Loading Send To…</span></div><div class="daily-report-actions rp-actions"><button type="button" class="daily-report-primary rp-send" onclick="sendDailyVisitsReport()"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span>Send via Outlook</span></button><button type="button" class="daily-report-secondary rp-cancel" onclick="closeDailyReport()">Cancel</button></div><div class="daily-report-result" id="dailyReportResult" hidden></div>
+<div class="daily-report-note">On a computer, open the downloaded <b>.eml</b> file — Outlook opens with the recipients, the message and the Excel file attached.</div>
 </div></div>
 </div><!-- appShell -->
 <script>
@@ -5140,7 +5129,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="1.9.91";
+const APP_VERSION="1.9.92";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -7150,6 +7139,58 @@ body.drawer-open #bottomNav.bn5,body:has(#modal.forced-pw.open) #bottomNav.bn5{z
  #bottomNav.bn5 button span{font-size:12px!important}
 }
 @media (min-width:1900px){:root{--ib-z:1.22}.modal.open:not(:has(.monitor-dashboard)) .modal-box{max-height:calc(min(100dvh - 120px,900px) / 1.22)!important}}
+
+/* ===== v1.9.92 No duplicated left sidebar: one centered, wider work area ===== */
+#mainShell .side,.shell>.side{display:none!important}
+#mainShell.shell,.shell{display:block!important;grid-template-columns:none!important;max-width:1100px!important;margin:0 auto!important;width:100%}
+@media (min-width:851px){main.content{max-width:1000px;margin:0 auto!important;padding-left:18px!important;padding-right:18px!important}}
+
+/* ===== v1.9.92 Send Reports — sectioned, coloured layout ===== */
+.unified-reports-box .rp-intro{margin:0 0 12px!important}
+.rp-sec{border:1px solid var(--rp-bd);background:var(--rp-bg);border-radius:16px;padding:12px 12px 13px;margin:0 0 11px;position:relative}
+.rp-sec::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--rp-c)}
+.rp-when{--rp-c:#0a5bd0;--rp-bg:#f3f8ff;--rp-bd:#d7e6fb}
+.rp-what{--rp-c:#7a4fd0;--rp-bg:#f8f5ff;--rp-bd:#e5dcfa}
+.rp-who{--rp-c:#0e8f8a;--rp-bg:#f1fbf9;--rp-bd:#cdeee9}
+.rp-sec-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.rp-sec-h>div:not(.rp-mini){flex:1;min-width:0}
+.rp-sec-h b{display:block;font-size:14px;color:#12305e}
+.rp-sec-h small{display:block;font-size:11px;color:#6b7a90;margin-top:1px}
+.rp-ic{flex:0 0 36px;width:36px;height:36px;border-radius:11px;background:var(--rp-c);display:inline-flex;align-items:center;justify-content:center;box-shadow:0 5px 12px color-mix(in srgb,var(--rp-c) 30%,transparent)}
+.rp-ic svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.rp-sec .unified-range{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;margin:0 0 10px!important}
+.rp-sec .unified-range button{height:38px!important;border-radius:11px!important;border:1px solid #d7e6fb!important;background:#fff!important;color:#0a4fb8!important;font-weight:700!important;font-size:12px!important;padding:0 4px!important;white-space:nowrap}
+.rp-sec .unified-range button.active{background:#0a5bd0!important;border-color:#0a5bd0!important;color:#fff!important;box-shadow:0 5px 12px rgba(10,91,208,.25)}
+.rp-sec .unified-report-date-row{margin:0!important;gap:8px!important}
+.rp-sec .unified-report-date-row .field{margin:0!important}
+.rp-sec .unified-report-date-row label{font-size:11px!important;color:#5a6f8f!important}
+.rp-sec .unified-report-date-row input{background:#fff!important}
+.rp-badge{flex:0 0 auto;font-size:11px;font-weight:800;color:#7a4fd0;background:#fff;border:1px solid #e5dcfa;border-radius:20px;padding:4px 9px}
+.rp-reports{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.rp-reports label{display:block;cursor:pointer;margin:0!important}
+.rp-reports input{position:absolute;opacity:0;pointer-events:none}
+.rp-reports label span{display:block;height:100%;background:#fff;border:1.5px solid #e5dcfa;border-radius:12px;padding:9px 9px 9px 30px;position:relative;transition:.15s}
+.rp-reports label span::before{content:"";position:absolute;left:9px;top:11px;width:15px;height:15px;border-radius:5px;border:1.5px solid #c4b3ee;background:#fff}
+.rp-reports input:checked+span{border-color:#7a4fd0;background:#fbf9ff;box-shadow:0 4px 12px rgba(122,79,208,.12)}
+.rp-reports input:checked+span::before{background:#7a4fd0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat;border-color:#7a4fd0}
+.rp-reports b{display:block;font-size:12.5px;color:#12305e;line-height:1.2}
+.rp-reports small{display:block;font-size:10.5px;color:#7a8aa3;margin-top:3px;line-height:1.25}
+@media (max-width:480px){.rp-reports{grid-template-columns:1fr}.rp-reports label span{padding:10px 10px 10px 34px}.rp-reports label span::before{top:12px;left:11px}.rp-sec .unified-range button{font-size:11px!important}}
+.rp-mini{display:flex;gap:5px}
+.rp-mini button{height:28px;padding:0 10px;border-radius:9px;border:1px solid #cdeee9;background:#fff;color:#0e8f8a;font-weight:800;font-size:11px;cursor:pointer}
+.rp-who .manager-dropdown{margin:0!important}
+.rp-who .manager-dropdown summary{background:#fff!important;border-color:#cdeee9!important}
+.rp-summary{display:flex;align-items:center;gap:8px;background:#f4f7fb;border:1px dashed #cfdcee;border-radius:12px;padding:9px 12px;margin:2px 0 12px}
+.rp-summary::before{content:"";flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#16a34a}
+.rp-summary .daily-report-count{font-size:12px!important;font-weight:700!important;color:#33435e!important}
+.rp-actions{display:flex!important;flex-direction:column!important;gap:6px!important}
+.rp-send{display:flex!important;align-items:center;justify-content:center;gap:9px;width:100%;height:52px!important;border:0!important;border-radius:14px!important;background:linear-gradient(135deg,#0f6cbd,#0a4fb8)!important;color:#fff!important;font-size:15.5px!important;font-weight:800!important;box-shadow:0 10px 22px rgba(15,108,189,.30)!important}
+.rp-send svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rp-cancel{width:100%;height:40px!important;border:0!important;background:transparent!important;color:#6b7a90!important;font-weight:700!important;font-size:13px!important;box-shadow:none!important}
+#unifiedReportChips{display:none!important}
+.rp-reports.unified-report-options{padding:0!important;margin:0!important;border:0!important;background:none!important;max-height:none!important;overflow:visible!important;box-shadow:none!important}
+.rp-reports.unified-report-options label{padding:0!important;border:0!important;background:none!important;box-shadow:none!important;min-height:0!important}
+@media (max-width:480px){.rp-reports{gap:6px}.rp-reports label span{padding:8px 10px 8px 34px}}
 #ibUpdating{position:fixed;inset:0;z-index:2147483000;background:#eef6ff url(splash-bg.webp) center bottom/cover no-repeat;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .25s ease}
 #ibUpdating.on{opacity:1}
 #ibUpdating .ibu-in{display:flex;flex-direction:column;align-items:center;gap:14px;color:#12305e;font-family:inherit}
