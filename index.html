@@ -3652,18 +3652,19 @@ function openCustomerCards(title){
     $("customerResults").innerHTML=cs.length?cs.map((c,i)=>{
       const vd=visits().filter(v=>v.customer===c.name);
       const last=vd.length?vd.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0]:null;
-      return '<div class="customer-list-row" onclick="openCustomerCard('+i+')" data-customer-index="'+i+'">'+
-        '<div class="customer-list-row-top"><b>'+esc(c.name)+'</b><div class="customer-list-row-actions">'+
-          '<button type="button" class="customer-list-delete-btn" title="Request removal from my Customer List" aria-label="Request removal from my Customer List" onclick="event.stopPropagation();requestCustomerListRemoval1947('+i+')">×</button>'+
-          '<span class="arrow">›</span>'+
-        '</div></div>'+
-        '<small>'+esc(c.area||"—")+' • '+esc(c.gov||"—")+'</small>'+
-        '<div class="customer-list-meta">'+
-          '<span class="chip '+String(c.potential||"").toLowerCase()+'">'+esc(c.potential||"—")+'</span>'+
-          '<span class="chip">'+esc(c.loyalty||"—")+'</span>'+
-          '<span class="chip">'+vd.length+' visits</span>'+
+      const pot=String(c.potential||'').toLowerCase(),ini=String(c.name||'?').trim().charAt(0)||'?';
+      return '<div class="customer-list-row cl2" onclick="openCustomerCard('+i+')" data-customer-index="'+i+'">'+
+        '<div class="cl2-main">'+
+          '<span class="cl2-av '+esc(pot)+'">'+esc(ini)+'</span>'+
+          '<div class="cl2-txt"><b>'+esc(c.name)+'</b><small>'+esc(c.area||"—")+' · '+vd.length+' visit'+(vd.length===1?'':'s')+'</small></div>'+
+          '<button type="button" class="cl2-x" title="Request removal from my Customer List" aria-label="Request removal" onclick="event.stopPropagation();requestCustomerListRemoval1947('+i+')"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>'+
+          '<button type="button" class="cl2-exp" aria-label="Show more" onclick="event.stopPropagation();this.closest(\'.cl2\').classList.toggle(\'open\')"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>'+
         '</div>'+
-        '<small>Last Visit: '+esc(last?formatDate(last.date):"No visit yet")+'</small>'+
+        '<div class="cl2-more">'+
+          '<div class="cl2-chips"><span class="cl2-chip '+esc(pot)+'">'+esc(c.potential||"—")+'</span><span class="cl2-chip">'+esc(c.loyalty||"—")+'</span><span class="cl2-chip">'+esc(c.gov||"—")+'</span></div>'+
+          '<div class="cl2-last">Last visit: <b>'+esc(last?formatDate(last.date):"No visit yet")+'</b></div>'+
+          '<div class="cl2-acts"><button type="button" onclick="event.stopPropagation();openCustomerCard('+i+')">Details</button><button type="button" class="pri" onclick="event.stopPropagation();closeModal();showVisitPageForCustomer('+esc(JSON.stringify(c.name))+')">+ New Visit</button></div>'+
+        '</div>'+
       '</div>';
     }).join(''):'<div class="customer-empty">No customers found in your assigned area.</div>';
     window.__customerCardResults=cs;
@@ -5017,15 +5018,49 @@ function buildReportEmailBody(report,from,to,managers){
 }
 function blobToBase64(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onloadend=()=>res(String(r.result||'').split(',')[1]||'');r.onerror=()=>rej(r.error);r.readAsDataURL(blob);});}
 function mimeWordUtf8(t){return /^[\x20-\x7e]*$/.test(t)?t:'=?UTF-8?B?'+btoa(unescape(encodeURIComponent(t)))+'?=';}
-async function buildReportEml(recipients,subject,body,report){
- const b64=await blobToBase64(report.blob),bodyB64=btoa(unescape(encodeURIComponent(body.replace(/\r?\n/g,'\r\n'))));
+// Colour HTML version of the report email (desktop Outlook draft). Same palette as the Excel template.
+function buildReportEmailHtml(report,from,to,logoCid){
+ const C=report.cum||innovalCumulative(from,to),p=(report.data&&report.data.p)||profile(),mob=innovalMyMobile(),n=C.daily.length;
+ const F="font-family:Segoe UI,Arial,sans-serif;";
+ const kpi=(label,val,color)=>'<td align="center" style="'+F+'padding:12px 6px;background:#F3F8FE;border:1px solid #D5E1F0;"><div style="font-size:22px;font-weight:700;color:'+color+';">'+val+'</div><div style="font-size:11px;color:#5A6F8F;text-transform:uppercase;letter-spacing:.4px;">'+label+'</div></td>';
+ const badge=t=>{const pl=t==='Planned';return '<span style="display:inline-block;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:700;background:'+(pl?'#E3F4E8':'#FFF1DC')+';color:'+(pl?'#1E7B34':'#B45309')+';">'+esc(t)+'</span>';};
+ const rows=C.daily.slice(0,30).map((v,i)=>{const bg=i%2?'#F3F8FE':'#FFFFFF',td='style="'+F+'font-size:13px;color:#12305E;padding:8px 10px;border:1px solid #D5E1F0;background:'+bg+';"';
+  return '<tr><td '+td+' align="center">'+(i+1)+'</td><td '+td+'>'+esc(v.customer||'')+'</td><td '+td+'>'+esc(v.area||'')+'</td><td '+td+' align="center">'+badge(v.visitType||(v.planId?'Planned':'Not Planned'))+'</td><td '+td+'>'+esc(v.objective||'')+'</td></tr>';}).join('');
+ const th=t=>'<th style="'+F+'font-size:12px;color:#FFFFFF;background:#0A4FB8;padding:9px 10px;border:1px solid #0A4FB8;text-align:left;">'+t+'</th>';
+ const logo=logoCid?'<img src="cid:'+logoCid+'" alt="Innoval" height="34" style="display:block;height:34px;border:0;background:#FFFFFF;border-radius:6px;padding:4px 8px;">':'<span style="'+F+'font-size:20px;font-weight:800;color:#FFFFFF;">INNOVAL</span>';
+ return '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="margin:0;padding:0;background:#EEF4FB;">'+
+ '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF4FB;"><tr><td align="center" style="padding:18px 10px;">'+
+ '<table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background:#FFFFFF;border:1px solid #D5E1F0;">'+
+ '<tr><td style="background:#0A4FB8;padding:16px 20px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td>'+logo+'</td><td align="right" style="'+F+'color:#FFFFFF;"><div style="font-size:16px;font-weight:700;">Daily Field Visits Report</div><div style="font-size:12px;opacity:.9;">'+esc(innovalLongDay(C.day))+'</div></td></tr></table></td></tr>'+
+ '<tr><td style="background:#E8F1FF;padding:9px 20px;'+F+'font-size:12px;font-weight:700;color:#0A3D8F;">'+esc(p.rep||'')+(p.area?'&nbsp;&nbsp;|&nbsp;&nbsp;'+esc(p.area):'')+'</td></tr>'+
+ '<tr><td style="padding:22px 20px 6px;'+F+'font-size:14px;color:#12305E;line-height:1.6;">'+esc(innovalReportGreeting())+'<br><br>Kindly find attached the daily field visits report regarding <b>'+esc(innovalLongDay(C.day))+'</b>.</td></tr>'+
+ '<tr><td style="padding:12px 20px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="4"><tr>'+kpi('Today',n,'#0A4FB8')+kpi('Planned',C.dailyPlanned,'#1E7B34')+kpi('Not Planned',n-C.dailyPlanned,'#B45309')+kpi('Month to date',C.cum.length,'#0E8F8A')+'</tr></table></td></tr>'+
+ (n?'<tr><td style="padding:4px 20px 8px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;"><tr>'+th('#')+th('Customer')+th('Area')+th('Visit Type')+th('Objective')+'</tr>'+rows+'</table></td></tr>':'')+
+ '<tr><td style="padding:18px 20px 22px;'+F+'font-size:14px;color:#12305E;line-height:1.6;">Best regards,<br><b>'+esc(p.rep||'')+'</b>'+(mob?'<br>Mobile: '+esc(mob):'')+'</td></tr>'+
+ '<tr><td style="background:#0E8F8A;padding:10px 20px;'+F+'font-size:12px;color:#FFFFFF;">&#128206; Full visit details (Daily, Cumulative and Daily Summary) are in the attached Excel file.</td></tr>'+
+ '</table></td></tr></table></body></html>';
+}
+async function innovalLogoB64(){try{const r=await fetch('innoval-logo-blue.png',{cache:'force-cache'});if(!r.ok)return '';return await blobToBase64(await r.blob());}catch(e){return ''}}
+async function buildReportEml(recipients,subject,body,report,html){
+ const b64=await blobToBase64(report.blob),enc=t=>btoa(unescape(encodeURIComponent(t.replace(/\r?\n/g,'\r\n'))));
  const wrap=x=>x.replace(/.{1,76}/g,'$&\r\n');
- const bd='----=_Innoval_'+Date.now().toString(36);
- const eml=['To: '+recipients.join(', '),'Subject: '+mimeWordUtf8(subject),'X-Unsent: 1','MIME-Version: 1.0','Content-Type: multipart/mixed; boundary="'+bd+'"','',
-  '--'+bd,'Content-Type: text/plain; charset="utf-8"','Content-Transfer-Encoding: base64','',wrap(bodyB64),
-  '--'+bd,'Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet; name="'+report.fileName+'"','Content-Transfer-Encoding: base64','Content-Disposition: attachment; filename="'+report.fileName+'"','',wrap(b64),
-  '--'+bd+'--',''].join('\r\n');
- return new Blob([eml],{type:'message/rfc822'});
+ const id=Date.now().toString(36),mx='----=_InnovalMix_'+id,al='----=_InnovalAlt_'+id,rl='----=_InnovalRel_'+id;
+ const logo=html?await innovalLogoB64():'';
+ if(html&&!logo)html=html.replace(/<img src="cid:innoval-logo"[^>]*>/,'<span style="font-family:Segoe UI,Arial,sans-serif;font-size:20px;font-weight:800;color:#FFFFFF;">INNOVAL</span>');
+ const L=['To: '+recipients.join(', '),'Subject: '+mimeWordUtf8(subject),'X-Unsent: 1','MIME-Version: 1.0','Content-Type: multipart/mixed; boundary="'+mx+'"',''];
+ if(html){
+  L.push('--'+mx,'Content-Type: multipart/alternative; boundary="'+al+'"','',
+   '--'+al,'Content-Type: text/plain; charset="utf-8"','Content-Transfer-Encoding: base64','',wrap(enc(body)));
+  if(logo){
+   L.push('--'+al,'Content-Type: multipart/related; boundary="'+rl+'"','',
+    '--'+rl,'Content-Type: text/html; charset="utf-8"','Content-Transfer-Encoding: base64','',wrap(enc(html)),
+    '--'+rl,'Content-Type: image/png; name="innoval-logo.png"','Content-Transfer-Encoding: base64','Content-ID: <innoval-logo>','Content-Disposition: inline; filename="innoval-logo.png"','',wrap(logo),
+    '--'+rl+'--','');
+  }else L.push('--'+al,'Content-Type: text/html; charset="utf-8"','Content-Transfer-Encoding: base64','',wrap(enc(html)));
+  L.push('--'+al+'--','');
+ }else L.push('--'+mx,'Content-Type: text/plain; charset="utf-8"','Content-Transfer-Encoding: base64','',wrap(enc(body)));
+ L.push('--'+mx,'Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet; name="'+report.fileName+'"','Content-Transfer-Encoding: base64','Content-Disposition: attachment; filename="'+report.fileName+'"','',wrap(b64),'--'+mx+'--','');
+ return new Blob([L.join('\r\n')],{type:'message/rfc822'});
 }
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);}
 function downloadUnifiedReport(report){downloadBlob(report.blob,report.fileName);}
@@ -5066,7 +5101,7 @@ async function sendDailyVisitsReport(){
   }
   if(mobile){openReportMailto(recipients,subject,body,report);showReportMobileHelp(recipients,subject,body,report,null);return;}
   // 3) Desktop: a ready-to-send Outlook draft (.eml) with To, Subject, body and the Excel attached.
-  const eml=await buildReportEml(recipients,subject,body,report);
+  const eml=await buildReportEml(recipients,subject,body,report,buildReportEmailHtml(report,from,to,'innoval-logo'));
   downloadBlob(eml,report.fileName.replace(/\.xlsx$/,'')+'.eml');
   showReportDraftHelp(recipients,subject,body,report);
  }catch(e){console.error(e);toast('Could not prepare report');}
@@ -5104,7 +5139,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="1.9.87";
+const APP_VERSION="1.9.89";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -7050,6 +7085,31 @@ body.drawer-open #bottomNav.bn5,body:has(#modal.forced-pw.open) #bottomNav.bn5{z
 #homeScreen{background:transparent!important}
 #homeScreen .hx-hero{margin:-26px 12px 0!important;padding-top:34px!important;min-height:0!important;border-radius:24px!important;box-shadow:0 10px 28px rgba(10,80,170,.08)}
 }
+
+/* ===== v1.9.88 Compact customer list ===== */
+.customer-list-row.cl2{padding:0;border-radius:14px;margin-bottom:7px;border:1px solid #e3ecf7;box-shadow:0 2px 8px rgba(16,42,91,.04);overflow:hidden}
+.customer-list-row.cl2:hover{transform:none;border-color:#c9dcf3}
+.cl2-main{display:flex;align-items:center;gap:11px;padding:9px 8px 9px 11px;min-height:56px}
+.cl2-av{flex:0 0 36px;width:36px;height:36px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;background:#eaf2ff;color:#0a4fb8}
+.cl2-av.high{background:#e3f4e8;color:#1e7b34}.cl2-av.medium{background:#eaf2ff;color:#0a4fb8}.cl2-av.low{background:#fff1dc;color:#b45309}
+.cl2-txt{flex:1;min-width:0}
+.cl2-txt b{display:block;font-size:14px;color:#12305e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl2-txt small{display:block;font-size:11.5px;color:#7a8aa3;margin-top:2px}
+.cl2-x,.cl2-exp{flex:0 0 32px;width:32px;height:32px;border:0;border-radius:50%;background:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+.cl2-x svg,.cl2-exp svg{width:17px;height:17px;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.cl2-x svg{stroke:#b6c2d3}.cl2-x:hover,.cl2-x:active{background:#fdecec}.cl2-x:hover svg,.cl2-x:active svg{stroke:#d33}
+.cl2-exp{background:#f1f6fd}.cl2-exp svg{stroke:#0a5bd0;transition:transform .2s}
+.cl2.open .cl2-exp svg{transform:rotate(180deg)}
+.cl2-more{display:none;padding:0 12px 12px 58px}
+.cl2.open .cl2-more{display:block}
+.cl2-chips{display:flex;flex-wrap:wrap;gap:6px}
+.cl2-chip{font-size:11px;font-weight:700;padding:3px 9px;border-radius:9px;background:#f1f5fa;color:#40526e}
+.cl2-chip.high{background:#e3f4e8;color:#1e7b34}.cl2-chip.medium{background:#eaf2ff;color:#0a4fb8}.cl2-chip.low{background:#fff1dc;color:#b45309}
+.cl2-last{font-size:12px;color:#7a8aa3;margin:8px 0 10px}.cl2-last b{color:#12305e}
+.cl2-acts{display:flex;gap:8px}
+.cl2-acts button{flex:1;height:36px;border-radius:10px;border:1px solid #d6e2f4;background:#fff;color:#0a4fb8;font-weight:700;font-size:12.5px;cursor:pointer}
+.cl2-acts button.pri{background:#0a5bd0;border-color:#0a5bd0;color:#fff}
+@media (max-width:600px){.customer-toolbar{flex-direction:column;gap:0}.customer-toolbar #customerSearch{width:100%;height:46px;border-radius:12px}}
 #ibUpdating{position:fixed;inset:0;z-index:2147483000;background:#eef6ff url(splash-bg.webp) center bottom/cover no-repeat;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .25s ease}
 #ibUpdating.on{opacity:1}
 #ibUpdating .ibu-in{display:flex;flex-direction:column;align-items:center;gap:14px;color:#12305e;font-family:inherit}
