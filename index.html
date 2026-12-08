@@ -2508,7 +2508,7 @@ async function cloudPullProfileData(p){
   if(!userId || !innovalSupabase) return false;
   try{
     const {data,error}=await innovalSupabase.from("user_profiles")
-      .select("user_id,employee_id,full_name,mobile,job_title,experience,manager,updated_at")
+      .select("user_id,employee_id,full_name,mobile,whatsapp,job_title,experience,manager,updated_at")
       .eq("user_id",userId).maybeSingle();
     if(error) throw error;
     if(!data) return false;
@@ -2531,6 +2531,7 @@ async function cloudPullProfileData(p){
       employeeId:String(data.employee_id||""),
       fullName:String(p.rep||""),
       mobile:String(data.mobile||""),
+      whatsapp:String(data.whatsapp||""),
       jobTitle:String(data.job_title||""),
       experience:String(data.experience||""),
       manager:String(data.manager||""),
@@ -2542,6 +2543,7 @@ async function cloudPullProfileData(p){
       if($("profileFullName")){
         $("profileFullName").value=merged.fullName||p.rep||"";
         $("profileMobile").value=merged.mobile||"";
+        if($("profileWhatsapp"))$("profileWhatsapp").value=merged.whatsapp||"";
         $("profileJob").value=merged.jobTitle||"";
         $("profileExperience").value=merged.experience||"";
         $("profileManager").value=merged.manager||"";
@@ -4313,6 +4315,7 @@ function openSettings(){
     '<div class="profile-form-grid">'+
       '<div class="field"><label>Full Name</label><input id="profileFullName" style="padding-left:12px" value="'+esc(p.rep||"")+'" readonly placeholder="Official full name"></div>'+
       '<div class="field"><label>Mobile Number</label><input id="profileMobile" type="tel" inputmode="tel" style="padding-left:12px" value="'+esc(stored.mobile||"")+'" placeholder="Mobile number"></div>'+
+      '<div class="field"><label>WhatsApp Number</label><input id="profileWhatsapp" type="tel" inputmode="tel" style="padding-left:12px" value="'+esc(stored.whatsapp||"")+'" placeholder="WhatsApp number (e.g. 01xxxxxxxxx)"></div>'+
       '<div class="field"><label>Job Title</label><input id="profileJob" style="padding-left:12px" value="'+esc(stored.jobTitle||"")+'" placeholder="e.g. Medical Rep / Territory Manager"></div>'+
       '<div class="field"><label>Experience</label><input id="profileExperience" style="padding-left:12px" value="'+esc(stored.experience||"")+'" placeholder="e.g. 5 years"></div>'+
       '<div class="field"><label>Manager / Supervisor</label><input id="profileManager" style="padding-left:12px" value="'+esc(stored.manager||"")+'" placeholder="Manager / Supervisor"></div>'+
@@ -4333,6 +4336,7 @@ function saveProfileData(){
     employeeId:$("profileEmployeeId")?.value.trim()||"",
     fullName:p.rep,
     mobile:$("profileMobile")?.value.trim()||"",
+    whatsapp:$("profileWhatsapp")?.value.trim()||"",
     jobTitle:$("profileJob")?.value.trim()||"",
     experience:$("profileExperience")?.value.trim()||"",
     manager:$("profileManager")?.value.trim()||"",
@@ -5057,7 +5061,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="1.9.81";
+const APP_VERSION="1.9.82";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -5955,6 +5959,7 @@ window.syncAndroidFcmToken = function(){
         employee_id:String(d.employeeId||''),
         full_name:String(d.fullName||p.name||p.rep||''),
         mobile:String(d.mobile||''),
+        whatsapp:String(d.whatsapp||''),
         job_title:String(d.jobTitle||''),
         experience:String(d.experience||''),
         manager:String(d.manager||''),
