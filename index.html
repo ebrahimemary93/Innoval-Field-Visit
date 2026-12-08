@@ -1888,16 +1888,16 @@ window.addEventListener('load',function(){setTimeout(hide,Math.max(0,1300-(Date.
       <div class="success-check">✓</div>
       <span class="orbit-dot dot1"></span><span class="orbit-dot dot2"></span><span class="orbit-dot dot3"></span>
     </div>
-    <div class="success-kicker">INNOVAL FIELD VISIT</div>
-    <h2>Visit Successfully Added</h2>
+    <div class="success-kicker" id="successKicker">INNOVAL FIELD VISIT</div>
+    <h2 id="successTitle">Visit Successfully Added</h2>
     <p id="successVisitInfo">Your visit has been saved to your visit history.</p>
     <div class="success-summary">
-      <div><span>Customer</span><b id="successCustomer">—</b></div>
-      <div><span>Visit Date</span><b id="successDate">—</b></div>
+      <div><span id="successLbl1">Customer</span><b id="successCustomer">—</b></div>
+      <div><span id="successLbl2">Visit Date</span><b id="successDate">—</b></div><div id="successRow3" hidden><span>Duration</span><b id="successExtra">—</b></div>
     </div>
     <div class="success-actions">
-      <button type="button" class="success-secondary" onclick="closeVisitSuccess();openVisits()">View Visit History</button>
-      <button type="button" class="success-primary" onclick="closeVisitSuccess();showVisitPage()">Add Another Visit</button>
+      <button type="button" class="success-secondary" id="successBtn1" onclick="closeVisitSuccess();openVisits()">View Visit History</button>
+      <button type="button" class="success-primary" id="successBtn2" onclick="closeVisitSuccess();showVisitPage()">Add Another Visit</button>
     </div>
   </div>
 </div>
@@ -3367,7 +3367,28 @@ function closeCustomerExists(){
   $("customerExistsModal").setAttribute("aria-hidden","true");
   unlockModalLayer();
 }
+function innovalSuccessMode(m){
+  const M=m==='mission';
+  $("successKicker").textContent=M?"INNOVAL FIELD ACTIVITY":"INNOVAL FIELD VISIT";
+  $("successTitle").innerHTML=M?'Mission Successfully Recorded<span class="success-ar">تم تسجيل المأمورية بنجاح</span>':'Visit Successfully Added';
+  $("successLbl1").textContent=M?"Activity":"Customer";
+  $("successLbl2").textContent=M?"Date":"Visit Date";
+  $("successRow3").hidden=!M;
+  const b1=$("successBtn1"),b2=$("successBtn2");
+  if(M){b1.textContent="Back to Home";b1.onclick=()=>{closeVisitSuccess();typeof menuHome==='function'&&menuHome()};b2.textContent="Add Another Activity";b2.onclick=()=>{closeVisitSuccess();openMyDailyActivity()};}
+  else{b1.textContent="View Visit History";b1.onclick=()=>{closeVisitSuccess();openVisits()};b2.textContent="Add Another Visit";b2.onclick=()=>{closeVisitSuccess();showVisitPage()};}
+}
+function showMissionSuccess(activity,date,duration){
+  try{closeModal()}catch(e){}
+  innovalSuccessMode('mission');
+  $("successCustomer").textContent=activity||"—";
+  $("successDate").textContent=formatDate(date||today());
+  $("successExtra").textContent=duration||"—";
+  $("successVisitInfo").textContent="Your activity was saved and synced. Your manager can see it in Field Monitoring.";
+  $("visitSuccess").classList.add("open");$("visitSuccess").setAttribute("aria-hidden","false");document.documentElement.classList.add("modal-locked");document.body.classList.add("modal-locked");
+}
 function showVisitSuccess(customer,date){
+  innovalSuccessMode('visit');
   $("successCustomer").textContent=customer||"—";
   $("successDate").textContent=formatDate(date||today());
   $("successVisitInfo").textContent="The visit was successfully added to your Innoval visit history.";
@@ -5140,7 +5161,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="1.9.94";
+const APP_VERSION="1.9.95";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -7261,6 +7282,7 @@ body.drawer-open #bottomNav.bn5,body:has(#modal.forced-pw.open) #bottomNav.bn5{z
 .qv-next{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
 .qv-next button{height:34px;padding:0 12px;border-radius:10px;border:1px solid #d7e6fb;background:#fff;color:#0a4fb8;font-weight:800;font-size:12px;cursor:pointer}
 .qv-next button.on{background:#0a5bd0;border-color:#0a5bd0;color:#fff}
+.success-ar{display:block;font-size:16px;font-weight:800;color:#11a875;margin-top:6px;direction:rtl}
 #ibUpdating{position:fixed;inset:0;z-index:2147483000;background:#eef6ff url(splash-bg.webp) center bottom/cover no-repeat;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .25s ease}
 #ibUpdating.on{opacity:1}
 #ibUpdating .ibu-in{display:flex;flex-direction:column;align-items:center;gap:14px;color:#12305e;font-family:inherit}
@@ -9170,7 +9192,7 @@ function openMyDailyActivity(){
  setBottomActive('bnMenu');
 }
 function syncMissionDuration(){const type=$('dayActivityType')?.value, duration=$('dayActivityDuration');if(!duration)return;if(type==='leave'){duration.value='full';duration.disabled=true;}else{duration.disabled=false;}}
-async function submitMyDailyActivity(){const p=profile(),date=$('dayActivityDate')?.value,type=$('dayActivityType')?.value,notes=$('dayActivityNotes')?.value||'',out=$('dayActivityMessage');if(!date||!type){toast('Select a date and activity');return;}if(date>today()){out.textContent='Future days cannot be submitted.';return;}if(type==='leave'&&$('dayActivityDuration'))$('dayActivityDuration').value='full';out.textContent='Saving activity…';try{const c=await activityCloud();const r=await c.from('field_day_activities').upsert({user_id:p.id,activity_date:date,activity_type:type,notes,duration:$('dayActivityDuration')?.value||'full'},{onConflict:'user_id,activity_date,activity_type'}).select('id');if(r.error)throw r.error;out.textContent='✓ Activity saved and synced. Admin can see it in Field Monitoring.';}catch(e){out.textContent='Could not save activity: '+(e.message||e)+'. Apply the supplied SQL migration if needed.';}}
+async function submitMyDailyActivity(){const p=profile(),date=$('dayActivityDate')?.value,type=$('dayActivityType')?.value,notes=$('dayActivityNotes')?.value||'',out=$('dayActivityMessage');if(!date||!type){toast('Select a date and activity');return;}if(date>today()){out.textContent='Future days cannot be submitted.';return;}if(type==='leave'&&$('dayActivityDuration'))$('dayActivityDuration').value='full';out.textContent='Saving activity…';try{const c=await activityCloud();const r=await c.from('field_day_activities').upsert({user_id:p.id,activity_date:date,activity_type:type,notes,duration:$('dayActivityDuration')?.value||'full'},{onConflict:'user_id,activity_date,activity_type'}).select('id');if(r.error)throw r.error;out.textContent='✓ Activity saved and synced.';try{const sel=$('dayActivityType'),dur=$('dayActivityDuration');showMissionSuccess(sel?sel.options[sel.selectedIndex].text:type,date,dur?dur.options[dur.selectedIndex].text:'')}catch(_e){}}catch(e){out.textContent='Could not save activity: '+(e.message||e)+'. Apply the supplied SQL migration if needed.';}}
 async function saveJointParticipants(v){if(!v?.jointUserIds?.length)return;const c=await activityCloud();const r=await c.from('visit_participants').upsert(v.jointUserIds.map(userId=>({visit_id:v.id,participant_user_id:userId,created_by:profile().id})),{onConflict:'visit_id,participant_user_id'});if(r.error)throw r.error;}
 function monitorDayRange(){const end=$('monitorEnd')?.value||today(),start=$('monitorStart')?.value||today();return {start,end};}
 async function renderFieldMonitor(){
