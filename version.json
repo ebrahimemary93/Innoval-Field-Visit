@@ -1,5 +1,5 @@
 {
-  "version": "2.1.5",
+  "version": "2.1.6",
   "url": "https://ebrahimemary93.github.io/Innoval-Field-Visit/Innoval-Field-Visit.apk",
-  "notes": "Send Report: multi-select reports including Field Incentive."
+  "notes": "Local field-day dates (before 4 AM = previous day); edit visit date and customer."
 }

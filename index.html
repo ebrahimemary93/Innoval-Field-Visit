@@ -2663,7 +2663,7 @@ function syncMasterData(){
 }
 
 const DATA={"customers": [{"name": "عبدالرحمن اسامه", "gov": "بني سويف", "area": "الروضه", "potential": "High", "loyalty": "Loyal"}, {"name": "عيد ابو السعود", "gov": "الفيوم", "area": "ابو السعود", "potential": "High", "loyalty": "Loyal"}, {"name": "البنك", "gov": "بني سويف", "area": "صلاح سالم", "potential": "Medium", "loyalty": "Neutral"}, {"name": "عبد الله حسين", "gov": "الفيوم", "area": "الممشي", "potential": "Medium", "loyalty": "Neutral"}, {"name": "عبد الله عبد الوهاب", "gov": "بني سويف", "area": "مقبل", "potential": "Medium", "loyalty": "Neutral"}, {"name": "ايهاب القلعاوي", "gov": "بني سويف", "area": "محي الدين", "potential": "Medium", "loyalty": "Neutral"}, {"name": "احمد عبد الباقي", "gov": "الفيوم", "area": "الحواتم", "potential": "Medium", "loyalty": "Neutral"}, {"name": "رضا عبد العليم", "gov": "الفيوم", "area": "طاميه", "potential": "Medium", "loyalty": "Neutral"}, {"name": "احمد عبد الرحمن", "gov": "الفيوم", "area": "المسله", "potential": "Medium", "loyalty": "Neutral"}, {"name": "يوسف شعبان مفتاح", "gov": "الفيوم", "area": "دله", "potential": "Medium", "loyalty": "Neutral"}, {"name": "محمود عشري", "gov": "الفيوم", "area": "باغوص", "potential": "Medium", "loyalty": "Neutral"}, {"name": "الشركه", "gov": "القاهرة", "area": "المقطم", "potential": "High", "loyalty": "Loyal"}, {"name": "محمد رمضان", "gov": "الفيوم", "area": "المسله", "potential": "Medium", "loyalty": "Neutral"}, {"name": "حسام العاصي", "gov": "الفيوم", "area": "دله", "potential": "Medium", "loyalty": "Neutral"}, {"name": "المصريه الفرنسيه", "gov": "بني سويف", "area": "المنطقه الصناعيه", "potential": "Medium", "loyalty": "Neutral"}], "govs": ["القاهرة", "الجيزة", "البحيرة", "الإسكندرية", "مطروح", "كفر الشيخ", "الغربية", "المنوفية", "القليوبية", "دمياط", "الدقهلية", "بور سعيد", "الشرقية", "الإسماعيلية", "السويس", "شمال سيناء", "جنوب سيناء", "البحر الأحمر", "الفيوم", "بني سويف", "المنيا", "أسيوط", "سوهاج", "قنا", "الأقصر", "أسوان", "الوادي الجديد"], "potential": ["High", "Medium", "Low"], "loyalty": ["Loyal", "Neutral", "UnLoyal"], "objectives": ["Sales Call (Product Promotion)", "Sales Order", "Promotion + Order", "Collection - Cash", "Collection - Credit", "Collection Follow up", "Technical Service / Problem Solving", "Marketing activity", "Public Relations / Personal requests"], "products": ["Product A", "Product B", "Product C", "Product D"], "employees":[{"name":"Ahmed Aly Abdel Atty Ebeid","area":"BEHERA","password":"1234"},{"name":"Mohamed, Saad Abdel Wahed Saad","area":"BEHERA","password":"1234"},{"name":"Ibram Adel","area":"CAIRO","password":"1234"},{"name":"Mohamed Sayed Ahmed Aboshanab","area":"cairo","password":"1234"},{"name":"Abdelrahman Ragaei Mahrous","area":"CAIRO","password":"1234"},{"name":"Ahmed, Osama Hamdy El Bendary","area":"DAKAHLIA","password":"1234"},{"name":"Mahmoud Nasr Ibrahim","area":"DAKAHLIA","password":"1234"},{"name":"Mostafa Ahmed Mostafa Ramadan","area":"DAKAHLIA","password":"1234"},{"name":"Mohamed Abdel Aziz Rashed","area":"DAKAHLIA","password":"1234"},{"name":"Ahmed , Abdel Naser Mohamed Sayed","area":"Fayoum","password":"1234"},{"name":"Moemen, Mohamed Ali Abdel Gawad","area":"GHARBIA","password":"1234"},{"name":"Amr Ibrahim Mady","area":"GHARBIA","password":"1234"},{"name":"Mohamed, El Saied Awad","area":"MENOFIA","password":"1234"},{"name":"Belal Mohamed Sayed Mohamed Marzok","area":"National","password":"1234"},{"name":"Ibrahim, Mohamed Abdel Latif El Emary","area":"National","password":"1234"},{"name":"Mohamed, Ibrahim Mahmoud Ali El Zayat","area":"National","password":"1234"},{"name":"Mohamed Mostafa AbouEl Yazied","area":"National","password":"1234"},{"name":"Ibrahim, Mousa Ahmed Mousa","area":"SHARKIA","password":"1234"},{"name":"Islam, Mohamady El Sayed Mansour","area":"SHARKIA","password":"1234"},{"name":"Mohamed Gomaa Ibrahim Gomaa","area":"SHARKIA","password":"1234"},{"name":"Ahmed Atef Farghaly Akl","area":"UE","password":"1234"},{"name":"Mostafa, Ahmed Abdel Radi","area":"UE","password":"1234"},{"name":"Mohamed Ashraf Gaber","area":"UE","password":"1234"},{"name":"Hossam Bashier","area":"UE","password":"1234"}]};function innovalArType(v){const m={'veterinarian':'طبيب بيطري','pharmacist':'صيدلي','farm owner':'صاحب مزرعة','farm manager':'مدير مزرعة','accountant / محاسب':'محاسب','accountant':'محاسب','engineering office':'مكتب هندسي','distributor':'موزع','other':'أخرى','supervisor':'مشرف','agricultural engineer':'مهندس زراعي','farm technician':'فني مزرعة','poultry breeder':'مربي دواجن'};const k=String(v||'').trim();return m[k.toLowerCase()]||k}
-const $=id=>document.getElementById(id);const today=()=>new Date().toISOString().slice(0,10);const visits=()=>JSON.parse(localStorage.getItem("innovalVisitsFinal")||"[]");const saveVisits=v=>localStorage.setItem("innovalVisitsFinal",JSON.stringify(v));
+const $=id=>document.getElementById(id);const innovalFieldNow=()=>new Date(Date.now()-4*3600e3);const today=()=>{const d=innovalFieldNow();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};const visits=()=>JSON.parse(localStorage.getItem("innovalVisitsFinal")||"[]");const saveVisits=v=>localStorage.setItem("innovalVisitsFinal",JSON.stringify(v));
 const customers=()=>{
   const u=currentUserRecord();
   const byId=new Map();
@@ -4917,7 +4917,7 @@ function selectAllDailyManagers(){document.querySelectorAll('.daily-manager-chec
 function clearDailyManagers(){document.querySelectorAll('.daily-manager-check').forEach(x=>x.checked=false);updateDailyManagerSummary();updateDailyReportCount();}
 function innovalWeekStart(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+1)%7));return x;}
 function setDailyReportRange(kind){
-  const d=new Date(); let from,to;
+  const d=innovalFieldNow(); let from,to;
   if(kind==='week'||kind==='lastweek'){
     // Innoval work week runs Saturday → Friday (same as the Weekly Plan).
     from=innovalWeekStart(d); if(kind==='lastweek')from.setDate(from.getDate()-7);
@@ -5186,7 +5186,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="2.1.5";
+const APP_VERSION="2.1.6";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -9640,7 +9640,7 @@ i.addEventListener('change',function(){window.__hxDate=i.value||'';rerender()});
  function pool(){const a=$$('area')?.value||'';return customerListData().filter(c=>!a||isAdminUser()||!c.areaId||c.areaId===a)}
  function planRows(){try{return plannedRowsForCurrentUser().filter(r=>r.date===vd()&&areaOk(r))}catch(e){return []}}
  function myVisits(){const rep=profile().rep;return visits().filter(v=>v.rep===rep)}
- function dateTxt(){const d=vd(),t=today();const y=new Date(Date.now()-864e5).toISOString().slice(0,10);if(d===t)return 'Today';if(d===y)return 'Yesterday';try{return new Date(d+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short'})}catch(e){return d}}
+ function dateTxt(){const d=vd(),t=today();const y=(()=>{const z=innovalFieldNow();z.setDate(z.getDate()-1);return z.getFullYear()+'-'+String(z.getMonth()+1).padStart(2,'0')+'-'+String(z.getDate()).padStart(2,'0')})();if(d===t)return 'Today';if(d===y)return 'Yesterday';try{return new Date(d+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short'})}catch(e){return d}}
  function chip(name,cls,tag){return '<button type="button" class="qv-chip '+(cls||'')+'" data-n="'+esc(name)+'">'+esc(name)+(tag?'<i>'+tag+'</i>':'')+'</button>'}
  function renderLists(){
   const box=$$('qvLists');if(!box)return;$$('qvDateTxt').textContent=dateTxt();
@@ -10427,7 +10427,7 @@ body:has(#loginScreen:not(.hidden)) #ibInstallBar{bottom:calc(16px + env(safe-ar
   function H(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
   var st={from:null,to:null,q:'',quick:'today'};
-  function setQuick(k){var n=new Date(),f=new Date(n);st.quick=k;
+  function setQuick(k){var n=innovalFieldNow(),f=new Date(n);st.quick=k;
     if(k==='today'){}else if(k==='yesterday'){f.setDate(n.getDate()-1);n=new Date(f);}
     else if(k==='week'){f.setDate(n.getDate()-6);}else if(k==='month'){f=new Date(n.getFullYear(),n.getMonth(),1);}
     else if(k==='all'){st.from='';st.to='';return;}
@@ -10486,8 +10486,12 @@ body:has(#loginScreen:not(.hidden)) #ibInstallBar{bottom:calc(16px + env(safe-ar
     var prods=[];try{prods=productNames();}catch(e){prods=(MASTER_DATA.products||[]).map(function(x){return x.name;});}
     [v.p1,v.p2,v.p3].forEach(function(x){if(x&&prods.indexOf(x)<0)prods.unshift(x);});
     var objs=optsFrom('objective',''),dl='<datalist id="evObjList">'+objs.map(function(x){return '<option value="'+H(x)+'">';}).join('')+'</datalist>';
+    var custs=[];try{custs=customerListData();}catch(e){}
+    var cdl='<datalist id="evCustList">'+custs.slice(0,3000).map(function(c){return '<option value="'+H(c.name)+'">'+H([c.area,c.gov].filter(Boolean).join(' — '))+'</option>';}).join('')+'</datalist>';
     var o=document.createElement('div');o.id='evSheet';
     o.innerHTML='<div class="c"><h3>Edit visit</h3><div class="sub">'+H(v.customer||'')+' · '+H(formatDate(v.date))+' · '+H(v.area||'')+'</div>'+
+      '<div class="row"><div><label>Visit Date</label><input id="evDate" type="date" value="'+H(v.date||'')+'" max="'+today()+'"></div>'+
+      '<div><label>Customer</label><input id="evCust" list="evCustList" value="'+H(v.customer||'')+'" autocomplete="off"></div></div>'+cdl+
       '<label>Visit Objective</label><input id="evObj" list="evObjList" value="'+H(v.objective||'')+'">'+dl+
       '<div class="row"><div><label>Customer Type</label>'+sel('evType',optsFrom('type',v.type),v.type||'',true)+'</div>'+
       '<div><label>Job Title</label><input id="evJob" value="'+H(v.jobTitle||'')+'"></div>'+
@@ -10504,6 +10508,14 @@ body:has(#loginScreen:not(.hidden)) #ibInstallBar{bottom:calc(16px + env(safe-ar
     o.querySelector('.save').onclick=async function(){
       var list=visits(),i=list.findIndex(function(x){return String(x.id)===String(id);});if(i<0){o.remove();return;}
       var x=list[i],g=function(k){return document.getElementById(k).value;};
+      var nd=g('evDate');if(!nd||nd>today()){toast('Choose a valid visit date');return;}
+      var nc=g('evCust').trim();
+      if(nc!==String(x.customer||'')){
+        var c=custs.find(function(z){return String(z.name).trim()===nc;});
+        if(!c){toast('Choose the customer from the list');document.getElementById('evCust').focus();return;}
+        x.customer=c.name;x.customerId=String(c.id||c.customerId||c.customer_id||x.customerId||'');x.gov=c.gov||x.gov||'';x.area=c.area||x.area||'';x.areaId=c.areaId||x.areaId||'';
+      }
+      x.date=nd;
       var pr=[g('evP1'),g('evP2'),g('evP3')].filter(Boolean).filter(function(n,j,a){return a.indexOf(n)===j;});
       x.objective=g('evObj').trim();x.type=g('evType');x.jobTitle=g('evJob').trim();x.potential=g('evPot');x.loyalty=g('evLoy');
       x.p1=pr[0]||'';x.p2=pr[1]||'';x.p3=pr[2]||'';
