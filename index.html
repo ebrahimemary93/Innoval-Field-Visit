@@ -5181,7 +5181,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="2.0.6";
+const APP_VERSION="2.0.7";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -7370,6 +7370,11 @@ body.drawer-open #bottomNav.bn5,body:has(#modal.forced-pw.open) #bottomNav.bn5{z
 
 
 
+
+/* v2.0.7 area on top of New Visit */
+#qv .field.qv-area{margin:2px 0 10px}
+#qv .field.qv-area label{font-size:11.5px;font-weight:800;color:#163b66;margin-bottom:5px;display:block}
+#qv .field.qv-area .assigned-area-note{display:none}
 /* v2.0.2 Outlook-only reporting */
 .ol-warn{direction:rtl;text-align:right;background:#fff7e8;border:1px dashed #f0c27a;border-radius:12px;padding:8px 10px;margin:8px 0;font-size:12px;color:#7a4b00;line-height:1.6}
 a.mini-btn.ol-get{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
@@ -9694,7 +9699,11 @@ i.addEventListener('change',function(){window.__hxDate=i.value||'';rerender()});
  if(nd&&!document.querySelector('.qv-next')){nd.closest('.field').insertAdjacentHTML('beforeend','<div class="qv-next"><button type="button" data-d="7">+1 week</button><button type="button" data-d="14">+2 weeks</button><button type="button" data-d="30">+1 month</button></div>');
   document.querySelector('.qv-next').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=new Date(vd()+'T12:00:00');d.setDate(d.getDate()+Number(b.dataset.d));nd.value=d.toISOString().slice(0,10);fire(nd,'input');fire(nd);document.querySelectorAll('.qv-next button').forEach(x=>x.classList.toggle('on',x===b))})}
  // admins keep the Area chooser
- function areaVis(){const a=$$('area');if(!a)return;const f=a.closest('.field');f.classList.toggle('qv-keep',isAdminUser()&&!a.disabled)}
+ function areaVis(){const a=$$('area');if(!a)return;const f=a.closest('.field');const show=!a.disabled;f.classList.toggle('qv-keep',show);
+  // Area first: place it at the top of the Customer card, above the customer search.
+  const card=document.querySelector('#qv .qv-card'),hd=card&&card.querySelector('.qv-h');
+  if(hd&&f.parentNode!==card){f.classList.add('qv-area');hd.insertAdjacentElement('afterend',f)}
+  f.style.display=show?'':'none'}
  // events
  document.addEventListener('click',e=>{const b=e.target.closest('#qvLists [data-n]');if(b){e.preventDefault();qvSelect(b.dataset.n)}});
  $$('qvSearch')?.addEventListener('input',renderLists);

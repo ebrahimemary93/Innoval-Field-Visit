@@ -1,5 +1,5 @@
 {
-  "version": "2.0.6",
+  "version": "2.0.7",
   "url": "https://ebrahimemary93.github.io/Innoval-Field-Visit/Innoval-Field-Visit.apk",
-  "notes": "Fix: Home and New Visit are separate pages again (the visit form no longer appears when scrolling Home)"
+  "notes": "New Visit: Assigned Area at the top; colleagues with two areas can switch between them"
 }
