@@ -1,5 +1,5 @@
 
-const CACHE = 'innoval-field-visit-shell-v2.1.1';
+const CACHE = 'innoval-field-visit-shell-v2.1.2';
 
 const SHELL = [
   './',

@@ -5111,6 +5111,7 @@ async function sendDailyVisitsReport(){
  const subject=buildReportSubject(report,from,to);
  const body=buildReportEmailBody(report,from,to,managers);
  dailyReportLoading=true;
+ try{window.innovalLog&&innovalLog('report_sent',{types:types,from:from,to:to,recipients:recipients.length});}catch(_e){}
  const btn=document.querySelector('.daily-report-primary');if(btn){btn.disabled=true;btn.dataset.label=btn.textContent;btn.textContent='Preparing…';}
  try{
   // 1) Android app: native bridge opens Outlook with recipients, subject, body and the Excel attached.
@@ -5182,7 +5183,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="2.1.1";
+const APP_VERSION="2.1.2";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -10083,6 +10084,132 @@ body:has(#loginScreen:not(.hidden)) #ibInstallBar{bottom:calc(16px + env(safe-ar
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();
   window.innovalInstallApp=install;
+})();
+</script>
+
+<style id="innoval-admin-view-212-css">
+#adWrap{direction:ltr}
+.ad-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#eef3fa;border-radius:13px;padding:4px;margin-bottom:12px}
+.ad-tabs button{border:0;border-radius:10px;padding:9px 6px;font-weight:800;font-size:13px;background:transparent;color:#4b5d75}
+.ad-tabs button.on{background:#fff;color:#0a4fb8;box-shadow:0 2px 8px rgba(10,60,140,.12)}
+.ad-week{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.ad-week button{width:38px;height:38px;border-radius:12px;border:1px solid #d7e3f3;background:#fff;font-size:18px;color:#0a4fb8}
+.ad-week b{font-size:14px;color:#12305e;text-align:center}
+.ad-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.ad-sum div{background:#f5f8fd;border-radius:12px;padding:9px 6px;text-align:center}
+.ad-sum b{display:block;font-size:19px;color:#0a4fb8}.ad-sum small{font-size:11px;color:#62748b}
+.ad-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.ad-tbl th{font-size:10.5px;color:#62748b;font-weight:700;padding:6px 2px;text-align:center;border-bottom:1px solid #e5ebf3}
+.ad-tbl th small{display:block;font-weight:500}
+.ad-tbl th.today{color:#0a4fb8}
+.ad-tbl td{padding:8px 2px;border-bottom:1px solid #f0f3f8;text-align:center}
+.ad-tbl td.nm{text-align:left;max-width:120px}
+.ad-tbl td.nm b{display:block;font-size:12.5px;color:#12305e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad-tbl td.nm small{font-size:10.5px;color:#8291a5}
+.ad-ok{display:inline-flex;width:22px;height:22px;border-radius:50%;background:#16a34a;color:#fff;align-items:center;justify-content:center;font-size:13px;font-weight:900}
+.ad-v{display:inline-flex;min-width:22px;height:22px;border-radius:7px;background:#e8f1fb;color:#0b4f8a;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+.ad-no{color:#cfd7e2}
+.ad-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.ad-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 4px;border-bottom:1px solid #f0f3f8}
+.ad-row b{font-size:13.5px;color:#12305e}.ad-row small{display:block;font-size:11px;color:#8291a5}
+.ad-row .r{text-align:right;font-size:11.5px;color:#4b5d75;white-space:nowrap}
+.ad-h{font-size:12px;font-weight:800;color:#62748b;margin:14px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+.ad-legend{font-size:11px;color:#62748b;margin-top:10px;line-height:1.8}
+.ad-note{font-size:11px;color:#8a95a3;margin-top:8px}
+</style>
+<script id="innoval-admin-view-212">
+(function(){
+  function isMainAdmin(){try{return String((profile()||{}).role||'').toLowerCase()==='admin';}catch(e){return false;}}
+  // ---- activity logging (all users) ----
+  window.innovalLog=async function(action,details){
+    try{
+      var p=profile()||{};if(!p.id||typeof innovalSupabase==='undefined'||!innovalSupabase)return;
+      await innovalSupabase.from('audit_logs').insert({user_id:p.id,action:action,entity_type:'app',entity_id:p.id,details:Object.assign({version:(typeof APP_VERSION!=='undefined'?APP_VERSION:''),platform:(window.Android?'android-app':(/iPhone|iPad/i.test(navigator.userAgent)?'ios':'web'))},details||{})});
+    }catch(e){}
+  };
+  function logOpen(){
+    try{var p=profile()||{};if(!p.id)return;var k='innovalOpenLog_'+p.id,last=+localStorage.getItem(k)||0;
+      if(Date.now()-last<3600e3)return;localStorage.setItem(k,String(Date.now()));innovalLog('app_open');}catch(e){}
+  }
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(logOpen,1500);});
+  var oldHome=window.showHome;
+  if(typeof oldHome==='function'){window.showHome=function(){var r=oldHome.apply(this,arguments);setTimeout(logOpen,1500);setTimeout(setupNav,0);return r;};}
+
+  // ---- bottom nav: Admin instead of New Visit for the Admin ----
+  function setupNav(){
+    var b=document.getElementById('bnNew');if(!b)return;
+    if(isMainAdmin()){
+      if(b.dataset.admin==='1')return;b.dataset.admin='1';
+      b.setAttribute('aria-label','Admin View');
+      b.innerHTML='<i><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></i><span>Admin</span>';
+      b.onclick=function(){try{closeMenu()}catch(e){}window.openAdminView();};
+    }
+  }
+  setInterval(setupNav,3000);
+
+  // ---- Admin view ----
+  var st={tab:'reports',weekStart:null,data:null};
+  function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  function satOf(d){d=new Date(d.getFullYear(),d.getMonth(),d.getDate());var diff=(d.getDay()+1)%7;d.setDate(d.getDate()-diff);return d;} // week Sat..Fri
+  function days(){var a=[];for(var i=0;i<7;i++){var d=new Date(st.weekStart);d.setDate(d.getDate()+i);a.push(d);}return a;}
+  function H(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function ago(t){if(!t)return 'Never';var m=(Date.now()-new Date(t))/60000;if(m<2)return 'Just now';if(m<60)return Math.round(m)+' min ago';var h=m/60;if(h<24)return Math.round(h)+' h ago';var d=Math.round(h/24);return d+(d==1?' day ago':' days ago');}
+  function short(n){n=String(n||'').replace(/^Mohamed, /,'Mohamed ');var p=n.split(/\s+/);return p.slice(0,2).join(' ');}
+  async function load(){
+    var ds=days(),body=document.getElementById('adBody');if(body)body.innerHTML='<p class="ad-note">Loading…</p>';
+    try{
+      if(typeof cloudSession==='function')await cloudSession();
+      var r=await innovalSupabase.rpc('admin_activity',{p_from:iso(ds[0]),p_to:iso(ds[6])});
+      if(r.error)throw r.error;st.data=(r.data||[]).filter(function(u){return u.user_id!==(profile()||{}).id;});
+    }catch(e){st.data=null;if(body)body.innerHTML='<p class="ad-note">Could not load activity. Check the internet connection and try again.</p>';return;}
+    render();
+  }
+  function render(){
+    var w=document.getElementById('adWrap');if(!w)return;
+    w.querySelectorAll('.ad-tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===st.tab);});
+    var ds=days(),f=ds[0],l=ds[6];
+    var fmt=function(d){return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});};
+    document.getElementById('adWeekLbl').textContent=fmt(f)+' – '+fmt(l)+' '+l.getFullYear();
+    var body=document.getElementById('adBody');if(!st.data){return;}
+    var U=st.data,today=iso(new Date());
+    if(st.tab==='reports'){
+      var sentAny=U.filter(function(u){return (u.report_days||[]).length;}).length;
+      var todaySent=U.filter(function(u){return (u.report_days||[]).indexOf(today)>=0;}).length;
+      var vis=U.reduce(function(a,u){var v=u.visit_days||{};return a+Object.keys(v).reduce(function(x,k){return x+(+v[k]||0)},0);},0);
+      var h='<div class="ad-sum"><div><b>'+todaySent+'/'+U.length+'</b><small>Sent today</small></div><div><b>'+sentAny+'</b><small>Sent this week</small></div><div><b>'+vis+'</b><small>Visits this week</small></div></div>';
+      h+='<table class="ad-tbl"><thead><tr><th style="text-align:left">Name</th>'+ds.map(function(d){var t=iso(d)===today;return '<th class="'+(t?'today':'')+'">'+d.toLocaleDateString('en-GB',{weekday:'short'}).slice(0,3)+'<small>'+d.getDate()+'</small></th>';}).join('')+'</tr></thead><tbody>';
+      h+=U.map(function(u){return '<tr><td class="nm"><b>'+H(short(u.name))+'</b><small>'+H((u.area_ids||[]).join('/'))+'</small></td>'+ds.map(function(d){var k=iso(d),sent=(u.report_days||[]).indexOf(k)>=0,v=+((u.visit_days||{})[k]||0);
+        return '<td>'+(sent?'<span class="ad-ok" title="Report sent'+(v?' · '+v+' visits':'')+'">✓</span>':(v?'<span class="ad-v" title="'+v+' visits, no report">'+v+'</span>':'<span class="ad-no">·</span>'))+'</td>';}).join('')+'</tr>';}).join('');
+      h+='</tbody></table><div class="ad-legend"><span class="ad-ok">✓</span> Report sent &nbsp; <span class="ad-v">2</span> Visits saved, no report &nbsp; <span class="ad-no">·</span> Nothing</div>';
+      body.innerHTML=h;
+    }else{
+      var opened=function(u){return u.last_open||u.last_sign_in;};
+      var on=U.filter(function(u){return opened(u);}).sort(function(a,b){return new Date(opened(b))-new Date(opened(a));});
+      var off=U.filter(function(u){return !opened(u);});
+      var weekOpen=U.filter(function(u){return (u.open_days||[]).length;}).length;
+      var h='<div class="ad-sum"><div><b>'+U.filter(function(u){return (u.open_days||[]).indexOf(today)>=0;}).length+'</b><small>Opened today</small></div><div><b>'+weekOpen+'</b><small>Opened this week</small></div><div><b>'+off.length+'</b><small>Never opened</small></div></div>';
+      var row=function(u){var t=opened(u),m=t?(Date.now()-new Date(t))/3600e3:1e9,c=m<24?'#16a34a':m<72?'#f59e0b':'#dc2626';
+        return '<div class="ad-row"><div><span class="ad-dot" style="background:'+(t?c:'#cbd5e1')+'"></span><b>'+H(u.name)+'</b><small style="margin-left:15px">'+H((u.area_ids||[]).join(' / '))+(u.app_version?' · v'+H(u.app_version):'')+'</small></div><div class="r">'+(t?ago(t):'—')+'</div></div>';};
+      h+='<div class="ad-h">Opened the app ('+on.length+')</div>'+(on.map(row).join('')||'<p class="ad-note">Nobody yet.</p>');
+      h+='<div class="ad-h">Never logged in ('+off.length+')</div>'+(off.map(row).join('')||'<p class="ad-note">Everyone has logged in ✓</p>');
+      h+='<p class="ad-note">Green: last 24 h · Orange: 1–3 days · Red: more than 3 days.</p>';
+      body.innerHTML=h;
+    }
+  }
+  window.openAdminView=function(){
+    if(!isMainAdmin()){toast('Admin only');return;}
+    if(!st.weekStart)st.weekStart=satOf(new Date());
+    $('modalTitle').textContent='Admin View';
+    $('modalBody').innerHTML='<div id="adWrap"><div class="ad-tabs"><button type="button" data-t="reports">Daily Reports</button><button type="button" data-t="logins">App Logins</button></div><div class="ad-week"><button type="button" id="adPrev" aria-label="Previous week">‹</button><b id="adWeekLbl"></b><button type="button" id="adNext" aria-label="Next week">›</button></div><div id="adBody"></div></div>';
+    if(typeof openModalLayer==='function')openModalLayer('modal');else $('modal').classList.add('open');
+    var w=document.getElementById('adWrap');
+    w.querySelectorAll('.ad-tabs button').forEach(function(b){b.onclick=function(){st.tab=b.dataset.t;render();};});
+    document.getElementById('adPrev').onclick=function(){st.weekStart.setDate(st.weekStart.getDate()-7);load();};
+    document.getElementById('adNext').onclick=function(){st.weekStart.setDate(st.weekStart.getDate()+7);load();};
+    try{setBottomActive('bnNew');}catch(e){}
+    render();load();
+  };
+  setTimeout(setupNav,1000);
 })();
 </script>
 </body></html>
