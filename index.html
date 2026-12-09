@@ -3416,6 +3416,8 @@ $("visitForm").addEventListener("submit",async e=>{
   const originalBtnHTML=submitBtn?submitBtn.innerHTML:"";
   if(submitBtn){submitBtn.disabled=true;submitBtn.innerHTML='<span class="save-icon">✓</span><span><b>Saving Visit...</b><small>Please wait</small></span><span class="save-arrow">→</span>';}
   const unlockSubmit=()=>{form.dataset.submitting="0";if(submitBtn){submitBtn.disabled=false;submitBtn.innerHTML=originalBtnHTML;}};
+  // Safety net: the button can never stay on "Saving Visit..." (local save is instant).
+  setTimeout(()=>{if(form.dataset.submitting==="1")unlockSubmit();},8000);
 
   const p=profile();
   const d=visits();
@@ -3423,7 +3425,7 @@ $("visitForm").addEventListener("submit",async e=>{
   const jointMembers=readJointVisitMembers();
   if($("visitAttendance")?.value==="joint" && !jointMembers.length){toast("Select at least one colleague for a joint visit");unlockSubmit();return;}
   const visitType=$("visitType")?.value||"";
-  if(!visitType){toast("Please select Planned or Not Planned visit");return;}
+  if(!visitType){toast("Please select Planned or Not Planned visit");unlockSubmit();return;}
 
   let plannedVisit=null;
   let customerName="";
@@ -3432,7 +3434,7 @@ $("visitForm").addEventListener("submit",async e=>{
 
   if(visitType==="Planned"){
     plannedVisit=getSelectedPlannedVisit();
-    if(!plannedVisit){toast("Please select a customer from today's Weekly Plan");return;}
+    if(!plannedVisit){toast("Please select a customer from today's Weekly Plan");unlockSubmit();return;}
     customerName=String(plannedVisit.customer||"").trim();
     customer=customerListData().find(v=>String(v.name||"").trim()===customerName) || customers().find(v=>String(v.name||"").trim()===customerName);
     if(!customer){
@@ -3443,14 +3445,14 @@ $("visitForm").addEventListener("submit",async e=>{
     if(mode==="Existing Customer"){
       customerName=$("customer")?.value?.trim()||"";
       customer=customerListData().find(v=>v.name===customerName);
-      if(!customer){toast("Please select an existing customer from your assigned area");return;}
+      if(!customer){toast("Please select an existing customer from your assigned area");unlockSubmit();return;}
     }else{
       customerName=$("newVisitCustomerName")?.value?.trim()||"";
-      if(!customerName){toast("Please enter the new customer name");return;}
+      if(!customerName){toast("Please enter the new customer name");unlockSubmit();return;}
       const selectedArea=$("area")?.value||"";
       const pArea=(p.areaIds||[]).filter(id=>id!=="A00");
       const areaId=selectedArea || (pArea.length===1?pArea[0]:"");
-      if(!areaId){toast("Please choose an area for the new customer");return;}
+      if(!areaId){toast("Please choose an area for the new customer");unlockSubmit();return;}
       customer={name:customerName,gov:"",area:AREA_NAME_BY_ID[areaId]||areaId,areaId,potential:$("potential")?.value||"",loyalty:$("loyalty")?.value||"",type:$("type")?.value||"Other"};
       try{
         const all=customers();
@@ -3461,8 +3463,8 @@ $("visitForm").addEventListener("submit",async e=>{
 
   const customerAreaId=customer.areaId||$("area")?.value||((p.areaIds||[]).length===1?p.areaIds[0]:"");
   if(!isAdminUser() && customerAreaId && !(profile().areaIds||[]).includes(customerAreaId)){
-    toast("Customer is outside your assigned area");
-    return;
+    toast("This customer is outside your assigned area — choose a customer from your area");
+    unlockSubmit();return;
   }
 
   // Resolve and preserve the database customer_id. visits.customer_id is a foreign key
@@ -3490,11 +3492,11 @@ $("visitForm").addEventListener("submit",async e=>{
     }).catch(e=>console.warn('Customer classification sync:',e));
   }
   const existingCount=d.filter(v=>v.rep===p.rep&&v.date===visitDate).length;
-  if(existingCount>=10){toast("Maximum 10 visits per day");return;}
+  if(existingCount>=10){toast("Maximum 10 visits per day");unlockSubmit();return;}
 
   const objective=$("objective").value;
   const selected=selectedProducts();
-  if(isProductPromotionObjective(objective) && selected.length===0){toast("Please select at least one promoted product");return;}
+  if(isProductPromotionObjective(objective) && selected.length===0){toast("Please select at least one promoted product");unlockSubmit();return;}
 
   if($('potential') && !['High','Medium','Low'].includes(String($('potential').value||'').trim())) $('potential').value='Medium';
 
@@ -5179,7 +5181,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="2.0.4";
+const APP_VERSION="2.0.5";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 

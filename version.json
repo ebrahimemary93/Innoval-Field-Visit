@@ -1,5 +1,5 @@
 {
-  "version": "2.0.4",
+  "version": "2.0.5",
   "url": "https://ebrahimemary93.github.io/Innoval-Field-Visit/Innoval-Field-Visit.apk",
-  "notes": "Send via Outlook: no reinstall needed; clearer guidance to pick Outlook"
+  "notes": "Fix: Save Visit no longer stays on 'Saving Visit... Please wait' when a check fails; the reason is shown and the button returns"
 }
