@@ -1942,7 +1942,7 @@ window.addEventListener('load',function(){setTimeout(hide,Math.max(0,1300-(Date.
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal-box"><div class="modal-head"><h3 id="modalTitle">My Visits</h3><button class="close" onclick="closeModal()">✕</button></div><div id="modalBody"></div></div></div><div class="modal" id="exportModal" onclick="if(event.target===this)closeExport()"><div class="modal-box"><div class="modal-head"><h3>Export Visit History</h3><button class="close" onclick="closeExport()">✕</button></div><p class="settings-note">Export visits in the selected date range using the HR-style monthly report structure.</p><div class="export-grid"><div class="field"><label>From</label><input id="exportFrom" class="date-input" type="date" onchange="updateExportCount()"></div><div class="field"><label>To</label><input id="exportTo" class="date-input" type="date" onchange="updateExportCount()"></div></div><div class="quick-title">Quick Range</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:7px"><button class="close" onclick="setExportRange('week')">This Week</button><button class="close" onclick="setExportRange('lastweek')">Last Week</button><button class="close" onclick="setExportRange('month')">This Month</button></div><div class="export-count" id="exportCount">Select a date range</div><div class="export-actions"><button class="save" type="button" onclick="exportHRExcel()">📊 &nbsp; Export &amp; Download Excel</button></div><p class="settings-note" style="margin-top:10px">The Excel file will download automatically to your device after export.</p></div></div>
 
 <div class="modal daily-report-modal" id="dailyReportModal" onclick="if(event.target===this)closeDailyReport()"><div class="modal-box unified-reports-box"><div class="modal-head"><h3>📊 Send Reports</h3><button class="close" type="button" onclick="closeDailyReport()" aria-label="Close">✕</button></div>
-<p class="settings-note rp-intro">Choose the period, the reports and who receives them — the email opens ready in Outlook.</p><section class="rp-sec rp-when"><div class="rp-sec-h"><span class="rp-ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></span><div><b>1 · Period</b><small>Today, this week, this month or a custom range</small></div></div><div class="unified-range"><button type="button" data-range="today" onclick="setDailyReportRange('today')">Today</button><button type="button" data-range="week" onclick="setDailyReportRange('week')">This Week</button><button type="button" data-range="lastweek" onclick="setDailyReportRange('lastweek')">Last Week</button><button type="button" data-range="month" onclick="setDailyReportRange('month')">This Month</button></div><div class="export-grid unified-report-date-row"><div class="field"><label>From</label><input id="dailyReportFrom" class="date-input" type="date" onchange="document.querySelectorAll('.unified-range button').forEach(b=>b.classList.remove('active'));updateDailyReportCount()"></div><div class="field"><label>To</label><input id="dailyReportTo" class="date-input" type="date" onchange="document.querySelectorAll('.unified-range button').forEach(b=>b.classList.remove('active'));updateDailyReportCount()"></div></div></section><section class="rp-sec rp-what"><div class="rp-sec-h"><span class="rp-ic"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><div><b>2 · Reports</b><small>Sheets included in the Excel file</small></div><span class="rp-badge" id="unifiedReportSummary">Choose a report</span></div><div class="rp-select-wrap"><select id="unifiedReportSelect" class="rp-select" onchange="innovalPickReport(this.value)"><option value="">Choose a report…</option><option value="visits">Visits Report — daily + cumulative</option><option value="plan">Weekly Plan — planned visits</option><option value="database">Area Database — customers</option><option value="all">All reports (3 sheets)</option></select></div><div class="rp-reports unified-report-options" hidden><label><input class="unified-report-check" type="checkbox" value="visits" onchange="updateUnifiedReportSummary()"><span><b>Visits Report</b><small>Daily + cumulative visits</small></span></label><label><input class="unified-report-check" type="checkbox" value="plan" onchange="updateUnifiedReportSummary()"><span><b>Weekly Plan</b><small>Planned visits in the period</small></span></label><label><input class="unified-report-check" type="checkbox" value="database" onchange="updateUnifiedReportSummary()"><span><b>Area Database</b><small>Current customer snapshot</small></span></label></div><div class="unified-report-chips" id="unifiedReportChips" hidden></div></section><section class="rp-sec rp-who"><div class="rp-sec-h"><span class="rp-ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14c2.6.1 4.4 1.6 5 4.5"/></svg></span><div><b>3 · Send To</b><small>Your official Outlook recipients</small></div><div class="rp-mini"><button type="button" onclick="selectAllDailyManagers()">All</button><button type="button" onclick="clearDailyManagers()">Clear</button></div></div><details class="manager-dropdown" id="dailyManagerDropdown"><summary><span class="manager-selected-label" id="dailyManagerSummary">Send To</span></summary><div class="manager-dropdown-panel" id="dailyManagerList"><div class="settings-note">Loading Send To list…</div></div></details></section><div class="rp-summary"><span class="daily-report-count" id="dailyReportCount">Loading Send To…</span></div><div class="daily-report-actions rp-actions"><button type="button" class="daily-report-primary rp-send" onclick="sendDailyVisitsReport()"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span>Send via Outlook</span></button><button type="button" class="daily-report-secondary rp-cancel" onclick="closeDailyReport()">Cancel</button></div><div class="daily-report-result" id="dailyReportResult" hidden></div>
+<p class="settings-note rp-intro">Choose the period, the reports and who receives them — the email opens ready in Outlook.</p><section class="rp-sec rp-when"><div class="rp-sec-h"><span class="rp-ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></span><div><b>1 · Period</b><small>Today, this week, this month or a custom range</small></div></div><div class="unified-range"><button type="button" data-range="today" onclick="setDailyReportRange('today')">Today</button><button type="button" data-range="week" onclick="setDailyReportRange('week')">This Week</button><button type="button" data-range="lastweek" onclick="setDailyReportRange('lastweek')">Last Week</button><button type="button" data-range="month" onclick="setDailyReportRange('month')">This Month</button></div><div class="export-grid unified-report-date-row"><div class="field"><label>From</label><input id="dailyReportFrom" class="date-input" type="date" onchange="document.querySelectorAll('.unified-range button').forEach(b=>b.classList.remove('active'));updateDailyReportCount()"></div><div class="field"><label>To</label><input id="dailyReportTo" class="date-input" type="date" onchange="document.querySelectorAll('.unified-range button').forEach(b=>b.classList.remove('active'));updateDailyReportCount()"></div></div></section><section class="rp-sec rp-what"><div class="rp-sec-h"><span class="rp-ic"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><div><b>2 · Reports</b><small>Sheets included in the Excel file</small></div><span class="rp-badge" id="unifiedReportSummary">Choose a report</span></div><div class="rp-select-wrap"><select id="unifiedReportSelect" class="rp-select" onchange="innovalPickReport(this.value)"><option value="">Choose a report…</option><option value="visits">Visits Report — daily + cumulative</option><option value="plan">Weekly Plan — planned visits</option><option value="database">Area Database — customers</option><option value="all">All reports (3 sheets)</option></select></div><div class="rp-reports unified-report-options" hidden><label><input class="unified-report-check" type="checkbox" value="visits" onchange="updateUnifiedReportSummary()"><span><b>Visits Report</b><small>Daily + cumulative visits</small></span></label><label><input class="unified-report-check" type="checkbox" value="plan" onchange="updateUnifiedReportSummary()"><span><b>Weekly Plan</b><small>Planned visits in the period</small></span></label><label><input class="unified-report-check" type="checkbox" value="database" onchange="updateUnifiedReportSummary()"><span><b>Area Database</b><small>Current customer snapshot</small></span></label><label><input class="unified-report-check" type="checkbox" value="incentive" onchange="updateUnifiedReportSummary()"><span><b>Field Incentive</b><small>Company template, month of the period end</small></span></label></div><div class="unified-report-chips" id="unifiedReportChips" hidden></div></section><section class="rp-sec rp-who"><div class="rp-sec-h"><span class="rp-ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14c2.6.1 4.4 1.6 5 4.5"/></svg></span><div><b>3 · Send To</b><small>Your official Outlook recipients</small></div><div class="rp-mini"><button type="button" onclick="selectAllDailyManagers()">All</button><button type="button" onclick="clearDailyManagers()">Clear</button></div></div><details class="manager-dropdown" id="dailyManagerDropdown"><summary><span class="manager-selected-label" id="dailyManagerSummary">Send To</span></summary><div class="manager-dropdown-panel" id="dailyManagerList"><div class="settings-note">Loading Send To list…</div></div></details></section><div class="rp-summary"><span class="daily-report-count" id="dailyReportCount">Loading Send To…</span></div><div class="daily-report-actions rp-actions"><button type="button" class="daily-report-primary rp-send" onclick="sendDailyVisitsReport()"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span>Send via Outlook</span></button><button type="button" class="daily-report-secondary rp-cancel" onclick="closeDailyReport()">Cancel</button></div><div class="daily-report-result" id="dailyReportResult" hidden></div>
 <div class="daily-report-note">On a computer, open the downloaded <b>.eml</b> file — Outlook opens with the recipients, the message and the Excel file attached.</div>
 </div></div>
 </div><!-- appShell -->
@@ -4933,10 +4933,10 @@ function setDailyReportRange(kind){
   document.querySelectorAll('.unified-range button').forEach(b=>b.classList.toggle('active',b.dataset.range===kind));
   updateDailyReportCount();
 }
-function innovalPickReport(v){document.querySelectorAll('.unified-report-check').forEach(c=>{c.checked=(v==='all'||c.value===v)});updateUnifiedReportSummary()}
-function selectedUnifiedReports(){return Array.from(document.querySelectorAll('.unified-report-check:checked')).map(x=>x.value);}
+function innovalPickReport(v){document.querySelectorAll('.unified-report-check').forEach(c=>{c.checked=(v==='all'?c.value!=='incentive':c.value===v)});try{window.innovalRpMultiSync&&innovalRpMultiSync()}catch(e){}updateUnifiedReportSummary()}
+function selectedUnifiedReports(){const v=Array.from(document.querySelectorAll('.unified-report-check:checked')).map(x=>x.value);return window.__fiExclude?v.filter(x=>x!=='incentive'):v;}
 function updateUnifiedReportSummary(){
- const sel=selectedUnifiedReports(), labels={visits:'Visits Report',plan:'Weekly Plan',database:'Area Database'};
+ const sel=selectedUnifiedReports(), labels={visits:'Visits Report',plan:'Weekly Plan',database:'Area Database',incentive:'Field Incentive'};
  const sum=$('unifiedReportSummary');if(sum)sum.textContent=sel.length===0?'Choose a report':sel.length===1?labels[sel[0]]:sel.length+' reports';
  const chips=$('unifiedReportChips');if(chips)chips.innerHTML=sel.map(x=>'<span>'+labels[x]+'</span>').join('');
  updateDailyReportCount();
@@ -5110,7 +5110,7 @@ async function sendDailyVisitsReport(){
  if(!from||!to||from>to){toast('Choose a valid date range');return;}
  const recipients=managers.map(x=>x.email).filter(x=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x));
  if(!recipients.length){toast('No valid Outlook recipients');return;}
- const report=buildUnifiedReportWorkbook(from,to);if(!report){toast('Could not build the report');return;}
+ let report=null;try{report=await innovalBuildSendReport(from,to);}catch(e){console.error(e);}if(!report){toast('Could not build the report');return;}
  const subject=buildReportSubject(report,from,to);
  const body=buildReportEmailBody(report,from,to,managers);
  dailyReportLoading=true;
@@ -5186,7 +5186,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="2.1.4";
+const APP_VERSION="2.1.5";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -10515,6 +10515,127 @@ body:has(#loginScreen:not(.hidden)) #ibInstallBar{bottom:calc(16px + env(safe-ar
       try{var r=await cloudSyncVisit(x);if(r&&r.ok===false)toast('Saved on the phone — will sync to the cloud automatically');else if(typeof cloudSyncVisitProducts==='function')await cloudSyncVisitProducts(x);}catch(e){}
     };
   };
+})();
+</script>
+
+<style id="innoval-report-multi-216-css">
+.rpm{position:relative}
+.rpm-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1.5px solid #c9b8f2;border-radius:14px;background:#fff;padding:13px 14px;font-weight:800;font-size:15px;color:#1d2b4f;text-align:left}
+.rpm-btn small{display:block;font-weight:600;font-size:12px;color:#7a6aa8;margin-top:2px}
+.rpm-btn i{font-style:normal;color:#7c5ce0;font-size:16px}
+.rpm-panel{display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;border:1px solid #e3dbf7;border-radius:14px;box-shadow:0 14px 34px rgba(60,30,140,.18);z-index:50;overflow:hidden}
+.rpm.open .rpm-panel{display:block}
+.rpm-panel label{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid #f2eefb;cursor:pointer}
+.rpm-panel label:last-of-type{border-bottom:0}
+.rpm-panel input{width:20px;height:20px;accent-color:#7c5ce0;flex:0 0 auto}
+.rpm-panel b{display:block;font-size:14px;color:#1d2b4f}.rpm-panel small{font-size:11.5px;color:#7b8798}
+.rpm-panel .rpm-all{background:#f8f5ff}
+.rpm-done{width:100%;border:0;background:#7c5ce0;color:#fff;font-weight:800;padding:11px;font-size:14px}
+</style>
+<script id="innoval-report-multi-216">
+(function(){
+  var OPTS=[['visits','Visits Report','Daily + cumulative visits'],['plan','Weekly Plan','Planned visits'],['database','Area Database','Customers'],['incentive','Field Incentive','Company template — month of the “To” date']];
+  function checks(){return Array.from(document.querySelectorAll('.unified-report-check'));}
+  function chosen(){return checks().filter(function(c){return c.checked;}).map(function(c){return c.value;});}
+  function label(){var c=chosen(),n={};OPTS.forEach(function(o){n[o[0]]=o[1];});
+    return c.length?c.map(function(x){return n[x];}).join(' + '):'Choose reports…';}
+  window.innovalRpMultiSync=function(){
+    var b=document.querySelector('.rpm-btn span');if(b)b.innerHTML=label()+'<small>'+(chosen().length?chosen().length+' selected — tap to change':'You can choose more than one')+'</small>';
+    document.querySelectorAll('.rpm-panel input[data-v]').forEach(function(i){var c=checks().find(function(x){return x.value===i.dataset.v;});if(c)i.checked=c.checked;});
+    var all=document.querySelector('.rpm-panel input[data-all]');if(all)all.checked=chosen().length===OPTS.length;
+    if(chosen().indexOf('incentive')>=0)prefetch();
+  };
+  function install(){
+    var sel=document.getElementById('unifiedReportSelect');if(!sel||sel.dataset.rpm)return;
+    sel.dataset.rpm='1';sel.style.display='none';
+    var w=document.createElement('div');w.className='rpm';
+    w.innerHTML='<button type="button" class="rpm-btn"><span></span><i>▾</i></button><div class="rpm-panel">'+
+      '<label class="rpm-all"><input type="checkbox" data-all="1"><span><b>All reports</b><small>Everything in one Excel file</small></span></label>'+
+      OPTS.map(function(o){return '<label><input type="checkbox" data-v="'+o[0]+'"><span><b>'+o[1]+'</b><small>'+o[2]+'</small></span></label>';}).join('')+
+      '<button type="button" class="rpm-done">Done</button></div>';
+    sel.parentNode.insertBefore(w,sel.nextSibling);
+    w.querySelector('.rpm-btn').onclick=function(e){e.stopPropagation();w.classList.toggle('open');};
+    w.querySelector('.rpm-done').onclick=function(){w.classList.remove('open');};
+    w.querySelectorAll('.rpm-panel input').forEach(function(i){i.onchange=function(){
+      if(i.dataset.all)checks().forEach(function(c){c.checked=i.checked;});
+      else{var c=checks().find(function(x){return x.value===i.dataset.v;});if(c)c.checked=i.checked;}
+      try{updateUnifiedReportSummary();}catch(e){}innovalRpMultiSync();};});
+    document.addEventListener('click',function(e){if(!w.contains(e.target))w.classList.remove('open');});
+    innovalRpMultiSync();
+  }
+  new MutationObserver(function(){install();}).observe(document.body,{childList:true,subtree:true});
+  var oldPick=window.innovalPickReport;
+
+  // ---- Field Incentive prefetch (keeps iOS share gesture intact) ----
+  var cache={key:'',p:null,rep:null};
+  function monthOfTo(){var t=(document.getElementById('dailyReportTo')||{}).value||today();return t.slice(0,7);}
+  function prefetch(){
+    var me=profile()||{},k=me.id+'|'+monthOfTo()+'|'+visits().length;
+    if(cache.key===k&&cache.p)return cache.p;
+    cache.key=k;cache.rep=null;
+    cache.p=buildFieldIncentive(me.id,monthOfTo()).then(function(r){if(cache.key===k)cache.rep=r;return r;}).catch(function(e){cache.p=null;throw e;});
+    return cache.p;
+  }
+  document.addEventListener('change',function(e){if(e.target&&(e.target.id==='dailyReportTo'||e.target.id==='dailyReportFrom')&&chosen().indexOf('incentive')>=0)prefetch();});
+
+  // ---- merge: unified sheets + incentive template into one workbook ----
+  function unz(buf){
+    var u=new Uint8Array(buf),dv=new DataView(buf),o=0,files=[],dec=new TextDecoder();
+    while(o+30<=u.length&&dv.getUint32(o,true)===0x04034b50){var size=dv.getUint32(o+18,true),nl=dv.getUint16(o+26,true),xl=dv.getUint16(o+28,true);
+      var name=dec.decode(u.subarray(o+30,o+30+nl)),st=o+30+nl+xl;files.push({name:name,data:u.slice(st,st+size)});o=st+size;}
+    return files;
+  }
+  function items(xml,tag){var m=xml.match(new RegExp('<'+tag+'s?[^>]*>([\\s\\S]*?)</'+tag+'s>'));if(!m)return [];
+    return m[1].match(new RegExp('<'+tag+'(?:\\s[^>]*)?(?:/>|>[\\s\\S]*?</'+tag+'>)','g'))||[];}
+  function appendTo(xml,tag,add){
+    return xml.replace(new RegExp('<'+tag+'s( [^>]*)?>([\\s\\S]*?)</'+tag+'s>'),function(all,attrs,inner){
+      var n=(inner.match(new RegExp('<'+tag+'[\\s/>]','g'))||[]).length+add.length;
+      attrs=(attrs||'').replace(/ count="\d+"/,'')+' count="'+n+'"';
+      return '<'+tag+'s'+attrs+'>'+inner+add.join('')+'</'+tag+'s>';});
+  }
+  async function merge(baseBlob,inc){
+    var dec=new TextDecoder(),enc=new TextEncoder();
+    var B=unz(await baseBlob.arrayBuffer()),T=unz(await inc.blob.arrayBuffer());
+    var g=function(L,n){return L.find(function(x){return x.name===n;});},txt=function(f){return dec.decode(f.data);};
+    var bs=txt(g(B,'xl/styles.xml')),tsF=g(T,'xl/styles.xml'),ts=txt(tsF);
+    var off={font:items(ts,'font').length,fill:items(ts,'fill').length,border:items(ts,'border').length,xf:(ts.match(/<cellXfs[^>]*>([\s\S]*?)<\/cellXfs>/)[1].match(/<xf[\s>]/g)||[]).length};
+    var bxfs=(bs.match(/<cellXfs[^>]*>([\s\S]*?)<\/cellXfs>/)[1].match(/<xf[^>]*?(?:\/>|>[\s\S]*?<\/xf>)/g)||[]).map(function(x){
+      return x.replace(/fontId="(\d+)"/,function(_,n){return 'fontId="'+(+n+off.font)+'"';}).replace(/fillId="(\d+)"/,function(_,n){return 'fillId="'+(+n+off.fill)+'"';}).replace(/borderId="(\d+)"/,function(_,n){return 'borderId="'+(+n+off.border)+'"';}).replace(/xfId="\d+"/,'xfId="0"');});
+    ts=appendTo(ts,'font',items(bs,'font'));ts=appendTo(ts,'fill',items(bs,'fill'));ts=appendTo(ts,'border',items(bs,'border'));
+    ts=ts.replace(/<cellXfs( [^>]*)?>([\s\S]*?)<\/cellXfs>/,function(all,attrs,inner){var n=off.xf+bxfs.length;return '<cellXfs count="'+n+'">'+inner+bxfs.join('')+'</cellXfs>';});
+    tsF.data=enc.encode(ts);
+    var bwb=txt(g(B,'xl/workbook.xml')),names=(bwb.match(/<sheet [^>]*>/g)||[]).map(function(x){return x.match(/name="([^"]*)"/)[1];});
+    var wbF=g(T,'xl/workbook.xml'),wb=txt(wbF),relF=g(T,'xl/_rels/workbook.xml.rels'),rel=txt(relF),ctF=g(T,'[Content_Types].xml'),ct=txt(ctF);
+    var sheetTags='',relTags='',ctTags='';
+    names.forEach(function(nm,i){
+      var f=g(B,'xl/worksheets/sheet'+(i+1)+'.xml');if(!f)return;
+      var x=txt(f).replace(/ s="(\d+)"/g,function(_,n){return ' s="'+(+n+off.xf)+'"';}).replace(/ style="(\d+)"/g,function(_,n){return ' style="'+(+n+off.xf)+'"';});
+      var fn='xl/worksheets/sheet'+(i+2)+'.xml';T.push({name:fn,data:enc.encode(x)});
+      sheetTags+='<sheet name="'+nm+'" sheetId="'+(i+2)+'" r:id="rIdB'+(i+1)+'"/>';
+      relTags+='<Relationship Id="rIdB'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+2)+'.xml"/>';
+      ctTags+='<Override PartName="/'+fn+'" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';
+    });
+    // report sheets first, Field Incentive last
+    wb=wb.replace(/<sheets>([\s\S]*?)<\/sheets>/,function(_,inner){return '<sheets>'+sheetTags+inner+'</sheets>';}).replace('localSheetId="0"','localSheetId="'+names.length+'"');
+    wbF.data=enc.encode(wb);relF.data=enc.encode(rel.replace('</Relationships>',relTags+'</Relationships>'));ctF.data=enc.encode(ct.replace('</Types>',ctTags+'</Types>'));
+    return zipStoredXlsx(T.map(function(x){return {name:x.name,data:x.data};}));
+  }
+  window.innovalBuildSendReport=async function(from,to){
+    var types=chosen(),wantInc=types.indexOf('incentive')>=0,others=types.filter(function(x){return x!=='incentive';});
+    var base=null;
+    if(others.length){window.__fiExclude=true;try{base=buildUnifiedReportWorkbook(from,to);}finally{window.__fiExclude=false;}if(!base)return null;}
+    if(!wantInc)return base;
+    var inc=cache.rep&&cache.key.indexOf((profile()||{}).id+'|'+to.slice(0,7)+'|')===0?cache.rep:await prefetch();
+    if(!base){var r={blob:inc.blob,fileName:inc.fileName,types:['incentive'],incentiveOnly:true,cum:innovalCumulative(from,to)};return r;}
+    base.blob=await merge(base.blob,inc);base.types=types;
+    return base;
+  };
+  var oldSubj=window.buildReportSubject;
+  window.buildReportSubject=function(report,from,to){
+    if(report&&report.incentiveOnly){var d=new Date(to+'T00:00:00');return 'Field Incentive — '+d.toLocaleDateString('en-GB',{month:'long',year:'numeric'})+' — '+((profile()||{}).rep||'');}
+    return oldSubj.apply(this,arguments);
+  };
+  window.__innovalMergeIncentive=merge;
 })();
 </script>
 </body></html>
