@@ -1,5 +1,5 @@
 {
-  "version": "2.1.6",
+  "version": "2.1.7",
   "url": "https://ebrahimemary93.github.io/Innoval-Field-Visit/Innoval-Field-Visit.apk",
-  "notes": "Local field-day dates (before 4 AM = previous day); edit visit date and customer."
+  "notes": "Missions sheet (date, day, mission, comment) in the Visits Report Excel."
 }

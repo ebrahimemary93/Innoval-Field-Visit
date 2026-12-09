@@ -5024,6 +5024,7 @@ function buildUnifiedReportWorkbook(fromStr,toStr){
  if(types.includes('database')){
    sheets.push({name:'Area Database',widths:[30,20,22,16,13,12,22,16,10,10,10,13],tpl:{header:0},rows:[['Customer','Area','Governorate / Center','Customer Type','Potentiality','Loyalty','Responsible','Phone','Broiler','Layer','Breeder','Snapshot Date'],...R.customers.map(x=>[x.name||'',x.area||'',x.gov||'',innovalArType(x.type),x.potential||'',x.loyalty||'',x.responsible||'',x.phone||'',x.tasmim||0,x.bayad||0,x.omhat||0,today()])]});
  }
+ if(types.includes('visits')&&window.innovalMissionsInRange){const ms=innovalMissionsInRange(fromStr,toStr);sheets.push({name:'Missions',widths:[13,12,30,12,60],tpl:{header:0},rows:[['Date','Day','Mission','Duration','Comment'],...(ms.length?ms.map(m=>[m.date,new Date(m.date+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long'}),m.label,m.duration,m.notes]):[['No missions recorded in this period','','','','']])]});}
  {const vi=sheets.findIndex(x=>/^Daily /.test(x.name));const si=sheets.findIndex(x=>x.name==='Summary');if(vi>0&&si===0){const sm=sheets.shift();sheets.push(sm);}}
  const safeName=String(p.rep||'Rep').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'');
  const rd=types.includes('visits')?innovalCumulative(fromStr,toStr).day:toStr;
@@ -5186,7 +5187,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="2.1.6";
+const APP_VERSION="2.1.7";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -9376,7 +9377,7 @@ function openMyDailyActivity(){
  setBottomActive('bnMenu');
 }
 function syncMissionDuration(){const type=$('dayActivityType')?.value, duration=$('dayActivityDuration');if(!duration)return;if(type==='leave'){duration.value='full';duration.disabled=true;}else{duration.disabled=false;}}
-async function submitMyDailyActivity(){const p=profile(),date=$('dayActivityDate')?.value,type=$('dayActivityType')?.value,notes=$('dayActivityNotes')?.value||'',out=$('dayActivityMessage');if(!date||!type){toast('Select a date and activity');return;}if(date>today()){out.textContent='Future days cannot be submitted.';return;}if(type==='leave'&&$('dayActivityDuration'))$('dayActivityDuration').value='full';out.textContent='Saving activity…';try{const c=await activityCloud();const r=await c.from('field_day_activities').upsert({user_id:p.id,activity_date:date,activity_type:type,notes,duration:$('dayActivityDuration')?.value||'full'},{onConflict:'user_id,activity_date,activity_type'}).select('id');if(r.error)throw r.error;out.textContent='✓ Activity saved and synced.';try{const sel=$('dayActivityType'),dur=$('dayActivityDuration');showMissionSuccess(sel?sel.options[sel.selectedIndex].text:type,date,dur?dur.options[dur.selectedIndex].text:'')}catch(_e){}}catch(e){out.textContent='Could not save activity: '+(e.message||e)+'. Apply the supplied SQL migration if needed.';}}
+async function submitMyDailyActivity(){const p=profile(),date=$('dayActivityDate')?.value,type=$('dayActivityType')?.value,notes=$('dayActivityNotes')?.value||'',out=$('dayActivityMessage');if(!date||!type){toast('Select a date and activity');return;}if(date>today()){out.textContent='Future days cannot be submitted.';return;}if(type==='leave'&&$('dayActivityDuration'))$('dayActivityDuration').value='full';out.textContent='Saving activity…';try{const c=await activityCloud();const r=await c.from('field_day_activities').upsert({user_id:p.id,activity_date:date,activity_type:type,notes,duration:$('dayActivityDuration')?.value||'full'},{onConflict:'user_id,activity_date,activity_type'}).select('id');if(r.error)throw r.error;out.textContent='✓ Activity saved and synced.';try{window.innovalMissionCacheAdd&&innovalMissionCacheAdd({date,type,notes,duration:$('dayActivityDuration')?.value||'full'});}catch(_e){}try{const sel=$('dayActivityType'),dur=$('dayActivityDuration');showMissionSuccess(sel?sel.options[sel.selectedIndex].text:type,date,dur?dur.options[dur.selectedIndex].text:'')}catch(_e){}}catch(e){out.textContent='Could not save activity: '+(e.message||e)+'. Apply the supplied SQL migration if needed.';}}
 async function saveJointParticipants(v){if(!v?.jointUserIds?.length)return;const c=await activityCloud();const r=await c.from('visit_participants').upsert(v.jointUserIds.map(userId=>({visit_id:v.id,participant_user_id:userId,created_by:profile().id})),{onConflict:'visit_id,participant_user_id'});if(r.error)throw r.error;}
 function monitorDayRange(){const end=$('monitorEnd')?.value||today(),start=$('monitorStart')?.value||today();return {start,end};}
 async function renderFieldMonitor(){
@@ -10648,6 +10649,34 @@ body:has(#loginScreen:not(.hidden)) #ibInstallBar{bottom:calc(16px + env(safe-ar
     return oldSubj.apply(this,arguments);
   };
   window.__innovalMergeIncentive=merge;
+})();
+</script>
+
+<script id="innoval-missions-218">
+(function(){
+  var L={leave:'Leave — إجازة',meeting:'Meeting — اجتماع',training:'Training — تدريب',seminar:'Seminar / Event — سيمنار',office:'Office Work — عمل مكتبي',travel:'Business Travel — مأمورية',bank:'Bank — البنك',full:'Full Day — يوم كامل',half:'Half Day — نصف يوم'};
+  var D={full:'Full day',half:'Half day',morning:'Morning',evening:'Evening'};
+  function key(){return 'innovalMissions_'+((profile()||{}).id||'');}
+  function get(){try{return JSON.parse(localStorage.getItem(key())||'[]');}catch(e){return [];}}
+  function put(a){try{localStorage.setItem(key(),JSON.stringify(a));}catch(e){}}
+  window.innovalMissionCacheAdd=function(m){var a=get().filter(function(x){return !(x.date===m.date&&x.type===m.type);});a.push(m);put(a);};
+  window.innovalMissionsInRange=function(from,to){
+    return get().filter(function(m){return m.date>=from&&m.date<=to;}).sort(function(a,b){return a.date.localeCompare(b.date);})
+      .map(function(m){return {date:m.date,label:L[m.type]||m.type||'',duration:D[m.duration]||m.duration||'',notes:m.notes||''};});
+  };
+  async function refresh(){
+    try{var me=profile()||{};if(!me.id||typeof innovalSupabase==='undefined'||!innovalSupabase)return;
+      var from=new Date(Date.now()-120*864e5).toISOString().slice(0,10);
+      var r=await innovalSupabase.from('field_day_activities').select('activity_date,activity_type,notes,duration').eq('user_id',me.id).gte('activity_date',from).limit(2000);
+      if(r.error)return;
+      var cloud=(r.data||[]).map(function(x){return {date:x.activity_date,type:x.activity_type,notes:x.notes||'',duration:x.duration||''};});
+      var k=function(m){return m.date+'|'+m.type;},ck={};cloud.forEach(function(m){ck[k(m)]=1;});put(get().filter(function(m){return !ck[k(m)];}).concat(cloud));
+    }catch(e){}
+  }
+  window.innovalRefreshMissions=refresh;
+  var od=window.openDailyReport;
+  if(typeof od==='function')window.openDailyReport=function(){refresh();return od.apply(this,arguments);};
+  setTimeout(refresh,6000);
 })();
 </script>
 </body></html>
