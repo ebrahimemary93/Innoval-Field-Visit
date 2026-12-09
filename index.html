@@ -5186,7 +5186,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="2.1.3";
+const APP_VERSION="2.1.4";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -10233,7 +10233,7 @@ body:has(#loginScreen:not(.hidden)) #ibInstallBar{bottom:calc(16px + env(safe-ar
 </style>
 <script id="innoval-edit-visit-213">
 (function(){
-  var DAYS=7;
+  var DAYS=30;
   window.innovalCanEditVisit=function(v){
     try{var p=profile();if(!v||v.rep!==p.rep)return false;
       var d=new Date(String(v.date)+'T00:00:00'),now=new Date();now.setHours(0,0,0,0);
@@ -10403,6 +10403,116 @@ body:has(#loginScreen:not(.hidden)) #ibInstallBar{bottom:calc(16px + env(safe-ar
       try{var rep=await buildFieldIncentive(uid,mm);downloadUnifiedReport(rep);toast('Excel downloaded ✓');}
       catch(e){console.error(e);toast('Could not build the sheet — check the internet connection');}
       finally{b.disabled=false;b.textContent='⬇ Download Excel';}
+    };
+  };
+})();
+</script>
+
+<style id="innoval-visit-history-215-css">
+.vh2-range{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vh2-range label{display:block;font-size:12px;font-weight:800;color:#4b5d75;margin:0 0 5px}
+.vh2-range input{width:100%;box-sizing:border-box;border:1.5px solid #d7e3f3;border-radius:12px;padding:10px 11px;font-size:15px;background:#f7faff}
+.vh2-quick{display:flex;gap:6px;margin:10px 0;overflow-x:auto}
+.vh2-quick button{flex:0 0 auto;border:1.5px solid #d7e3f3;background:#fff;color:#12305e;border-radius:999px;padding:7px 13px;font-weight:700;font-size:12.5px}
+.vh2-quick button.on{background:#0a5bd0;border-color:#0a5bd0;color:#fff}
+.vh2-search{position:relative;margin:4px 0 10px}
+.vh2-search input{width:100%;box-sizing:border-box;border:1.5px solid #d7e3f3;border-radius:12px;padding:11px 12px 11px 36px;font-size:15px}
+.vh2-search span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#8291a5;font-size:16px}
+.vh2-day{font-size:12.5px;font-weight:800;color:#0a4fb8;background:#eef5ff;border-radius:10px;padding:7px 11px;margin:14px 0 8px;display:flex;justify-content:space-between}
+.vh2-day span{color:#62748b;font-weight:600}
+#evSheet .full{grid-column:1/-1}
+</style>
+<script id="innoval-visit-history-215">
+(function(){
+  function H(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  var st={from:null,to:null,q:'',quick:'today'};
+  function setQuick(k){var n=new Date(),f=new Date(n);st.quick=k;
+    if(k==='today'){}else if(k==='yesterday'){f.setDate(n.getDate()-1);n=new Date(f);}
+    else if(k==='week'){f.setDate(n.getDate()-6);}else if(k==='month'){f=new Date(n.getFullYear(),n.getMonth(),1);}
+    else if(k==='all'){st.from='';st.to='';return;}
+    st.from=iso(f);st.to=iso(n);}
+  function rowHtml(v){
+    var prods=[...new Set([v.p1,v.p2,v.p3].filter(Boolean))];
+    return '<div class="visit-row pro-visit-row">'+
+      '<div class="visit-row-top"><b>'+H(v.customer||'Unnamed Customer')+'</b><span class="visit-date-pill">'+H(formatDate(v.date))+'</span></div>'+
+      '<small><b>Area:</b> '+H(v.area||'—')+' &nbsp; • &nbsp; <b>Objective:</b> '+H(v.objective||'—')+'</small>'+
+      '<div class="visit-row-meta"><span class="chip '+String(v.potential||'').toLowerCase()+'">'+H(v.potential||'—')+'</span>'+(v.type?'<span class="chip">'+H(v.type)+'</span>':'')+(v.loyalty?'<span class="chip">'+H(v.loyalty)+'</span>':'')+'</div>'+
+      (prods.length?'<small><b>Products:</b> '+H(prods.join(' • '))+'</small>':'')+
+      (v.conclusion?'<small class="vh-sum"><b>Summary:</b> '+H(v.conclusion)+'</small>':'')+
+      (v.comments?'<small class="vh-sum"><b>Comments:</b> '+H(v.comments)+'</small>':'')+
+      (v.nextDate?'<small class="vh-sum"><b>Next visit:</b> '+H(formatDate(v.nextDate))+'</small>':'')+
+      (innovalCanEditVisit(v)?'<button type="button" class="vh-edit" onclick="innovalEditVisit(\''+H(String(v.id))+'\')">✎ Edit visit</button>':'')+
+    '</div>';
+  }
+  function render(){
+    var p=profile(),all=visits().filter(function(x){return x.rep===p.rep;});
+    var rows=all.filter(function(v){return (!st.from||v.date>=st.from)&&(!st.to||v.date<=st.to);});
+    var q=st.q.trim().toLowerCase();
+    if(q)rows=rows.filter(function(v){return [v.customer,v.area,v.objective,v.type,v.conclusion,v.comments].some(function(x){return String(x||'').toLowerCase().indexOf(q)>=0;});});
+    rows.sort(function(a,b){return String(b.date).localeCompare(String(a.date))||String(b.updatedAt||'').localeCompare(String(a.updatedAt||''));});
+    var cs=new Set(rows.map(function(v){return v.customer;}).filter(Boolean)),ar=new Set(rows.map(function(v){return v.area;}).filter(Boolean));
+    document.getElementById('historySummary').innerHTML='<div class="history-summary"><div><strong>'+rows.length+'</strong><span>Visits</span></div><div><strong>'+cs.size+'</strong><span>Customers</span></div><div><strong>'+ar.size+'</strong><span>Areas</span></div></div>';
+    var html='',last='';
+    rows.forEach(function(v){if(v.date!==last){last=v.date;var n=rows.filter(function(x){return x.date===v.date;}).length;html+='<div class="vh2-day">'+H(formatDate(v.date))+'<span>'+n+' visit'+(n===1?'':'s')+'</span></div>';}html+=rowHtml(v);});
+    document.getElementById('visitResults').innerHTML=html||'<div style="padding:30px;text-align:center;color:#71809a">No visits in this period.</div>';
+    document.querySelectorAll('.vh2-quick button').forEach(function(b){b.classList.toggle('on',b.dataset.k===st.quick);});
+    var f=document.getElementById('vhFrom'),t=document.getElementById('vhTo');if(f)f.value=st.from||'';if(t)t.value=st.to||'';
+  }
+  window.innovalHistoryRender=render;
+  window.openVisits=function(){
+    try{setBottomActive('bnHistory');}catch(e){}
+    if(st.from===null)setQuick('today');
+    $('modalTitle').textContent='Visit History';
+    $('modalBody').innerHTML='<div class="vh2-range"><div><label>From</label><input id="vhFrom" type="date"></div><div><label>To</label><input id="vhTo" type="date"></div></div>'+
+      '<div class="vh2-quick">'+[['today','Today'],['yesterday','Yesterday'],['week','Last 7 days'],['month','This month'],['all','All']].map(function(x){return '<button type="button" data-k="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>'+
+      '<div class="vh2-search"><span>⌕</span><input id="visitSearch" placeholder="Search customer, area, objective or notes" value="'+H(st.q)+'"></div>'+
+      '<div id="historySummary"></div><div id="visitResults"></div>';
+    if(typeof openModalLayer==='function')openModalLayer('modal');else $('modal').classList.add('open');
+    document.getElementById('vhFrom').onchange=function(){st.from=this.value;st.quick='';if(st.to&&st.from>st.to)st.to=st.from;render();};
+    document.getElementById('vhTo').onchange=function(){st.to=this.value;st.quick='';if(st.from&&st.to<st.from)st.from=st.to;render();};
+    document.getElementById('visitSearch').oninput=function(){st.q=this.value;render();};
+    document.querySelectorAll('.vh2-quick button').forEach(function(b){b.onclick=function(){setQuick(b.dataset.k);render();};});
+    render();
+  };
+  window.setHistoryDateAll=function(){setQuick('all');render();};
+
+  // ---- full edit sheet ----
+  function optsFrom(id,val){var el=document.getElementById(id),list=[];if(el)[].forEach.call(el.options,function(o){if(o.value&&list.indexOf(o.value)<0)list.push(o.value);});if(val&&list.indexOf(val)<0)list.unshift(val);return list;}
+  function sel(id,list,val,blank){return '<select id="'+id+'">'+(blank?'<option value="">—</option>':'')+list.map(function(x){return '<option'+(x===val?' selected':'')+'>'+H(x)+'</option>';}).join('')+'</select>';}
+  window.innovalEditVisit=function(id){
+    var v=visits().find(function(x){return String(x.id)===String(id);});
+    if(!v||!innovalCanEditVisit(v)){toast('This visit can no longer be edited');return;}
+    var prods=[];try{prods=productNames();}catch(e){prods=(MASTER_DATA.products||[]).map(function(x){return x.name;});}
+    [v.p1,v.p2,v.p3].forEach(function(x){if(x&&prods.indexOf(x)<0)prods.unshift(x);});
+    var objs=optsFrom('objective',''),dl='<datalist id="evObjList">'+objs.map(function(x){return '<option value="'+H(x)+'">';}).join('')+'</datalist>';
+    var o=document.createElement('div');o.id='evSheet';
+    o.innerHTML='<div class="c"><h3>Edit visit</h3><div class="sub">'+H(v.customer||'')+' · '+H(formatDate(v.date))+' · '+H(v.area||'')+'</div>'+
+      '<label>Visit Objective</label><input id="evObj" list="evObjList" value="'+H(v.objective||'')+'">'+dl+
+      '<div class="row"><div><label>Customer Type</label>'+sel('evType',optsFrom('type',v.type),v.type||'',true)+'</div>'+
+      '<div><label>Job Title</label><input id="evJob" value="'+H(v.jobTitle||'')+'"></div>'+
+      '<div><label>Potential</label>'+sel('evPot',['High','Medium','Low'],v.potential||'Medium')+'</div>'+
+      '<div><label>Loyalty</label>'+sel('evLoy',optsFrom('loyalty',v.loyalty),v.loyalty||'Neutral')+'</div></div>'+
+      '<label>Products</label><div class="row"><div>'+sel('evP1',prods,v.p1||'',true)+'</div><div>'+sel('evP2',prods,v.p2||'',true)+'</div><div class="full">'+sel('evP3',prods,v.p3||'',true)+'</div></div>'+
+      '<label>Visit Summary</label><textarea id="evConclusion">'+H(v.conclusion||'')+'</textarea>'+
+      '<label>Comments</label><textarea id="evComments" style="min-height:80px">'+H(v.comments||'')+'</textarea>'+
+      '<label>Next Visit Date</label><input id="evNext" type="date" value="'+H(v.nextDate||'')+'">'+
+      '<div class="btns"><button type="button" class="cancel">Cancel</button><button type="button" class="save">Save changes</button></div></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){if(e.target===o)o.remove();});
+    o.querySelector('.cancel').onclick=function(){o.remove();};
+    o.querySelector('.save').onclick=async function(){
+      var list=visits(),i=list.findIndex(function(x){return String(x.id)===String(id);});if(i<0){o.remove();return;}
+      var x=list[i],g=function(k){return document.getElementById(k).value;};
+      var pr=[g('evP1'),g('evP2'),g('evP3')].filter(Boolean).filter(function(n,j,a){return a.indexOf(n)===j;});
+      x.objective=g('evObj').trim();x.type=g('evType');x.jobTitle=g('evJob').trim();x.potential=g('evPot');x.loyalty=g('evLoy');
+      x.p1=pr[0]||'';x.p2=pr[1]||'';x.p3=pr[2]||'';
+      x.conclusion=g('evConclusion');x.comments=g('evComments');x.nextDate=g('evNext');x.updatedAt=new Date().toISOString();
+      saveVisits(list);o.remove();
+      try{typeof update==='function'&&update();}catch(e){}
+      if(document.getElementById('visitResults'))render();
+      toast('Visit updated ✓');
+      try{var r=await cloudSyncVisit(x);if(r&&r.ok===false)toast('Saved on the phone — will sync to the cloud automatically');else if(typeof cloudSyncVisitProducts==='function')await cloudSyncVisitProducts(x);}catch(e){}
     };
   };
 })();
