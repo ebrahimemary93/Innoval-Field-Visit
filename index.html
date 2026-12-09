@@ -5181,7 +5181,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="2.0.5";
+const APP_VERSION="2.0.6";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -7214,7 +7214,8 @@ body.drawer-open #bottomNav.bn5,body:has(#modal.forced-pw.open) #bottomNav.bn5{z
 
 /* ===== v1.9.92 No duplicated left sidebar: one centered, wider work area ===== */
 #mainShell .side,.shell>.side{display:none!important}
-#mainShell.shell,.shell{display:block!important;grid-template-columns:none!important;max-width:1100px!important;margin:0 auto!important;width:100%}
+#mainShell.hidden,.shell.hidden{display:none!important}
+#mainShell.shell:not(.hidden),.shell:not(.hidden){display:block!important;grid-template-columns:none!important;max-width:1100px!important;margin:0 auto!important;width:100%}
 @media (min-width:851px){main.content{max-width:1000px;margin:0 auto!important;padding-left:18px!important;padding-right:18px!important}}
 
 /* ===== v1.9.92 Send Reports — sectioned, coloured layout ===== */

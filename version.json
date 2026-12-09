@@ -1,5 +1,5 @@
 {
-  "version": "2.0.5",
+  "version": "2.0.6",
   "url": "https://ebrahimemary93.github.io/Innoval-Field-Visit/Innoval-Field-Visit.apk",
-  "notes": "Fix: Save Visit no longer stays on 'Saving Visit... Please wait' when a check fails; the reason is shown and the button returns"
+  "notes": "Fix: Home and New Visit are separate pages again (the visit form no longer appears when scrolling Home)"
 }
