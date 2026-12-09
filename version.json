@@ -1,5 +1,5 @@
 {
-  "version": "2.0.8",
+  "version": "2.0.9",
   "url": "https://ebrahimemary93.github.io/Innoval-Field-Visit/Innoval-Field-Visit.apk",
-  "notes": "Send Reports: choose the report from a dropdown; New Visit no longer jumps down after choosing a customer"
+  "notes": "Joint visit: area colleagues + area engineer + Mohamed Gomaa & Mohamed El Zayat; pick closes the list. Longer, continuous voice recording."
 }

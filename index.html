@@ -5182,7 +5182,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="2.0.8";
+const APP_VERSION="2.0.9";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -7933,8 +7933,10 @@ input[type="date"][data-ibro]{cursor:pointer;caret-color:transparent}
     textarea.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
-  function startAndroidVoice() {
+  var androidKeepAlive = false, androidRestarts = 0;
+  function startAndroidVoice(isRestart) {
     if (starting || recording) return;
+    if (!isRestart) { androidKeepAlive = true; androidRestarts = 0; }
 
     const textarea = get('conclusion');
     baseText = textarea ? String(textarea.value || '').trim() : '';
@@ -7942,7 +7944,7 @@ input[type="date"][data-ibro]{cursor:pointer;caret-color:transparent}
     browserMode = false;
 
     setMicVisual(true);
-    setStatus('Starting microphone...', 'recording');
+    if (!isRestart) setStatus('Starting microphone...', 'recording');
 
     try {
       window.Android.startNativeSpeechRecognition(getLanguage());
@@ -8097,6 +8099,7 @@ input[type="date"][data-ibro]{cursor:pointer;caret-color:transparent}
   }
 
   function stopVoice() {
+    androidKeepAlive = false;
     if (isAndroidNative() && !browserMode) {
       try {
         if (window.Android && typeof window.Android.stopNativeSpeechRecognition === 'function') {
@@ -8108,6 +8111,7 @@ input[type="date"][data-ibro]{cursor:pointer;caret-color:transparent}
       recording = false;
       setMicVisual(false);
       setStatus('Voice input ready. You can edit the text before saving.', 'ready');
+      setTimeout(function () { setMicVisual(false); setStatus('Voice input ready. You can edit the text before saving.', 'ready'); }, 60);
     } else {
       stopBrowserVoice();
     }
@@ -8132,7 +8136,7 @@ input[type="date"][data-ibro]{cursor:pointer;caret-color:transparent}
       event.preventDefault();
       event.stopPropagation();
 
-      if (recording || starting) {
+      if (recording || starting || androidKeepAlive) {
         stopVoice();
       } else {
         startVoice();
@@ -8173,6 +8177,10 @@ input[type="date"][data-ibro]{cursor:pointer;caret-color:transparent}
   /* Android Native SpeechRecognizer callbacks */
   window.onNativeSpeechStarted = function () {
     if (browserMode) return;
+    if (!androidKeepAlive) {
+      try { window.Android.stopNativeSpeechRecognition(); } catch (e) {}
+      return;
+    }
 
     starting = false;
     recording = true;
@@ -8200,12 +8208,26 @@ input[type="date"][data-ibro]{cursor:pointer;caret-color:transparent}
 
     starting = false;
     recording = false;
+    var ta0 = get('conclusion');
+    if (ta0) baseText = String(ta0.value || '').trim();
+    if (androidKeepAlive && androidRestarts < 120) {
+      androidRestarts++;
+      setMicVisual(true);
+      setStatus('Recording... keep talking — tap the microphone when you finish.', 'recording');
+      setTimeout(function () { if (androidKeepAlive) startAndroidVoice(true); }, 200);
+      return;
+    }
+    androidKeepAlive = false;
     setMicVisual(false);
     setStatus('Voice input ready. You can edit the text before saving.', 'ready');
   };
 
   window.onNativeSpeechError = function (error) {
     if (browserMode) return;
+    if (!androidKeepAlive && !recording && !starting) return;
+    var soft = /no.?match|speech.?timeout|^7$|^6$|busy|^8$|client|^5$/i.test(String(error || ''));
+    if (soft && androidKeepAlive && androidRestarts < 120) { window.onNativeSpeechStopped(); return; }
+    androidKeepAlive = false;
 
     starting = false;
     recording = false;
@@ -9121,10 +9143,15 @@ input[type="date"][data-ibro]{cursor:pointer;caret-color:transparent}
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   }
 
+  var iosBase = '', keepAlive = false, quickEnds = 0, startedAt = 0;
+  function iosLang() {
+    var l = byId('conclusionLangBtn');
+    return l && String(l.textContent).trim() === 'EN' ? 'en-US' : 'ar-EG';
+  }
   function writeResult(value) {
     var ta = byId('conclusion');
     if (!ta || !value) return;
-    ta.value = String(value).trim();
+    ta.value = (iosBase ? iosBase + ' ' : '') + String(value).trim();
     ta.dispatchEvent(new Event('input', {bubbles:true}));
     ta.dispatchEvent(new Event('change', {bubbles:true}));
   }
@@ -9148,7 +9175,8 @@ input[type="date"][data-ibro]{cursor:pointer;caret-color:transparent}
       ev.stopPropagation();
       ev.stopImmediatePropagation();
 
-      if (running) {
+      if (running || keepAlive) {
+        keepAlive = false;
         try { recognition && recognition.stop(); } catch (_) {}
         running = false;
         visual(false);
@@ -9158,17 +9186,30 @@ input[type="date"][data-ibro]{cursor:pointer;caret-color:transparent}
 
       var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
-        status('TEST 1965: SpeechRecognition API NOT AVAILABLE');
+        status('Voice input is not available on this device.');
         return false;
       }
 
       // Important: no getUserMedia(), no await, no promise before start().
       stopPageMedia();
+      keepAlive = true; quickEnds = 0;
+      startSession(SR);
+      return false;
+    }, true);
 
-      try { if (recognition) recognition.abort(); } catch (_) {}
+    old.replaceWith(mic);
+    status('Voice input ready. Tap the microphone to speak.', 'ready');
+  }
+
+  function startSession(SR) {
+      var ta0 = byId('conclusion');
+      iosBase = ta0 ? String(ta0.value || '').trim() : '';
+      startedAt = Date.now();
+
+      try { if (recognition) { recognition.onend = null; recognition.onresult = null; recognition.onerror = null; recognition.onstart = null; recognition.abort(); } } catch (_) {}
 
       recognition = new SR();
-      recognition.lang = 'ar-EG';
+      recognition.lang = iosLang();
       recognition.continuous = false;
       recognition.interimResults = true;
       recognition.maxAlternatives = 1;
@@ -9176,19 +9217,7 @@ input[type="date"][data-ibro]{cursor:pointer;caret-color:transparent}
       recognition.onstart = function () {
         running = true;
         visual(true);
-        status('TEST 1965: STARTED — SPEAK NOW', 'recording');
-      };
-
-      recognition.onaudiostart = function () {
-        status('TEST 1965: AUDIO STARTED', 'recording');
-      };
-
-      recognition.onsoundstart = function () {
-        status('TEST 1965: SOUND DETECTED', 'recording');
-      };
-
-      recognition.onspeechstart = function () {
-        status('TEST 1965: SPEECH DETECTED', 'recording');
+        status('Recording... keep talking — tap the microphone when you finish.', 'recording');
       };
 
       recognition.onresult = function (e) {
@@ -9196,37 +9225,43 @@ input[type="date"][data-ibro]{cursor:pointer;caret-color:transparent}
         for (var i = e.resultIndex; i < e.results.length; i++) {
           s += e.results[i][0].transcript;
         }
-        if (s.trim()) writeResult(s);
-        status('TEST 1965: RESULT RECEIVED', 'ready');
+        if (s.trim()) { writeResult(s); quickEnds = 0; }
       };
 
       recognition.onerror = function (e) {
-        running = false;
-        visual(false);
-        status('TEST 1965: ERROR = ' + String(e && e.error || 'unknown'));
+        var code = String(e && e.error || '');
+        if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture') {
+          keepAlive = false;
+          running = false;
+          visual(false);
+          status('Microphone permission is needed. Allow it in Settings, then try again.');
+        }
       };
 
       recognition.onend = function () {
         running = false;
+        if (Date.now() - startedAt < 1200) quickEnds++;
+        if (keepAlive && quickEnds < 4) {
+          visual(true);
+          setTimeout(function () {
+            if (!keepAlive) return;
+            try { startSession(SR); } catch (_) { keepAlive = false; visual(false); status('Voice input ready.', 'ready'); }
+          }, 150);
+          return;
+        }
+        keepAlive = false;
         visual(false);
-        status('TEST 1965: END');
+        status('Voice input ready. You can edit the text before saving.', 'ready');
       };
-
-      status('TEST 1965: START REQUESTED', 'recording');
 
       try {
         recognition.start();
       } catch (err) {
+        keepAlive = false;
         running = false;
         visual(false);
-        status('TEST 1965: START EXCEPTION = ' + String(err && err.name || err));
+        status('Unable to start the microphone. Please try again.');
       }
-
-      return false;
-    }, true);
-
-    old.replaceWith(mic);
-    status('TEST 1965: READY — CLEAN iOS ENGINE', 'ready');
   }
 
   if (document.readyState === 'loading') {
@@ -9907,4 +9942,90 @@ window.innovalToggleLoginPw=function(b){var i=document.getElementById('loginPass
  };
 })();
 </script>
+
+<script id="innoval-joint-visit-209">
+(function(){
+  var ENG=['U003','U010','U016','U018'], ALWAYS=['U013','U021'];
+  function $id(i){return document.getElementById(i);}
+  function visitAreas(){
+    var a=($id('area')&&$id('area').value)||'';
+    if(a&&a!=='A00')return [a];
+    var p=profile()||{};var ids=(p.areaIds||[]).filter(function(x){return x&&x!=='A00';});
+    return ids;
+  }
+  function candidates(){
+    var p=profile()||{};var areas=visitAreas();
+    var all=monitoringUsers().filter(function(u){return u.id!==p.id;});
+    var list=all.filter(function(u){
+      if(ALWAYS.indexOf(u.id)>=0)return true;
+      if(!areas.length)return true;
+      return (u.areaIds||[]).some(function(x){return areas.indexOf(x)>=0;});
+    });
+    function rank(u){return ALWAYS.indexOf(u.id)>=0?2:ENG.indexOf(u.id)>=0?1:0;}
+    return list.sort(function(a,b){return rank(a)-rank(b)||String(a.name).localeCompare(String(b.name));});
+  }
+  function tag(u){
+    if(ENG.indexOf(u.id)>=0)return 'Engineer';
+    if(ALWAYS.indexOf(u.id)>=0)return u.role||'Manager';
+    return (u.areaIds||[]).join(' / ');
+  }
+  function sel(){return window._jointSelected||(window._jointSelected=[]);}
+  function renderChips(){
+    var box=$id('jointChips');if(!box)return;
+    var users=monitoringUsers();
+    box.innerHTML=sel().map(function(id){var u=users.find(function(x){return x.id===id;})||{name:id};
+      return '<span class="jv-chip">'+esc(u.name)+'<button type="button" aria-label="Remove" onclick="innovalJointRemove(\''+esc(id)+'\')">×</button></span>';}).join('');
+  }
+  function closeList(){var o=$id('jointVisitOptions');if(o)o.classList.remove('open');}
+  window.innovalJointRemove=function(id){window._jointSelected=sel().filter(function(x){return x!==id;});renderChips();};
+  window.innovalJointPick=function(id){
+    if(sel().indexOf(id)<0)sel().push(id);
+    var s=$id('jointVisitSearch');if(s){s.value='';s.blur();}
+    renderChips();closeList();
+  };
+  window.filterJointColleagues=function(){
+    var o=$id('jointVisitOptions');if(!o)return;
+    var q=String(($id('jointVisitSearch')||{}).value||'').toLowerCase().trim();
+    var rows=candidates().filter(function(u){return sel().indexOf(u.id)<0&&(!q||String(u.name).toLowerCase().indexOf(q)>=0||String(u.id).toLowerCase().indexOf(q)>=0);});
+    o.innerHTML=rows.map(function(u){var e=ENG.indexOf(u.id)>=0,m=ALWAYS.indexOf(u.id)>=0;
+      return '<button type="button" class="jv-opt" onclick="innovalJointPick(\''+esc(u.id)+'\')"><b>'+esc(u.name)+'</b><small class="'+(e?'jv-eng':m?'jv-mgr':'')+'">'+esc(tag(u))+'</small></button>';}).join('')||'<small class="jv-empty">No matching colleagues</small>';
+    o.classList.add('open');
+    renderChips();
+  };
+  var oldToggle=window.toggleJointVisit;
+  window.toggleJointVisit=function(){
+    if(typeof oldToggle==='function')oldToggle.apply(this,arguments);
+    setup();renderChips();closeList();
+  };
+  function setup(){
+    var s=$id('jointVisitSearch'),o=$id('jointVisitOptions');if(!s||!o||s.dataset.jv209)return;
+    s.dataset.jv209='1';
+    s.placeholder='Tap to choose a colleague…';
+    if(!$id('jointChips')){var c=document.createElement('div');c.id='jointChips';c.className='jv-chips';s.parentNode.insertBefore(c,s);}
+    o.removeAttribute('style');o.className='jv-list';
+    s.addEventListener('focus',window.filterJointColleagues);
+    s.addEventListener('click',window.filterJointColleagues);
+    document.addEventListener('click',function(e){var m=$id('jointVisitMembers');if(m&&!m.contains(e.target))closeList();});
+  }
+  document.addEventListener('change',function(e){if(e.target&&e.target.id==='area'){var keep=candidates().map(function(u){return u.id;});window._jointSelected=sel().filter(function(id){return keep.indexOf(id)>=0;});renderChips();}});
+  document.addEventListener('reset',function(){window._jointSelected=[];setTimeout(renderChips,0);},true);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);else setup();
+  setTimeout(setup,800);
+})();
+</script>
+<style id="innoval-joint-visit-209-css">
+.jv-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.jv-chips:empty{display:none}
+.jv-chip{display:inline-flex;align-items:center;gap:6px;background:#e8f1fb;color:#0b4f8a;border:1px solid #bcd6f0;border-radius:999px;padding:5px 6px 5px 11px;font-size:13px;font-weight:600}
+.jv-chip button{border:0;background:#0b4f8a;color:#fff;width:20px;height:20px;border-radius:50%;line-height:18px;font-size:14px;padding:0;cursor:pointer}
+.jv-list{display:none;max-height:240px;overflow:auto;border:1px solid #dde3ea;border-radius:12px;margin-top:6px;background:#fff;box-shadow:0 8px 22px rgba(15,40,70,.12)}
+.jv-list.open{display:block}
+.jv-opt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid #f0f2f5;background:#fff;padding:11px 13px;font-size:14px;cursor:pointer}
+.jv-opt:last-child{border-bottom:0}
+.jv-opt:active{background:#eef4fb}
+.jv-opt small{color:#6b7785;font-size:11.5px;white-space:nowrap}
+.jv-opt small.jv-eng{color:#0f7a4a;font-weight:700}
+.jv-opt small.jv-mgr{color:#8a5a00;font-weight:700}
+.jv-empty{display:block;padding:12px;color:#8a95a3}
+</style>
 </body></html>
