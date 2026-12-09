@@ -1725,7 +1725,7 @@ window.addEventListener('load',function(){setTimeout(hide,Math.max(0,1300-(Date.
 <div class="visit-section vs-teal">
   <div class="visit-section-head"><div class="section-art art-person">♙</div><div><span>STEP 02</span><h3>Customer Profile</h3><p>Define who you met and the customer profile.</p></div></div>
   <div class="section-grid">
-    <div class="field"><label>Customer Type *</label><div class="input"><span>♟</span><select id="type" required><option value="">Select Type</option><option>صاحب مزرعة</option><option>طبيب بيطري</option><option>مشرف</option><option>مدير مزرعة</option><option>مهندس زراعي</option><option>فني مزرعة</option><option>مربي دواجن</option><option>موزع</option><option>محاسب</option><option>صيدلي</option><option>مكتب هندسي</option><option>أخرى</option></select></div></div>
+    <div class="field"><label>Customer Type *</label><div class="input"><span>♟</span><select id="type" required><option value="">Select Type</option><option>صاحب مزرعة</option><option>طبيب بيطري</option><option>مشرف</option><option>مدير مزرعة</option><option>مهندس زراعي</option><option>فني مزرعة</option><option>مربي دواجن</option><option>موزع</option><option>محاسب</option><option>صيدلي</option><option>مكتب هندسي</option><option>قسم المشتريات</option><option>ادارة مالية</option><option>أخرى</option></select></div></div>
     <div class="field"><label>Potentiality</label><div class="input"><span>↗</span><select id="potential"><option value="">Select Potentiality</option></select></div></div>
     <div class="field"><label>Loyalty</label><div class="input"><span>♥</span><select id="loyalty"><option value="">Select Loyalty</option></select></div></div>
     <div class="field"><label>Met Person</label><div class="input"><span>●</span><input id="meted" placeholder="Name"></div></div>
@@ -3885,7 +3885,7 @@ function openAddCustomer(){
     '<div class="field"><label>Customer Name *</label><input id="newCustomerName" style="padding-left:12px" required placeholder="Enter customer name"></div>'+
     '<div class="field"><label>Area *</label><select id="newCustomerArea" required style="padding-left:12px"></select><small class="add-customer-area-note">Area is assigned from the logged-in official Outlook account.</small></div>'+
     '<div class="field"><label>Governorate / Center *</label><select id="newCustomerGov" required style="padding-left:12px"><option value="">Select Governorate / Center</option></select></div>'+
-    '<div class="field"><label>Customer Type *</label><select id="newCustomerType" required style="padding-left:12px"><option value="">Select Type</option><option>صاحب مزرعة</option><option>طبيب بيطري</option><option>مشرف</option><option>مدير مزرعة</option><option>مهندس زراعي</option><option>فني مزرعة</option><option>مربي دواجن</option><option>موزع</option><option>محاسب</option><option>صيدلي</option><option>مكتب هندسي</option><option>أخرى</option></select></div>'+
+    '<div class="field"><label>Customer Type *</label><select id="newCustomerType" required style="padding-left:12px"><option value="">Select Type</option><option>صاحب مزرعة</option><option>طبيب بيطري</option><option>مشرف</option><option>مدير مزرعة</option><option>مهندس زراعي</option><option>فني مزرعة</option><option>مربي دواجن</option><option>موزع</option><option>محاسب</option><option>صيدلي</option><option>مكتب هندسي</option><option>قسم المشتريات</option><option>ادارة مالية</option><option>أخرى</option></select></div>'+
     '<div class="field"><label>Potentiality</label><select id="newCustomerPotential" style="padding-left:12px">'+DATA.potential.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></div>'+
     '<div class="field"><label>Loyalty</label><select id="newCustomerLoyalty" style="padding-left:12px">'+DATA.loyalty.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></div>'+
     '<button class="save" type="submit">＋ &nbsp; Add Customer</button>'+
@@ -5187,7 +5187,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="2.1.7";
+const APP_VERSION="2.1.8";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -5354,7 +5354,7 @@ function customerFormFields1947(prefix){
   return '<div class="field"><label>Customer Name *</label><input id="'+prefix+'Name" style="padding-left:12px" required></div>'+ 
     '<div class="field"><label>Area *</label><select id="'+prefix+'Area" required style="padding-left:12px"></select><small class="add-customer-area-note">Area is automatically tied to the logged-in official Outlook account.</small></div>'+ 
     '<div class="field"><label>Governorate / Center *</label><select id="'+prefix+'Gov" required style="padding-left:12px"></select></div>'+ 
-    '<div class="field"><label>Customer Type *</label><select id="'+prefix+'Type" required style="padding-left:12px"><option value="">Select Type</option><option>صاحب مزرعة</option><option>طبيب بيطري</option><option>مشرف</option><option>مدير مزرعة</option><option>مهندس زراعي</option><option>فني مزرعة</option><option>مربي دواجن</option><option>موزع</option><option>محاسب</option><option>صيدلي</option><option>مكتب هندسي</option><option>أخرى</option></select></div>'+ 
+    '<div class="field"><label>Customer Type *</label><select id="'+prefix+'Type" required style="padding-left:12px"><option value="">Select Type</option><option>صاحب مزرعة</option><option>طبيب بيطري</option><option>مشرف</option><option>مدير مزرعة</option><option>مهندس زراعي</option><option>فني مزرعة</option><option>مربي دواجن</option><option>موزع</option><option>محاسب</option><option>صيدلي</option><option>مكتب هندسي</option><option>قسم المشتريات</option><option>ادارة مالية</option><option>أخرى</option></select></div>'+ 
     '<div class="field"><label>Responsible</label><input id="'+prefix+'Responsible" style="padding-left:12px" placeholder="Enter Responsible"></div>'+ 
     '<div class="field"><label>Phone</label><input id="'+prefix+'Phone" type="tel" style="padding-left:12px" placeholder="Enter Phone"></div>'+ 
     '<div class="field"><label>Potentiality</label><select id="'+prefix+'Potential" style="padding-left:12px">'+DATA.potential.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></div>'+ 
@@ -10677,6 +10677,94 @@ body:has(#loginScreen:not(.hidden)) #ibInstallBar{bottom:calc(16px + env(safe-ar
   var od=window.openDailyReport;
   if(typeof od==='function')window.openDailyReport=function(){refresh();return od.apply(this,arguments);};
   setTimeout(refresh,6000);
+})();
+</script>
+<script id="innoval-extra-email-219">
+(function(){
+  const RX=/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/;
+  const uid=()=>{try{return (profile().id||'x')}catch(e){return 'x'}};
+  const kSel=()=>'innovalExtraSel_'+uid(), kMem=()=>'innovalEmailMemory_'+uid();
+  const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+  const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+  let sel=null;
+  const getSel=()=>{if(!sel)sel=rd(kSel(),[]);return sel;};
+  const saveSel=()=>wr(kSel(),getSel());
+  function memory(){return rd(kMem(),{});}
+  function remember(list){const m=memory();const now=Date.now();list.forEach(e=>{const k=e.toLowerCase();const o=m[k]||{e:e,n:0};o.e=e;o.n++;o.t=now;m[k]=o;});wr(kMem(),m);}
+  function known(){
+    const m=memory();const out=[];const seen=new Set();
+    Object.values(m).sort((a,b)=>(b.n-a.n)||(b.t-a.t)).forEach(o=>{const k=o.e.toLowerCase();if(!seen.has(k)){seen.add(k);out.push({e:o.e,name:'',mine:1});}});
+    try{(DATA.users||[]).forEach(u=>{if(u.email&&u.active!==false){const k=u.email.toLowerCase();if(!seen.has(k)){seen.add(k);out.push({e:u.email,name:u.name,mine:0});}}});}catch(e){}
+    return out;
+  }
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const css=document.createElement('style');
+  css.textContent=`.xe-box{margin-top:8px;border:1px dashed #c9d8e8;border-radius:12px;padding:8px;background:#fbfdff;position:relative}
+.xe-chips{display:flex;flex-wrap:wrap;gap:6px}.xe-chips:empty{display:none}.xe-chips{margin-bottom:6px}
+.xe-chip{display:inline-flex;align-items:center;gap:6px;background:#e8f1fb;color:#174a7c;border-radius:999px;padding:4px 6px 4px 10px;font-size:12.5px;max-width:100%}
+.xe-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xe-chip button{border:0;background:#fff;color:#174a7c;border-radius:50%;width:20px;height:20px;line-height:18px;padding:0;font-size:14px;cursor:pointer}
+.xe-row{display:flex;gap:6px}.xe-row input{flex:1;min-width:0;border:1px solid #d5e2ef;border-radius:10px;padding:9px 10px;font-size:14px;direction:ltr;background:#fff}
+.xe-row button{border:0;background:#174a7c;color:#fff;border-radius:10px;padding:0 14px;font-weight:700;font-size:13px}
+.xe-hint{font-size:11.5px;color:#7b8ca0;margin-top:5px}.xe-err{color:#c0392b}
+.xe-sug{position:absolute;left:8px;right:8px;top:100%;margin-top:2px;background:#fff;border:1px solid #d5e2ef;border-radius:10px;box-shadow:0 10px 26px rgba(22,58,100,.14);max-height:200px;overflow:auto;z-index:40}
+.xe-sug div{padding:8px 10px;font-size:13px;cursor:pointer;direction:ltr;text-align:left;border-bottom:1px solid #f0f4f8}.xe-sug div:last-child{border-bottom:0}
+.xe-sug div.on,.xe-sug div:hover{background:#eef5fc}.xe-sug small{display:block;color:#8395a8;font-size:11px}.xe-sug b{color:#174a7c}`;
+  document.head.appendChild(css);
+  function render(){
+    const box=document.getElementById('xeChips');if(!box)return;
+    box.innerHTML=getSel().map((e,i)=>'<span class="xe-chip"><span>'+esc(e)+'</span><button type="button" aria-label="Remove" data-i="'+i+'">×</button></span>').join('');
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{getSel().splice(+b.dataset.i,1);saveSel();render();refresh();});
+  }
+  function refresh(){try{updateDailyManagerSummary();}catch(e){}try{updateDailyReportCount();}catch(e){}}
+  function add(raw){
+    const parts=String(raw||'').split(/[\s,;]+/).filter(Boolean);const bad=[];let added=0;
+    parts.forEach(x=>{if(!RX.test(x)){bad.push(x);return;}if(!getSel().some(y=>y.toLowerCase()===x.toLowerCase())){getSel().push(x);added++;}});
+    saveSel();render();refresh();
+    const h=document.getElementById('xeHint');
+    if(h){if(bad.length){h.textContent='الإيميل ده مش صحيح: '+bad.join(', ');h.classList.add('xe-err');}else{h.textContent='اكتب أول حرف وهيقترح عليك الإيميلات اللي كتبتها قبل كده';h.classList.remove('xe-err');}}
+    return bad;
+  }
+  function inject(){
+    const dd=document.getElementById('dailyManagerDropdown');
+    if(!dd||document.getElementById('xeBox'))return;
+    const box=document.createElement('div');box.className='xe-box';box.id='xeBox';
+    box.innerHTML='<div class="xe-chips" id="xeChips"></div><div class="xe-row"><input id="xeInput" type="email" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="+ Add another email"><button type="button" id="xeAdd">Add</button></div><div class="xe-sug" id="xeSug" hidden></div><div class="xe-hint" id="xeHint">اكتب أول حرف وهيقترح عليك الإيميلات اللي كتبتها قبل كده</div>';
+    dd.insertAdjacentElement('afterend',box);
+    const inp=box.querySelector('#xeInput'),sug=box.querySelector('#xeSug');let on=-1,items=[];
+    function show(){
+      const q=inp.value.trim().toLowerCase();
+      if(!q){sug.hidden=true;return;}
+      const chosen=new Set(getSel().map(x=>x.toLowerCase()));
+      try{selectedDailyManagersBase().forEach(m=>m.email&&chosen.add(m.email.toLowerCase()));}catch(e){}
+      items=known().filter(o=>!chosen.has(o.e.toLowerCase())&&(o.e.toLowerCase().includes(q)||(o.name||'').toLowerCase().includes(q))).sort((a,b)=>{const as=a.e.toLowerCase().startsWith(q)||(a.name||'').toLowerCase().startsWith(q),bs=b.e.toLowerCase().startsWith(q)||(b.name||'').toLowerCase().startsWith(q);return (bs-as)||(b.mine-a.mine);}).slice(0,8);
+      if(!items.length){sug.hidden=true;return;}
+      on=0;sug.innerHTML=items.map((o,i)=>'<div data-i="'+i+'" class="'+(i===0?'on':'')+'">'+(o.mine?'<b>↺</b> ':'')+esc(o.e)+(o.name?'<small>'+esc(o.name)+'</small>':'')+'</div>').join('');
+      sug.hidden=false;
+      sug.querySelectorAll('div').forEach(d=>d.onmousedown=ev=>{ev.preventDefault();pick(+d.dataset.i);});
+    }
+    function pick(i){const o=items[i];if(!o)return;inp.value='';sug.hidden=true;add(o.e);inp.focus();}
+    inp.addEventListener('input',()=>{if(/[,;\s]$/.test(inp.value)){const b=add(inp.value);inp.value=b.join(' ');}show();});
+    inp.addEventListener('keydown',ev=>{
+      if(!sug.hidden&&(ev.key==='ArrowDown'||ev.key==='ArrowUp')){ev.preventDefault();on=(on+(ev.key==='ArrowDown'?1:-1)+items.length)%items.length;sug.querySelectorAll('div').forEach((d,i)=>d.classList.toggle('on',i===on));return;}
+      if(ev.key==='Enter'){ev.preventDefault();if(!sug.hidden&&on>=0&&!RX.test(inp.value.trim()))pick(on);else{const b=add(inp.value);inp.value=b.join(' ');sug.hidden=true;}}
+    });
+    inp.addEventListener('blur',()=>setTimeout(()=>{sug.hidden=true;if(inp.value.trim()&&RX.test(inp.value.trim())){add(inp.value);inp.value='';}},150));
+    box.querySelector('#xeAdd').onclick=()=>{const b=add(inp.value);inp.value=b.join(' ');sug.hidden=true;inp.focus();};
+    render();
+  }
+  window.selectedDailyManagersBase=selectedDailyManagers;
+  window.selectedDailyManagers=function(){
+    const base=selectedDailyManagersBase();const have=new Set(base.map(m=>(m.email||'').toLowerCase()));
+    getSel().forEach(e=>{if(!have.has(e.toLowerCase())){have.add(e.toLowerCase());base.push({id:e,email:e,name:e,role:'extra'});}});
+    return base;
+  };
+  window.innovalExtraEmailsAdd=add;
+  window.innovalRememberSentEmails=function(){try{const inp=document.getElementById('xeInput');if(inp&&RX.test(inp.value.trim())){add(inp.value);inp.value='';}remember(getSel());}catch(e){}};
+  const _send=window.sendDailyVisitsReport;
+  if(typeof _send==='function'){window.sendDailyVisitsReport=function(){try{innovalRememberSentEmails();}catch(e){}return _send.apply(this,arguments);};}
+  const _open=window.openDailyReport;
+  if(typeof _open==='function'){window.openDailyReport=function(){const r=_open.apply(this,arguments);sel=null;setTimeout(()=>{inject();render();refresh();},0);return r;};}
+  document.addEventListener('DOMContentLoaded',inject);setTimeout(inject,800);
 })();
 </script>
 </body></html>
