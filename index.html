@@ -5182,7 +5182,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="2.1.0";
+const APP_VERSION="2.1.1";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -10063,8 +10063,12 @@ body:has(#loginScreen:not(.hidden)) #ibInstallBar{bottom:calc(16px + env(safe-ar
   function install(){
     if(isIOS)return iosSheet();
     if(isAndroid&&typeof window.downloadLatestAndroidApk==='function'){
-      try{if(typeof toast==='function')toast('جاري تحميل التطبيق… افتح الملف بعد التحميل واضغط Install');}catch(e){}
-      return window.downloadLatestAndroidApk();
+      window.downloadLatestAndroidApk();
+      var o=document.createElement('div');o.id='ibIosSheet';
+      o.innerHTML='<div class="c"><h3>جاري تحميل التطبيق ⬇️</h3><ol><li>بعد التحميل افتح الملف <b>Innoval-Field-Visit.apk</b></li><li>دوس <b>Install</b> ثم <b>Open</b></li></ol><p style="background:#fff4e5;color:#8a4b00;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.7;margin:0 0 14px"><b>لو ظهر «فشل التثبيت»:</b> يبقى فيه نسخة قديمة من Innoval على الموبايل. امسحها الأول (اضغط مطوّل على أيقونة Innoval ← Uninstall)، وبعدين ثبّت الملف تاني. بياناتك محفوظة على السيرفر.</p><button type="button">تمام</button></div>';
+      o.addEventListener('click',function(e){if(e.target===o||e.target.tagName==='BUTTON')o.remove();});
+      document.body.appendChild(o);
+      return;
     }
     if(typeof window.openApplicationDownload==='function')return window.openApplicationDownload();
     location.href='Innoval-Field-Visit.apk';
