@@ -1819,6 +1819,7 @@ window.addEventListener('load',function(){setTimeout(hide,Math.max(0,1300-(Date.
         <button class="drawer-item" onclick="closeMenu();openWeeklyPlan()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-calcheck"/></svg></span><span>Weekly Plan</span></button>
     <button class="drawer-item" onclick="closeMenu();openDailyReport()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-mail"/></svg></span><span>Send Report</span></button>
     <button class="drawer-item" onclick="menuVisits()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-history"/></svg></span><span>Visit History</span></button>
+    <button class="drawer-item" onclick="closeMenu();openFieldIncentive()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-calcheck"/></svg></span><span>Field Incentive (Excel)</span></button>
     <button class="drawer-item" onclick="menuExport()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-report"/></svg></span><span>Export Visit History</span></button>
         <button class="drawer-item" onclick="menuCustomerDatabase()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-farm"/></svg></span><span>Area Database</span></button>
     <button class="drawer-item" onclick="menuAddCustomer()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-addcust"/></svg></span><span>Add New Customer</span></button>
@@ -4002,6 +4003,8 @@ function openVisits(){
           (v.p1||v.p2||v.p3?'<span class="chip">Product</span>':'')+
         '</div>'+
         ((v.p1||v.p2||v.p3)?'<small><b>Products:</b> '+esc([v.p1,v.p2,v.p3].filter(Boolean).join(" • "))+'</small>':'')+
+        (v.conclusion?'<small class="vh-sum"><b>Summary:</b> '+esc(v.conclusion)+'</small>':'')+
+        (window.innovalCanEditVisit&&innovalCanEditVisit(v)?'<button type="button" class="vh-edit" onclick="innovalEditVisit(\''+esc(String(v.id))+'\')">✎ Edit visit</button>':'')+
       '</div>'
     ).join(''):'<div style="padding:30px;text-align:center;color:#71809a">No visits found for this date.</div>';
 
@@ -4825,7 +4828,7 @@ function buildManagersForEmployee(rows,employee){
 }
 const INNOVAL_REPORTING_FALLBACK=[{"employee_email":"Ahmed.Akl@ift-online.com","employee_name":"Ahmed Atef Akl","manager_email":"Ibrahim.Elamary@ift-online.com","manager_name":"Ibrahim El-Emary"},{"employee_email":"Ahmed.Akl@ift-online.com","employee_name":"Ahmed Atef Akl","manager_email":"mohamed.gomaa@ift-online.com","manager_name":"Mohamed Gomaa Ibrahim Gomaa"},{"employee_email":"Ahmed.Akl@ift-online.com","employee_name":"Ahmed Atef Akl","manager_email":"Mohamed.gaber@ift-online.com","manager_name":"Mohamed Gaber"},{"employee_email":"Mostafa.Abdelrady@ift-online.com","employee_name":"Mostafa Ahmed Abdelrady","manager_email":"Ibrahim.Elamary@ift-online.com","manager_name":"Ibrahim El-Emary"},{"employee_email":"Mostafa.Abdelrady@ift-online.com","employee_name":"Mostafa Ahmed Abdelrady","manager_email":"mohamed.gomaa@ift-online.com","manager_name":"Mohamed Gomaa Ibrahim Gomaa"},{"employee_email":"Mostafa.Abdelrady@ift-online.com","employee_name":"Mostafa Ahmed Abdelrady","manager_email":"Mohamed.gaber@ift-online.com","manager_name":"Mohamed Gaber"},{"employee_email":"Hossam.Basher@ift-online.com","employee_name":"Hossam Bashier","manager_email":"Ibrahim.Elamary@ift-online.com","manager_name":"Ibrahim El-Emary"},{"employee_email":"Hossam.Basher@ift-online.com","employee_name":"Hossam Bashier","manager_email":"mohamed.gomaa@ift-online.com","manager_name":"Mohamed Gomaa Ibrahim Gomaa"},{"employee_email":"Hossam.Basher@ift-online.com","employee_name":"Hossam Bashier","manager_email":"Mohamed.gaber@ift-online.com","manager_name":"Mohamed Gaber"},{"employee_email":"Hossam.Basher@ift-online.com","employee_name":"Hossam Bashier","manager_email":"belalmarzouk@ift-online.com","manager_name":"Belal Mohamed Sayed Mohamed Marzok"},{"employee_email":"Mohamed.Gaber@ift-online.com","employee_name":"Mohamed Gaber","manager_email":"Ibrahim.Elamary@ift-online.com","manager_name":"Ibrahim El-Emary"},{"employee_email":"Mohamed.Gaber@ift-online.com","employee_name":"Mohamed Gaber","manager_email":"mohamed.gomaa@ift-online.com","manager_name":"Mohamed Gomaa Ibrahim Gomaa"},{"employee_email":"Ahmed.abdelnaser@ift-online.com","employee_name":"Ahmed Abdel-Naser Mohamed","manager_email":"Ibrahim.Elamary@ift-online.com","manager_name":"Ibrahim El-Emary"},{"employee_email":"Ahmed.abdelnaser@ift-online.com","employee_name":"Ahmed Abdel-Naser Mohamed","manager_email":"mohamed.gomaa@ift-online.com","manager_name":"Mohamed Gomaa Ibrahim Gomaa"},{"employee_email":"Ahmed.abdelnaser@ift-online.com","employee_name":"Ahmed Abdel-Naser Mohamed","manager_email":"Mohamed.gaber@ift-online.com","manager_name":"Mohamed Gaber"},{"employee_email":"Mohamed.Elsaeid@ift-online.com","employee_name":"Mohamed El-Saeid Awad","manager_email":"Ibrahim.Elamary@ift-online.com","manager_name":"Ibrahim El-Emary"},{"employee_email":"Mohamed.Elsaeid@ift-online.com","employee_name":"Mohamed El-Saeid Awad","manager_email":"mohamed.gomaa@ift-online.com","manager_name":"Mohamed Gomaa Ibrahim Gomaa"},{"employee_email":"Mohamed.Mekheimar@ift-online.com","employee_name":"Mohamed Saad Mekheimar","manager_email":"Ibrahim.Elamary@ift-online.com","manager_name":"Ibrahim El-Emary"},{"employee_email":"Mohamed.Mekheimar@ift-online.com","employee_name":"Mohamed Saad Mekheimar","manager_email":"mohamed.gomaa@ift-online.com","manager_name":"Mohamed Gomaa Ibrahim Gomaa"},{"employee_email":"ahmed.aly.ebeid@ift-online.com","employee_name":"Ahmed Aly Abdel Atty Ebeid","manager_email":"Ibrahim.Elamary@ift-online.com","manager_name":"Ibrahim El-Emary"},{"employee_email":"ahmed.aly.ebeid@ift-online.com","employee_name":"Ahmed Aly Abdel Atty Ebeid","manager_email":"mohamed.gomaa@ift-online.com","manager_name":"Mohamed Gomaa Ibrahim Gomaa"},{"employee_email":"Moamen.Mohamed@ift-online.com","employee_name":"Moamen Mohamed Ali","manager_email":"Ibrahim.Elamary@ift-online.com","manager_name":"Ibrahim El-Emary"},{"employee_email":"Moamen.Mohamed@ift-online.com","employee_name":"Moamen Mohamed Ali","manager_email":"mohamed.gomaa@ift-online.com","manager_name":"Mohamed Gomaa Ibrahim Gomaa"},{"employee_email":"amr.mady@ift-online.com","employee_name":"Amr Ibrahim Mady","manager_email":"Ibrahim.Elamary@ift-online.com","manager_name":"Ibrahim El-Emary"},{"employee_email":"amr.mady@ift-online.com","employee_name":"Amr Ibrahim Mady","manager_email":"mohamed.gomaa@ift-online.com","manager_name":"Mohamed Gomaa Ibrahim Gomaa"},{"employee_email":"Ibrahim.Mousa@ift-online.com","employee_name":"Ibrahim Mousa","manager_email":"Ibrahim.Elamary@ift-online.com","manager_name":"Ibrahim El-Emary"},{"employee_email":"Ibrahim.Mousa@ift-online.com","employee_name":"Ibrahim Mousa","manager_email":"mohamed.gomaa@ift-online.com","manager_name":"Mohamed Gomaa Ibrahim Gomaa"},{"employee_email":"Islam.mohamady@ift-online.com","employee_name":"Islam Mohamady Mansour","manager_email":"Ibrahim.Elamary@ift-online.com","manager_name":"Ibrahim El-Emary"},{"employee_email":"Islam.mohamady@ift-online.com","employee_name":"Islam Mohamady Mansour","manager_email":"mohamed.gomaa@ift-online.com","manager_name":"Mohamed Gomaa Ibrahim Gomaa"},{"employee_email":"mohamed.gomaa@ift-online.com","employee_name":"Mohamed Gomaa Ibrahim Gomaa","manager_email":"Ibrahim.Elamary@ift-online.com","manager_name":"Ibrahim El-Emary"},{"employee_email":"mahmoud.nasr@ift-online.com","employee_name":"Mahmoud Nasr","manager_email":"Ibrahim.Elamary@ift-online.com","manager_name":"Ibrahim El-Emary"},{"employee_email":"mahmoud.nasr@ift-online.com","employee_name":"Mahmoud Nasr","manager_email":"mohamed.gomaa@ift-online.com","manager_name":"Mohamed Gomaa Ibrahim Gomaa"},{"employee_email":"Mostafa.ramadan@ift-online.com","employee_name":"Mostafa Ahmed Mostafa Ramadan","manager_email":"Ibrahim.Elamary@ift-online.com","manager_name":"Ibrahim El-Emary"},{"employee_email":"Mostafa.ramadan@ift-online.com","employee_name":"Mostafa Ahmed Mostafa Ramadan","manager_email":"mohamed.gomaa@ift-online.com","manager_name":"Mohamed Gomaa Ibrahim Gomaa"},{"employee_email":"Mostafa.ramadan@ift-online.com","employee_name":"Mostafa Ahmed Mostafa Ramadan","manager_email":"Mohamed.Elzayat@ift-online.com","manager_name":"Mohamed, Ibrahim Mahmoud Ali El Zayat"},{"employee_email":"mohamed.rashed@ift-online.com","employee_name":"Mohamed Abdel Aziz Rashed","manager_email":"Ibrahim.Elamary@ift-online.com","manager_name":"Ibrahim El-Emary"},{"employee_email":"mohamed.rashed@ift-online.com","employee_name":"Mohamed Abdel Aziz Rashed","manager_email":"mohamed.gomaa@ift-online.com","manager_name":"Mohamed Gomaa Ibrahim Gomaa"},{"employee_email":"mohamed.rashed@ift-online.com","employee_name":"Mohamed Abdel Aziz Rashed","manager_email":"belalmarzouk@ift-online.com","manager_name":"Belal Mohamed Sayed Mohamed Marzok"},{"employee_email":"Ahmed.osama@ift-online.com","employee_name":"Ahmed Osama Hamdy","manager_email":"Ibrahim.Elamary@ift-online.com","manager_name":"Ibrahim El-Emary"},{"employee_email":"Ahmed.osama@ift-online.com","employee_name":"Ahmed Osama Hamdy","manager_email":"mohamed.gomaa@ift-online.com","manager_name":"Mohamed Gomaa Ibrahim Gomaa"},{"employee_email":"Ahmed.osama@ift-online.com","employee_name":"Ahmed Osama Hamdy","manager_email":"mahmoud.nasr@ift-online.com","manager_name":"Mahmoud Nasr"},{"employee_email":"Abdelrahman.Ragaia@ift-online.com","employee_name":"Abdelrahman Ragaee Mahrous","manager_email":"Ibrahim.Elamary@ift-online.com","manager_name":"Ibrahim El-Emary"},{"employee_email":"Abdelrahman.Ragaia@ift-online.com","employee_name":"Abdelrahman Ragaee Mahrous","manager_email":"mohamed.gomaa@ift-online.com","manager_name":"Mohamed Gomaa Ibrahim Gomaa"},{"employee_email":"Abdelrahman.Ragaia@ift-online.com","employee_name":"Abdelrahman Ragaee Mahrous","manager_email":"Mohamed.Aboshanab@ift-online.com","manager_name":"Mohamed Abo Shanab"},{"employee_email":"Mohamed.Aboshanab@ift-online.com","employee_name":"Mohamed Abo Shanab","manager_email":"Ibrahim.Elamary@ift-online.com","manager_name":"Ibrahim El-Emary"},{"employee_email":"Mohamed.Aboshanab@ift-online.com","employee_name":"Mohamed Abo Shanab","manager_email":"mohamed.gomaa@ift-online.com","manager_name":"Mohamed Gomaa Ibrahim Gomaa"},{"employee_email":"mohamed.aboelyazid@ift-online.com","employee_name":"Mohamed Mostafa AbouEl Yazied","manager_email":"Ibrahim.Elamary@ift-online.com","manager_name":"Ibrahim El-Emary"},{"employee_email":"Mohamed.Elzayat@ift-online.com","employee_name":"Mohamed, Ibrahim Mahmoud Ali El Zayat","manager_email":"Ibrahim.Elamary@ift-online.com","manager_name":"Ibrahim El-Emary"},{"employee_email":"belalmarzouk@ift-online.com","employee_name":"Belal Mohamed Sayed Mohamed Marzok","manager_email":"Ibrahim.Elamary@ift-online.com","manager_name":"Ibrahim El-Emary"},{"employee_email":"Ibrahim.Elamary@ift-online.com","employee_name":"Ibrahim El-Emary","manager_email":"Ibrahim.Elamary@ift-online.com","manager_name":"Ibrahim El-Emary"}];
 // Versioned Outlook recipients matrix — mapped by stable user_id, not display name.
-const INNOVAL_SENDTO_BY_USER = {"U000":["U000"],"U001":["U000","U004"],"U002":["U000","U004","U001"],"U003":["U000"],"U004":["U000","U013"],"U005":["U000","U013","U004"],"U006":["U000","U013"],"U007":["U000","U008","U013"],"U008":["U000","U013"],"U009":["U000","U008","U013"],"U010":["U000"],"U011":["U000","U014"],"U012":["U000","U014"],"U013":["U000"],"U014":["U000","U013"],"U015":["U000","U014"],"U016":["U000"],"U017":["U000","U014"],"U018":["U000"],"U019":["U000","U013"],"U020":["U000"],"U021":["U000"],"U022":["U000"],"U023":["U000","U013","U004"],"U024":["U000","U013"],"U025":["U000","U013"],"U026":["U000","U008","U013"]};
+const INNOVAL_SENDTO_BY_USER = {"U000":["U000"],"U001":["U000","U004"],"U002":["U000","U004","U001"],"U003":["U000"],"U004":["U000","U013"],"U005":["U000","U013","U004"],"U006":["U000","U013"],"U007":["U000","U008","U013"],"U008":["U000","U013"],"U009":["U000","U008","U013"],"U010":["U000","U008"],"U011":["U000","U014"],"U012":["U000","U014"],"U013":["U000"],"U014":["U000","U013"],"U015":["U000","U014"],"U016":["U000"],"U017":["U000","U014"],"U018":["U000"],"U019":["U000","U013"],"U020":["U000"],"U021":["U000"],"U022":["U000"],"U023":["U000","U013","U004"],"U024":["U000","U013"],"U025":["U000","U013"],"U026":["U000","U008","U013"]};
 function innovalMappedRecipients(userId){
   const ids=INNOVAL_SENDTO_BY_USER[String(userId||'').toUpperCase()]||[];
   return ids.map(id=>MASTER_DATA.users.find(u=>u.id===id)).filter(Boolean).map(u=>({email:u.email,name:u.name}));
@@ -5183,7 +5186,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="2.1.2";
+const APP_VERSION="2.1.3";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -10210,6 +10213,198 @@ body:has(#loginScreen:not(.hidden)) #ibInstallBar{bottom:calc(16px + env(safe-ar
     render();load();
   };
   setTimeout(setupNav,1000);
+})();
+</script>
+
+<style id="innoval-edit-visit-213-css">
+.vh-sum{display:block;margin-top:6px;color:#4b5d75;white-space:pre-wrap}
+.vh-edit{margin-top:10px;border:1.5px solid #cfe0f7;background:#f3f8ff;color:#0a4fb8;font-weight:800;font-size:13px;border-radius:11px;padding:8px 14px;cursor:pointer}
+#evSheet{position:fixed;inset:0;background:rgba(6,20,45,.55);z-index:99990;display:flex;align-items:flex-end;justify-content:center}
+#evSheet .c{background:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom))}
+#evSheet h3{margin:0 0 4px;color:#12305e;font-size:18px}
+#evSheet .sub{color:#71809a;font-size:12.5px;margin-bottom:14px}
+#evSheet label{display:block;font-size:12px;font-weight:800;color:#4b5d75;margin:12px 0 5px}
+#evSheet textarea,#evSheet input,#evSheet select{width:100%;box-sizing:border-box;border:1.5px solid #d7e3f3;border-radius:12px;padding:11px 12px;font-size:15px;font-family:inherit}
+#evSheet textarea{min-height:130px;resize:vertical}
+#evSheet .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#evSheet .btns{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:16px}
+#evSheet .btns button{height:48px;border-radius:13px;border:0;font-weight:800;font-size:15px}
+#evSheet .cancel{background:#eef2f7;color:#4b5d75}#evSheet .save{background:#0a5bd0;color:#fff}
+</style>
+<script id="innoval-edit-visit-213">
+(function(){
+  var DAYS=7;
+  window.innovalCanEditVisit=function(v){
+    try{var p=profile();if(!v||v.rep!==p.rep)return false;
+      var d=new Date(String(v.date)+'T00:00:00'),now=new Date();now.setHours(0,0,0,0);
+      return (now-d)/864e5<=DAYS;}catch(e){return false;}
+  };
+  function H(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function opt(list,val){return list.map(function(x){return '<option'+(x===val?' selected':'')+'>'+H(x)+'</option>';}).join('');}
+  window.innovalEditVisit=function(id){
+    var all=visits(),v=all.find(function(x){return String(x.id)===String(id);});
+    if(!v||!innovalCanEditVisit(v)){toast('This visit can no longer be edited');return;}
+    var o=document.createElement('div');o.id='evSheet';
+    var loy=(window.DATA&&DATA.loyalty)||['Loyal','Neutral','Competitor'];
+    o.innerHTML='<div class="c"><h3>Edit visit</h3><div class="sub">'+H(v.customer||'')+' · '+H(typeof formatDate==='function'?formatDate(v.date):v.date)+'</div>'+
+      '<label>Visit Summary</label><textarea id="evConclusion">'+H(v.conclusion||'')+'</textarea>'+
+      '<div class="row"><div><label>Next Visit Date</label><input id="evNext" type="date" value="'+H(v.nextDate||'')+'"></div>'+
+      '<div><label>Potential</label><select id="evPot">'+opt(['High','Medium','Low'],v.potential||'Medium')+'</select></div></div>'+
+      '<label>Loyalty</label><select id="evLoy">'+opt(loy,v.loyalty||'Neutral')+'</select>'+
+      '<div class="btns"><button type="button" class="cancel">Cancel</button><button type="button" class="save">Save changes</button></div></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){if(e.target===o)o.remove();});
+    o.querySelector('.cancel').onclick=function(){o.remove();};
+    o.querySelector('.save').onclick=async function(){
+      var list=visits(),i=list.findIndex(function(x){return String(x.id)===String(id);});if(i<0){o.remove();return;}
+      var x=list[i];
+      x.conclusion=document.getElementById('evConclusion').value;
+      x.nextDate=document.getElementById('evNext').value;
+      x.potential=document.getElementById('evPot').value;
+      x.loyalty=document.getElementById('evLoy').value;
+      x.updatedAt=new Date().toISOString();
+      saveVisits(list);o.remove();
+      try{typeof update==='function'&&update();}catch(e){}
+      try{typeof openVisits==='function'&&document.getElementById('visitResults')&&openVisits();}catch(e){}
+      toast('Visit updated ✓');
+      try{var r=await cloudSyncVisit(x);if(r&&r.ok===false)toast('Saved on the phone — will sync to the cloud automatically');}catch(e){}
+    };
+    setTimeout(function(){var t=document.getElementById('evConclusion');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length);}},150);
+  };
+})();
+</script>
+
+<style id="innoval-incentive-214-css">
+.fi-box label{display:block;font-size:12px;font-weight:800;color:#4b5d75;margin:12px 0 5px}
+.fi-box input,.fi-box select{width:100%;box-sizing:border-box;border:1.5px solid #d7e3f3;border-radius:12px;padding:11px 12px;font-size:15px;font-family:inherit;background:#fff}
+.fi-box .fi-go{width:100%;height:50px;border:0;border-radius:14px;background:#0a5bd0;color:#fff;font-weight:800;font-size:15px;margin-top:16px}
+.fi-box .fi-note{font-size:12px;color:#71809a;line-height:1.7;margin-top:12px;background:#f5f8fd;border-radius:12px;padding:10px 12px}
+</style>
+<script id="innoval-incentive-214">
+(function(){
+  var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var ACT={leave:'Vacation',meeting:'Meeting',training:'Training',seminar:'Seminar',office:'Office',travel:'Business Travel',bank:'Bank',full:'Mission',half:'Half Day'};
+  function xe(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function serial(y,m,d){return Math.round((Date.UTC(y,m,d)-Date.UTC(1899,11,30))/864e5);}
+  function isMainAdmin(){try{return String((profile()||{}).role||'').toLowerCase()==='admin';}catch(e){return false;}}
+  // --- stored-zip reader (template is saved uncompressed) ---
+  function unzipStored(buf){
+    var u=new Uint8Array(buf),dv=new DataView(buf),o=0,files=[],dec=new TextDecoder();
+    while(o+30<=u.length&&dv.getUint32(o,true)===0x04034b50){
+      var method=dv.getUint16(o+8,true),size=dv.getUint32(o+18,true),nl=dv.getUint16(o+26,true),xl=dv.getUint16(o+28,true);
+      if(method!==0)throw Error('Template must be stored');
+      var name=dec.decode(u.subarray(o+30,o+30+nl)),start=o+30+nl+xl;
+      files.push({name:name,data:u.slice(start,start+size)});o=start+size;
+    }
+    return files;
+  }
+  function setCell(xml,ref,val,opts){
+    opts=opts||{};
+    var re=new RegExp('<c r="'+ref+'"((?: [a-z]+="[^"]*")*?)(?:/>|>[\\s\\S]*?</c>)');
+    var m=xml.match(re);
+    if(!m){
+      var rn=ref.replace(/^[A-Z]+/,''),col=ref.replace(/\d+$/,''),rr=new RegExp('(<row r="'+rn+'"[^>]*>)([\\s\\S]*?)(</row>)'),rm=xml.match(rr);
+      if(!rm)return xml;
+      var cells=rm[2],ins='<c r="'+ref+'"/>',pos=-1,cre=/<c r="([A-Z]+)\d+"/g,cm;
+      var cn=function(c){var n=0;for(var i=0;i<c.length;i++)n=n*26+c.charCodeAt(i)-64;return n;};
+      while((cm=cre.exec(cells))){if(cn(cm[1])>cn(col)){pos=cm.index;break;}}
+      cells=pos<0?cells+ins:cells.slice(0,pos)+ins+cells.slice(pos);
+      xml=xml.replace(rr,function(_,a1,_b,c1){return a1+cells+c1;});
+      m=xml.match(re);if(!m)return xml;
+    }
+    var sm=m[1].match(/ s="(\d+)"/),st=opts.s!=null?opts.s:(sm?sm[1]:null);
+    var sa=st!=null?' s="'+st+'"':'',out;
+    if(val===''||val==null)out='<c r="'+ref+'"'+sa+'/>';
+    else if(typeof val==='number')out='<c r="'+ref+'"'+sa+'><v>'+val+'</v></c>';
+    else out='<c r="'+ref+'"'+sa+' t="inlineStr"><is><t xml:space="preserve">'+xe(val)+'</t></is></c>';
+    return xml.replace(re,out);
+  }
+  async function gather(uid,y,m){
+    var from=y+'-'+String(m+1).padStart(2,'0')+'-01',last=new Date(y,m+1,0).getDate(),to=y+'-'+String(m+1).padStart(2,'0')+'-'+String(last).padStart(2,'0');
+    var me=profile()||{},isMe=uid===me.id,vis=[],acts=[],prof={};
+    if(isMe){visits().filter(function(v){return v.rep===me.rep&&v.date>=from&&v.date<=to;}).forEach(function(v){vis.push({id:String(v.id),date:v.date,area:v.area||''});});}
+    try{
+      if(typeof cloudSession==='function')await cloudSession();
+      var c=innovalSupabase;
+      var r=await Promise.all([
+        c.from('visits').select('id,visit_date,area,area_id').eq('user_id',uid).gte('visit_date',from).lte('visit_date',to).limit(5000),
+        c.from('field_day_activities').select('activity_date,activity_type,notes').eq('user_id',uid).gte('activity_date',from).lte('activity_date',to).limit(2000),
+        c.from('user_profiles').select('employee_id,full_name,job_title').eq('user_id',uid).limit(1)
+      ]);
+      var seen={};vis.forEach(function(v){seen[v.id]=1;});
+      (r[0].data||[]).forEach(function(v){if(!seen[v.id]){seen[v.id]=1;vis.push({id:v.id,date:v.visit_date,area:v.area||''});}});
+      acts=(r[1].data||[]).map(function(a){return {date:a.activity_date,type:a.activity_type,notes:a.notes||''};});
+      prof=(r[2].data||[])[0]||{};
+    }catch(e){if(!isMe)throw e;}
+    return {vis:vis,acts:acts,prof:prof,last:last};
+  }
+  function dayText(date,dow,vis,acts){
+    var vs=vis.filter(function(v){return v.date===date;}),as=acts.filter(function(a){return a.date===date;});
+    var parts=[];
+    as.forEach(function(a){var l=ACT[a.type]||a.type||'';if(l&&parts.indexOf(l)<0)parts.push(l);});
+    if(vs.length){var ar=[];vs.forEach(function(v){if(v.area&&ar.indexOf(v.area)<0)ar.push(v.area);});parts.push(ar.join(' / ')||'Field Visits');}
+    var txt=parts.join(' + '),note=as.map(function(a){return a.notes;}).filter(Boolean).join(' / ');
+    if(!vs.length&&as.length===1&&note&&['Vacation','Seminar'].indexOf(txt)<0)txt+=' — '+note;
+    if(!txt){if(dow===5)txt='Friday';else if(dow===6)txt='Official Vacation';}
+    return {text:txt,n:vs.length};
+  }
+  window.buildFieldIncentive=async function(uid,ym){
+    var y=+ym.slice(0,4),m=+ym.slice(5,7)-1;
+    var user=(MASTER_DATA.users||[]).find(function(u){return u.id===uid;})||profile();
+    var g=await gather(uid,y,m);
+    var res=await fetch('field-incentive-template.xlsx?v='+(typeof APP_VERSION!=='undefined'?APP_VERSION:''),{cache:'no-cache'});
+    if(!res.ok)throw Error('Template not available');
+    var files=unzipStored(await res.arrayBuffer()),dec=new TextDecoder(),enc=new TextEncoder();
+    var f=function(n){return files.find(function(x){return x.name===n;});};
+    var sh=f('xl/worksheets/sheet1.xml'),xml=dec.decode(sh.data);
+    var areaNames=(user.areaIds||[]).map(function(id){var a=(MASTER_DATA.areas||[]).find(function(x){return x.id===id;});return a?a.name:id;}).filter(function(x){return x&&x!=='A00';});
+    var emp=String(g.prof.employee_id||'').trim();
+    xml=setCell(xml,'A3','');
+    xml=setCell(xml,'C4',g.prof.full_name||user.name||'');
+    xml=setCell(xml,'C5',/^\d+$/.test(emp)?+emp:emp);
+    xml=setCell(xml,'C6',g.prof.job_title||'');
+    xml=setCell(xml,'C7',areaNames.join(' / '));
+    xml=setCell(xml,'K6',serial(y,m,1));
+    xml=setCell(xml,'K7',serial(y,m,g.last));
+    for(var d=1;d<=31;d++){
+      var r=9+d;
+      if(d>g.last){
+        ['A','B','C','D'].forEach(function(col){xml=setCell(xml,col+r,'');});
+        xml=xml.replace(new RegExp('<row r="'+r+'"( [^>]*)?>'),function(t){return t.indexOf('hidden=')>=0?t:t.replace('<row ','<row hidden="1" ');});
+        continue;
+      }
+      var dt=new Date(y,m,d),dow=dt.getDay(),iso=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+      var t=dayText(iso,dow,g.vis,g.acts);
+      xml=setCell(xml,'A'+r,DOW[dow]);
+      xml=setCell(xml,'B'+r,serial(y,m,d));
+      xml=setCell(xml,'C'+r,t.text,{s:t.text==='Friday'?152:t.text==='Official Vacation'?83:159});
+      xml=setCell(xml,'D'+r,t.n?t.n:'');
+    }
+    sh.data=enc.encode(xml);
+    var wb=f('xl/workbook.xml');wb.data=enc.encode(dec.decode(wb.data).split('{{SHEET}}').join(MON[m]));
+    var blob=zipStoredXlsx(files.map(function(x){return {name:x.name,data:x.data};}));
+    var nm=String(user.name||'User').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'');
+    return {blob:blob,fileName:'Field_Incentive_'+nm+'_'+MON[m]+'_'+y+'.xlsx'};
+  };
+  window.openFieldIncentive=function(){
+    var me=profile()||{},admin=isMainAdmin(),now=new Date(),ym=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+    var users=(MASTER_DATA.users||[]).filter(function(u){return u.active!==false;}).sort(function(a,b){return String(a.name).localeCompare(String(b.name));});
+    $('modalTitle').textContent='Field Incentive';
+    $('modalBody').innerHTML='<div class="fi-box">'+
+      (admin?'<label>Employee</label><select id="fiUser">'+users.map(function(u){return '<option value="'+xe(u.id)+'"'+(u.id===me.id?' selected':'')+'>'+xe(u.name)+'</option>';}).join('')+'</select>':'')+
+      '<label>Month</label><input id="fiMonth" type="month" value="'+ym+'">'+
+      '<button type="button" class="fi-go" id="fiGo">⬇ Download Excel</button>'+
+      '<div class="fi-note">The sheet uses the company Field Incentive template with the same formulas. Each day is filled from the app: visits (areas + number of visits) and day activities (Vacation, Seminar, Training, Office…). Fridays and Saturdays are filled automatically. You can still edit the file before sending it.</div></div>';
+    if(typeof openModalLayer==='function')openModalLayer('modal');else $('modal').classList.add('open');
+    document.getElementById('fiGo').onclick=async function(){
+      var b=this,uid=admin?document.getElementById('fiUser').value:me.id,mm=document.getElementById('fiMonth').value;
+      if(!mm){toast('Choose a month');return;}
+      b.disabled=true;b.textContent='Preparing…';
+      try{var rep=await buildFieldIncentive(uid,mm);downloadUnifiedReport(rep);toast('Excel downloaded ✓');}
+      catch(e){console.error(e);toast('Could not build the sheet — check the internet connection');}
+      finally{b.disabled=false;b.textContent='⬇ Download Excel';}
+    };
+  };
 })();
 </script>
 </body></html>
