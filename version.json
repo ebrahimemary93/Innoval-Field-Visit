@@ -1,5 +1,5 @@
 {
-  "version": "2.0.7",
+  "version": "2.0.8",
   "url": "https://ebrahimemary93.github.io/Innoval-Field-Visit/Innoval-Field-Visit.apk",
-  "notes": "New Visit: Assigned Area at the top; colleagues with two areas can switch between them"
+  "notes": "Send Reports: choose the report from a dropdown; New Visit no longer jumps down after choosing a customer"
 }
