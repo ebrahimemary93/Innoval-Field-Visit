@@ -1,5 +1,5 @@
 {
-  "version": "2.1.9",
+  "version": "2.2.0",
   "url": "https://ebrahimemary93.github.io/Innoval-Field-Visit/Innoval-Field-Visit.apk",
-  "notes": "iPhone: report subject goes to Outlook subject line; recipients are copied automatically to paste in To."
+  "notes": "Android browser: Send via Outlook opens Outlook compose with recipients, subject and body (fixes \"Redirect failed\")."
 }

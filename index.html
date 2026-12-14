@@ -5205,7 +5205,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="2.1.9";
+const APP_VERSION="2.2.0";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -9900,7 +9900,9 @@ window.innovalToggleLoginPw=function(b){var i=document.getElementById('loginPass
  window.innovalOpenOutlookCompose=function(recipients,subject,body,report){
   try{if(report)downloadUnifiedReport(report)}catch(e){}
   var q='to='+encodeURIComponent(recipients.join(','))+'&subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
-  var url=(!ios&&/Android/i.test(navigator.userAgent))?'intent://compose?'+q+'#Intent;scheme=ms-outlook;package=com.microsoft.office.outlook;S.browser_fallback_url='+encodeURIComponent(innovalOutlookStoreUrl())+';end':'ms-outlook://compose?'+q;
+  // Android Outlook does not handle ms-outlook://compose ("Redirect failed"): send a mailto SENDTO intent pinned to Outlook.
+  var mq='subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  var url=(!ios&&/Android/i.test(navigator.userAgent))?'intent:mailto:'+recipients.join(',')+'?'+mq+'#Intent;action=android.intent.action.SENDTO;package=com.microsoft.office.outlook;S.browser_fallback_url='+encodeURIComponent(innovalOutlookStoreUrl())+';end':'ms-outlook://compose?'+q;
   toast('Excel saved — attach it in Outlook (📎)');
   var left=false,onHide=function(){if(document.hidden)left=true};document.addEventListener('visibilitychange',onHide);
   setTimeout(function(){location.href=url},300);
