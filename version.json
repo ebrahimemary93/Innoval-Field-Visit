@@ -1,5 +1,5 @@
 {
-  "version": "2.2.5",
+  "version": "2.2.7",
   "url": "https://ebrahimemary93.github.io/Innoval-Field-Visit/Innoval-Field-Visit.apk",
-  "notes": "Android browser: report goes to Outlook with the Excel attached (share sheet); recipients copied to paste."
+  "notes": "Explains when the home-screen icon is the web version (not the APK); better diagnostics."
 }

@@ -5212,7 +5212,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="2.2.6";
+const APP_VERSION="2.2.7";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -10156,7 +10156,7 @@ body:has(#loginScreen:not(.hidden)) #ibInstallBar{bottom:calc(16px + env(safe-ar
   window.innovalLog=async function(action,details){
     try{
       var p=profile()||{};if(!p.id||typeof innovalSupabase==='undefined'||!innovalSupabase)return;
-      await innovalSupabase.from('audit_logs').insert({user_id:p.id,action:action,entity_type:'app',entity_id:p.id,details:Object.assign({version:(typeof APP_VERSION!=='undefined'?APP_VERSION:''),platform:(window.Android?'android-app':(/iPhone|iPad/i.test(navigator.userAgent)?'ios':'web'))},details||{})});
+      await innovalSupabase.from('audit_logs').insert({user_id:p.id,action:action,entity_type:'app',entity_id:p.id,details:Object.assign({version:(typeof APP_VERSION!=='undefined'?APP_VERSION:''),platform:(window.Android?'android-app':(/iPhone|iPad/i.test(navigator.userAgent)?'ios':'web'))+((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)?'-homescreen':''),ua:String(navigator.userAgent).slice(0,140)},details||{})});
     }catch(e){}
   };
   function logOpen(){
@@ -10800,7 +10800,9 @@ body:has(#loginScreen:not(.hidden)) #ibInstallBar{bottom:calc(16px + env(safe-ar
  window.innovalApkSendSheet=function(){
   var o=document.getElementById('ibApkSend');if(o)o.remove();
   o=document.createElement('div');o.id='ibApkSend';
+  var hs=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
   o.innerHTML='<div class="c" dir="rtl"><div class="ic">📧</div><h3>ابعت التقرير من تطبيق <bdi>Innoval</bdi></h3>'+
+   (hs?'<p style="background:#fff6e6;border-radius:10px;padding:8px;color:#8a5a00">الأيقونة اللي فاتح منها دلوقتي هي <b>نسخة الويب</b> اللي اتضافت من <bdi>Chrome</bdi>، مش تطبيق <bdi>Innoval</bdi> الأصلي (<bdi>APK</bdi>)، فمش بتقدر ترفق الملف في <bdi>Outlook</bdi> لوحدها.</p>':'')+
    '<p>من التطبيق، <b>Send via Outlook</b> بيفتح <bdi>Outlook</bdi> والمستلمين والرسالة <b>وملف الإكسيل مترفق</b> لوحدهم.</p>'+
    '<ol><li>لو التطبيق متثبّت: افتح <b><bdi>Innoval</bdi></b> من أيقونته على الموبايل وابعت من هناك.</li><li>لو مش متثبّت: دوس <b>تثبيت التطبيق</b> وادخل بنفس الإيميل والباسورد — زياراتك هتنزل لوحدها.</li></ol>'+
    '<button type="button" class="go">⬇️ تثبيت التطبيق</button><button type="button" class="here">ابعت من هنا (هتلصق المستلمين بإيدك)</button><button type="button" class="x">إلغاء</button></div>';
