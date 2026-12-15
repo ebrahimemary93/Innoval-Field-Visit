@@ -5104,6 +5104,11 @@ function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.
 function downloadUnifiedReport(report){downloadBlob(report.blob,report.fileName);}
 async function sendDailyVisitsReport(){
  if(dailyReportLoading)return;
+ // Android browser: only the Innoval app (APK) can open Outlook with recipients + message + Excel attached.
+ if(/Android/i.test(navigator.userAgent)&&!window.Android&&!/; wv\)/.test(navigator.userAgent)&&!window.__innovalSendHere){
+  if(typeof innovalApkSendSheet==='function'&&innovalApkSendSheet())return;
+ }
+ window.__innovalSendHere=false;
  const managers=selectedDailyManagers(),types=selectedUnifiedReports();
  if(!types.length){toast('Choose a report first');const rs=$('unifiedReportSelect');if(rs){rs.focus();rs.closest('.rp-sec')?.scrollIntoView({behavior:'smooth',block:'center'})}return;}
  if(!managers.length){toast('Select at least one recipient');return;}
@@ -5207,7 +5212,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="2.2.5";
+const APP_VERSION="2.2.6";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -10087,6 +10092,7 @@ body:has(#loginScreen:not(.hidden)) #ibInstallBar{bottom:calc(16px + env(safe-ar
     o.addEventListener('click',function(e){if(e.target===o||e.target.tagName==='BUTTON')o.remove();});
     document.body.appendChild(o);
   }
+  window.innovalInstallApp=function(){return install();};
   function install(){
     if(isIOS)return iosSheet();
     if(isAndroid&&typeof window.downloadLatestAndroidApk==='function'){
@@ -10787,6 +10793,32 @@ body:has(#loginScreen:not(.hidden)) #ibInstallBar{bottom:calc(16px + env(safe-ar
   const _open=window.openDailyReport;
   if(typeof _open==='function'){window.openDailyReport=function(){const r=_open.apply(this,arguments);sel=null;setTimeout(()=>{inject();render();refresh();},0);return r;};}
   document.addEventListener('DOMContentLoaded',inject);setTimeout(inject,800);
+})();
+</script>
+<script id="innoval-apk-send-226">
+(function(){
+ window.innovalApkSendSheet=function(){
+  var o=document.getElementById('ibApkSend');if(o)o.remove();
+  o=document.createElement('div');o.id='ibApkSend';
+  o.innerHTML='<div class="c" dir="rtl"><div class="ic">📧</div><h3>ابعت التقرير من تطبيق <bdi>Innoval</bdi></h3>'+
+   '<p>من التطبيق، <b>Send via Outlook</b> بيفتح <bdi>Outlook</bdi> والمستلمين والرسالة <b>وملف الإكسيل مترفق</b> لوحدهم.</p>'+
+   '<ol><li>لو التطبيق متثبّت: افتح <b><bdi>Innoval</bdi></b> من أيقونته على الموبايل وابعت من هناك.</li><li>لو مش متثبّت: دوس <b>تثبيت التطبيق</b> وادخل بنفس الإيميل والباسورد — زياراتك هتنزل لوحدها.</li></ol>'+
+   '<button type="button" class="go">⬇️ تثبيت التطبيق</button><button type="button" class="here">ابعت من هنا (هتلصق المستلمين بإيدك)</button><button type="button" class="x">إلغاء</button></div>';
+  document.body.appendChild(o);
+  o.querySelector('.go').onclick=function(){o.remove();try{innovalInstallApp()}catch(e){location.href='Innoval-Field-Visit.apk'}};
+  o.querySelector('.here').onclick=function(){o.remove();window.__innovalSendHere=true;sendDailyVisitsReport();};
+  o.querySelector('.x').onclick=function(){o.remove()};
+  o.addEventListener('click',function(e){if(e.target===o)o.remove()});
+  return true;
+ };
+ var st=document.createElement('style');
+ st.textContent='#ibApkSend{position:fixed;inset:0;z-index:100000;background:rgba(10,30,60,.45);display:flex;align-items:flex-end;justify-content:center}'+
+ '#ibApkSend .c{background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));text-align:center;font-family:inherit}'+
+ '#ibApkSend .ic{font-size:34px}#ibApkSend h3{margin:6px 0 8px;color:#123b6b;font-size:18px}#ibApkSend p{margin:0 0 10px;color:#43566b;font-size:14px;line-height:1.6}'+
+ '#ibApkSend ol{text-align:right;margin:0 0 14px;padding-right:20px;color:#2c3e50;font-size:13.5px;line-height:1.7}'+
+ '#ibApkSend button{display:block;width:100%;border:0;border-radius:12px;padding:13px;font-size:15px;font-weight:700;margin-top:8px;font-family:inherit}'+
+ '#ibApkSend .go{background:linear-gradient(100deg,#0a5bd0,#1479e6);color:#fff}#ibApkSend .here{background:#eef4fb;color:#174a7c;font-size:13.5px}#ibApkSend .x{background:none;color:#7b8ca0;font-weight:600}';
+ document.head.appendChild(st);
 })();
 </script>
 </body></html>
