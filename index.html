@@ -5134,7 +5134,9 @@ async function sendDailyVisitsReport(){
   // Android: always land in Outlook. Old APKs (no Outlook bridge) are asked to update;
   // Chrome / home-screen app opens the Outlook app directly.
   if(/Android/i.test(navigator.userAgent)){
-   if(!window.Android&&!/; wv\)/.test(navigator.userAgent)){
+   // Browser on Android: an Outlook link cannot carry the Excel, so use the share sheet (file attached)
+   // and copy the recipients for pasting; only if sharing files is impossible open Outlook compose.
+   if(!window.Android&&!/; wv\)/.test(navigator.userAgent)&&!(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]})))){
     showReportMobileHelp(recipients,subject,body,report,file);
     innovalOpenOutlookCompose(recipients,subject,body,report);
     return;
@@ -5144,10 +5146,10 @@ async function sendDailyVisitsReport(){
    const isIOS=/iPad|iPhone|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
    // iOS share sheet cannot carry recipients: copy them now (same tap) so they paste into Outlook's To field,
    // and put the subject on the first line because Outlook for iOS uses the first text line as the subject.
-   let copied=false;if(isIOS)copied=innovalCopySync(recipients.join('; '));
-   const shareText=isIOS?(subject+'\n\n'+body):body;
+   const copied=innovalCopySync(recipients.join('; '));
+   const shareText=subject+'\n\n'+body;
    showReportMobileHelp(recipients,subject,body,report,file);
-   if(isIOS)innovalIosToHint(copied);
+   innovalIosToHint(copied);
    let shareErr=null;
    try{await navigator.share({files:[file],title:subject,text:shareText});}catch(e){shareErr=e;}
    if(shareErr&&shareErr.name!=='AbortError'){console.warn('share failed',shareErr);openReportMailto(recipients,subject,body,report);}
@@ -5180,7 +5182,7 @@ function showReportMobileHelp(recipients,subject,body,report,file){
  $('rptCopyTo').onclick=()=>copyText(recipients.join('; '),'Recipients copied ✓');
  $('rptCopyBody').onclick=()=>copyText(body,'Message copied ✓');
  $('rptMail').onclick=()=>innovalOpenOutlookCompose(recipients,subject,body,report);
- if(file)$('rptShare').onclick=()=>{const ios=/iPad|iPhone|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);if(ios)innovalCopySync(recipients.join('; '));navigator.share({files:[file],title:subject,text:ios?(subject+'\n\n'+body):body}).catch(()=>{});};
+ if(file)$('rptShare').onclick=()=>{const ios=/iPad|iPhone|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);innovalCopySync(recipients.join('; '));navigator.share({files:[file],title:subject,text:subject+'\n\n'+body}).catch(()=>{});};
 }
 function innovalCopySync(t){
  try{const ta=document.createElement('textarea');ta.value=t;ta.readOnly=true;ta.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.appendChild(ta);
@@ -5191,7 +5193,7 @@ function innovalIosToHint(copied){
  const box=$('dailyReportResult');if(!box)return;
  const d=document.createElement('div');d.className='ol-warn';d.dir='rtl';
  d.innerHTML=(copied?'✅ <b>إيميلات المستلمين اتنسخت.</b> في <bdi>Outlook</bdi> دوس مطوّل على خانة <bdi>To</bdi> واختار <bdi>Paste</bdi>.':'في <bdi>Outlook</bdi> دوس <b>Copy recipients</b> تحت، وبعدين الصقهم في خانة <bdi>To</bdi>.')+
-  '<br>لو <bdi>Outlook</bdi> مش ظاهر في أول صف: اسحب الأيقونات يمين ← <bdi>More</bdi> ← <bdi>Edit</bdi> ← فعّل <bdi>Outlook</bdi> وحطه في <bdi>Favorites</bdi>.';
+  (/iPad|iPhone|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'<br>لو <bdi>Outlook</bdi> مش ظاهر في أول صف: اسحب الأيقونات يمين ← <bdi>More</bdi> ← <bdi>Edit</bdi> ← فعّل <bdi>Outlook</bdi> وحطه في <bdi>Favorites</bdi>.':'<br>ملف الإكسيل بيترفق لوحده. لو <bdi>Outlook</bdi> مش ظاهر في القائمة، اسحبها لفوق.');
  box.insertBefore(d,box.children[1]||null);
 }
 function showReportDraftHelp(recipients,subject,body,report){
@@ -5205,7 +5207,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="2.2.4";
+const APP_VERSION="2.2.5";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
