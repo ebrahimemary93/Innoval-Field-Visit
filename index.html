@@ -5212,7 +5212,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="2.2.7";
+const APP_VERSION="2.2.8";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -10186,13 +10186,13 @@ body:has(#loginScreen:not(.hidden)) #ibInstallBar{bottom:calc(16px + env(safe-ar
   function days(){var a=[];for(var i=0;i<7;i++){var d=new Date(st.weekStart);d.setDate(d.getDate()+i);a.push(d);}return a;}
   function H(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function ago(t){if(!t)return 'Never';var m=(Date.now()-new Date(t))/60000;if(m<2)return 'Just now';if(m<60)return Math.round(m)+' min ago';var h=m/60;if(h<24)return Math.round(h)+' h ago';var d=Math.round(h/24);return d+(d==1?' day ago':' days ago');}
-  function short(n){n=String(n||'').replace(/^Mohamed, /,'Mohamed ');var p=n.split(/\s+/);return p.slice(0,2).join(' ');}
+  function short(n){n=String(n||'').replace(/^Mohamed, /,'Mohamed ');var p=n.split(/\s+/);return p.length>1?p[0]+' '+p[p.length-1]:n;}
   async function load(){
     var ds=days(),body=document.getElementById('adBody');if(body)body.innerHTML='<p class="ad-note">Loading…</p>';
     try{
       if(typeof cloudSession==='function')await cloudSession();
       var r=await innovalSupabase.rpc('admin_activity',{p_from:iso(ds[0]),p_to:iso(ds[6])});
-      if(r.error)throw r.error;st.data=(r.data||[]).filter(function(u){return u.user_id!==(profile()||{}).id;});
+      if(r.error)throw r.error;st.data=(r.data||[]).filter(function(u){return u.user_id!==(profile()||{}).id&&u.user_id!=='U020';});
     }catch(e){st.data=null;if(body)body.innerHTML='<p class="ad-note">Could not load activity. Check the internet connection and try again.</p>';return;}
     render();
   }
