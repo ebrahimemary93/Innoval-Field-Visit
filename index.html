@@ -3855,6 +3855,16 @@ const ADD_CUSTOMER_LOCATIONS={
   ],
   A00:[]
 };
+const ADD_CUSTOMER_EXTRA_GOVS=[["الإسكندرية — المنتزه", "الإسكندرية"], ["الإسكندرية — سيدي جابر", "الإسكندرية"], ["الإسكندرية — وسط الإسكندرية", "الإسكندرية"], ["الإسكندرية — الجمرك", "الإسكندرية"], ["الإسكندرية — العامرية", "الإسكندرية"], ["الإسكندرية — العجمي", "الإسكندرية"], ["الإسكندرية — برج العرب", "الإسكندرية"], ["كفر الشيخ — كفر الشيخ", "كفر الشيخ"], ["كفر الشيخ — دسوق", "كفر الشيخ"], ["كفر الشيخ — فوه", "كفر الشيخ"], ["كفر الشيخ — مطوبس", "كفر الشيخ"], ["كفر الشيخ — بيلا", "كفر الشيخ"], ["كفر الشيخ — الحامول", "كفر الشيخ"], ["كفر الشيخ — سيدي سالم", "كفر الشيخ"], ["كفر الشيخ — الرياض", "كفر الشيخ"], ["كفر الشيخ — قلين", "كفر الشيخ"], ["كفر الشيخ — البرلس", "كفر الشيخ"], ["دمياط — دمياط", "دمياط"], ["دمياط — دمياط الجديدة", "دمياط"], ["دمياط — فارسكور", "دمياط"], ["دمياط — الزرقا", "دمياط"], ["دمياط — كفر سعد", "دمياط"], ["دمياط — كفر البطيخ", "دمياط"], ["دمياط — رأس البر", "دمياط"], ["بورسعيد — بورسعيد", "بورسعيد"], ["بورسعيد — بورفؤاد", "بورسعيد"], ["الإسماعيلية — الإسماعيلية", "الإسماعيلية"], ["الإسماعيلية — فايد", "الإسماعيلية"], ["الإسماعيلية — القنطرة شرق", "الإسماعيلية"], ["الإسماعيلية — القنطرة غرب", "الإسماعيلية"], ["الإسماعيلية — التل الكبير", "الإسماعيلية"], ["الإسماعيلية — أبو صوير", "الإسماعيلية"], ["الإسماعيلية — القصاصين", "الإسماعيلية"], ["السويس — السويس", "السويس"], ["السويس — عتاقة", "السويس"], ["السويس — الجناين", "السويس"], ["شمال سيناء — العريش", "شمال سيناء"], ["شمال سيناء — الشيخ زويد", "شمال سيناء"], ["شمال سيناء — رفح", "شمال سيناء"], ["شمال سيناء — بئر العبد", "شمال سيناء"], ["شمال سيناء — الحسنة", "شمال سيناء"], ["شمال سيناء — نخل", "شمال سيناء"], ["جنوب سيناء — الطور", "جنوب سيناء"], ["جنوب سيناء — شرم الشيخ", "جنوب سيناء"], ["جنوب سيناء — دهب", "جنوب سيناء"], ["جنوب سيناء — نويبع", "جنوب سيناء"], ["جنوب سيناء — سانت كاترين", "جنوب سيناء"], ["جنوب سيناء — رأس سدر", "جنوب سيناء"], ["جنوب سيناء — أبو رديس", "جنوب سيناء"], ["البحر الأحمر — الغردقة", "البحر الأحمر"], ["البحر الأحمر — سفاجا", "البحر الأحمر"], ["البحر الأحمر — القصير", "البحر الأحمر"], ["البحر الأحمر — مرسى علم", "البحر الأحمر"], ["البحر الأحمر — رأس غارب", "البحر الأحمر"], ["البحر الأحمر — الشلاتين", "البحر الأحمر"], ["مطروح — مرسى مطروح", "مطروح"], ["مطروح — الحمام", "مطروح"], ["مطروح — العلمين", "مطروح"], ["مطروح — الضبعة", "مطروح"], ["مطروح — النجيلة", "مطروح"], ["مطروح — سيدي براني", "مطروح"], ["مطروح — السلوم", "مطروح"], ["مطروح — سيوة", "مطروح"]];
+function innovalGovOptionsHtml(id){
+  const esc2=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const opt=x=>'<option value="'+esc2(x[0])+'" data-governorate="'+esc2(x[1])+'">'+esc2(x[0])+'</option>';
+  const own=ADD_CUSTOMER_LOCATIONS[id]||[];const seen=new Set(own.map(x=>x[0]));
+  const rest=[];Object.keys(ADD_CUSTOMER_LOCATIONS).forEach(k=>{if(k===id)return;(ADD_CUSTOMER_LOCATIONS[k]||[]).forEach(x=>{if(!seen.has(x[0])){seen.add(x[0]);rest.push(x);}});});
+  ADD_CUSTOMER_EXTRA_GOVS.forEach(x=>{if(!seen.has(x[0])){seen.add(x[0]);rest.push(x);}});
+  rest.sort((a,b)=>a[0].localeCompare(b[0],'ar'));
+  return '<option value="">Select Governorate / Center</option>'+(own.length?'<optgroup label="محافظات المنطقة">'+own.map(opt).join('')+'</optgroup>':'')+'<optgroup label="كل محافظات مصر">'+rest.map(opt).join('')+'</optgroup>';
+}
 function addCustomerAreaIds(){
   const p=profile();
   return (p.areaIds||[]).filter(id=>id!=="A00");
@@ -3870,8 +3880,7 @@ function fillAddCustomerLocations(){
   if(admin && ids.length===1) areaEl.value=ids[0];
   const refresh=()=>{
     const id=areaEl.value||"";
-    const items=ADD_CUSTOMER_LOCATIONS[id]||[];
-    locEl.innerHTML='<option value="">Select Governorate / Center</option>'+items.map(x=>'<option value="'+esc(x[0])+'" data-governorate="'+esc(x[1])+'">'+esc(x[0])+'</option>').join('');
+    locEl.innerHTML=innovalGovOptionsHtml(id);
     locEl.disabled=!id;
   };
   areaEl.onchange=refresh;
@@ -5212,7 +5221,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="2.2.8";
+const APP_VERSION="2.2.9";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -5394,7 +5403,7 @@ function populateCustomerArea1947(prefix,originalArea){
   areaEl.innerHTML=admin?'<option value="">Choose Area</option>'+MASTER_DATA.areas.filter(a=>a.active&&a.id!=="A00").map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join(''):ids.map(id=>'<option value="'+esc(id)+'">'+esc(AREA_NAME_BY_ID[id]||id)+'</option>').join('');
   areaEl.disabled=!admin&&ids.length<=1;
   if(originalArea&&(admin||ids.includes(originalArea)))areaEl.value=originalArea;else if(!admin&&ids.length)areaEl.value=ids[0];
-  const refresh=()=>{const id=areaEl.value||'',items=ADD_CUSTOMER_LOCATIONS[id]||[];locEl.innerHTML='<option value="">Select Governorate / Center</option>'+items.map(x=>'<option value="'+esc(x[0])+'" data-governorate="'+esc(x[1])+'">'+esc(x[0])+'</option>').join('');locEl.disabled=!id};
+  const refresh=()=>{const id=areaEl.value||'';locEl.innerHTML=innovalGovOptionsHtml(id);locEl.disabled=!id};
   areaEl.onchange=refresh;refresh();return {areaEl,locEl};
 }
 function buildCustomer1947(prefix,original){
@@ -5442,7 +5451,7 @@ function updateDb1947(c){
   $('modalTitle').textContent='Update Customer Data';
   $('modalBody').innerHTML='<form id="updateCustomerForm" novalidate>'+customerFormFields1947('updateCustomer')+'<div class="form-actions"><button type="button" class="secondary-btn" onclick="openAreaDatabase()">← Back</button><button id="saveUpdatedCustomerBtn" class="save" type="button" style="margin:0">Save Updated Data</button></div></form>';
   $('updateCustomerName').value=original.name||'';$('updateCustomerType').value=innovalArType(original.type||'');$('updateCustomerPotential').value=original.potential||'Medium';$('updateCustomerLoyalty').value=original.loyalty||'Neutral';$('updateCustomerResponsible').value=original.responsible||'';$('updateCustomerPhone').value=original.phone||'';$('updateCustomerTasmim').value=numDb1947(original.tasmim);$('updateCustomerBayad').value=numDb1947(original.bayad);$('updateCustomerOmhat').value=numDb1947(original.omhat);
-  const loc=populateCustomerArea1947('updateCustomer',original.areaId);if(loc){const items=ADD_CUSTOMER_LOCATIONS[loc.areaEl.value]||[],exact=items.find(x=>x[0]===original.area);if(exact)loc.locEl.value=exact[0]}
+  const loc=populateCustomerArea1947('updateCustomer',original.areaId);if(loc){const exact=Array.from(loc.locEl.options).find(o=>o.value&&o.value===original.area);if(exact)loc.locEl.value=exact.value}
   openModalLayer('modal');
   const saveUpdateBtn=$('saveUpdatedCustomerBtn');
   if(saveUpdateBtn){

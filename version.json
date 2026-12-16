@@ -1,5 +1,5 @@
 {
-  "version": "2.2.8",
+  "version": "2.2.9",
   "url": "https://ebrahimemary93.github.io/Innoval-Field-Visit/Innoval-Field-Visit.apk",
-  "notes": "Admin View: first + last name for each colleague; Dr Mohamed AbouEl Yazied excluded."
+  "notes": "Add/Edit Customer: Governorate / Center now lists every governorate in Egypt (area governorates first)."
 }
