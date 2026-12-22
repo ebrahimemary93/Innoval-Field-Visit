@@ -541,7 +541,35 @@ html,body{min-height:100%;background:var(--bg)}
 .ach-empty{padding:24px 10px;text-align:center;color:var(--muted);font-size:13px}
 @media(max-width:600px){.ach-kpis{grid-template-columns:1fr 1fr}.ach-kpi:last-child{grid-column:1/-1}.ach-kpi b{font-size:19px}}
 .achievement-command{background:linear-gradient(145deg,#eafaf3,#fff)}
-.hx-ach-card{margin-top:12px}
+.hx-sales{margin:14px 12px 0;border-radius:22px;background:linear-gradient(135deg,#063b91 0%,#075dcc 60%,#11aeea 130%);color:#fff;box-shadow:0 12px 30px rgba(6,59,145,.28);overflow:hidden;position:relative}
+.hx-sales::after{content:"";position:absolute;right:-40px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),rgba(255,255,255,0) 70%);pointer-events:none}
+.hx-sales-btn{display:flex;align-items:center;gap:16px;width:100%;border:0;background:none;color:inherit;padding:16px 16px 10px;text-align:left;cursor:pointer;position:relative;z-index:1}
+.hx-sales-ring{position:relative;width:104px;height:104px;flex:0 0 104px}
+.hx-sales-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.hx-sales-ring circle{fill:none;stroke-width:11}
+.hx-sales-ring .bg{stroke:rgba(255,255,255,.18)}
+.hx-sales-ring .fg{stroke:#5ee0a8;stroke-linecap:round;transition:stroke-dasharray .9s ease}
+.hx-sales-pct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hx-sales-pct b{font-size:26px;line-height:1;font-weight:900}
+.hx-sales-pct span{font-size:10px;opacity:.8;margin-top:3px;font-weight:700}
+.hx-sales-main{flex:1;min-width:0}
+.hx-sales-title{display:flex;align-items:center;gap:7px;font-size:17px;font-weight:900}
+.hx-sales-title .ix{width:20px;height:20px;filter:brightness(0) invert(1)}
+.hx-sales-period{font-size:11px;opacity:.82;margin-top:3px;font-weight:600}
+.hx-sales-amt{font-size:14px;font-weight:800;margin-top:8px}
+.hx-sales-amt small{font-weight:600;opacity:.8}
+.hx-sales-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hx-sales-pills span:not(:empty){font-size:11px;font-weight:800;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:3px 9px}
+.hx-sales-go{font-size:30px;font-weight:300;opacity:.85;align-self:center}
+.hx-sales-split{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:2px 16px 16px;position:relative;z-index:1}
+.hx-sales-split:empty{display:none}
+.hx-sales-k{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:9px 11px;cursor:pointer;color:#fff;text-align:left;font:inherit}
+.hx-sales-k em{display:flex;justify-content:space-between;font-style:normal;font-size:11px;font-weight:800;opacity:.92}
+.hx-sales-k em b{font-size:13px}
+.hx-sales-k i{display:block;height:6px;border-radius:4px;background:rgba(255,255,255,.18);margin:7px 0 5px;overflow:hidden}
+.hx-sales-k i u{display:block;height:100%;border-radius:4px}
+.hx-sales-k small{font-size:10px;opacity:.78}
+@media(max-width:420px){.hx-sales-ring{width:92px;height:92px;flex-basis:92px}.hx-sales-pct b{font-size:23px}.hx-sales-title{font-size:15px}}
 .hx-ach-card[hidden],.ach-entry[hidden]{display:none!important}
 </style>
 <style id="v140-professional-overrides">
@@ -1670,6 +1698,19 @@ window.addEventListener('load',function(){setTimeout(hide,Math.max(0,1300-(Date.
     <button type="button" onclick="openDailyReport()"><span class="hx-act-ic"><svg class="ix" aria-hidden="true"><use href="#ix-mail"/></svg></span><b>Send Report</b></button>
     <button type="button" onclick="openVisits()"><span class="hx-act-ic"><svg class="ix" aria-hidden="true"><use href="#ix-history"/></svg></span><b>Visit History</b></button>
   </section>
+  <section class="hx-sales hx-ach-card" id="hxSales" hidden>
+    <button type="button" class="hx-sales-btn" onclick="openAchievement()" aria-label="Open Sales Achievement">
+      <div class="hx-sales-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="bg"/><circle cx="60" cy="60" r="50" class="fg" id="hxSalesArc" pathLength="100" stroke-dasharray="0 100"/></svg><div class="hx-sales-pct"><b id="hxSalesPct">—</b><span>of target</span></div></div>
+      <div class="hx-sales-main">
+        <div class="hx-sales-title"><svg class="ix" aria-hidden="true"><use href="#ix-piebars"/></svg>Sales Achievement</div>
+        <div class="hx-sales-period" id="hxSalesPeriod">Loading your figures…</div>
+        <div class="hx-sales-amt" id="hxSalesAmt"></div>
+        <div class="hx-sales-pills"><span id="hxSalesUnits"></span><span id="hxSalesCust"></span></div>
+      </div>
+      <span class="hx-sales-go">›</span>
+    </button>
+    <div class="hx-sales-split" id="hxSalesSplit"></div>
+  </section>
   <section class="hx-today" id="hxToday">
     <div class="hx-today-top">
       <div class="hx-ring" id="hxRing"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="bg"/><circle cx="22" cy="22" r="18" class="fg" id="hxRingFg"/></svg><div><b id="hxRingN">0</b><small id="hxRingOf">/ 0</small></div></div>
@@ -1691,9 +1732,6 @@ window.addEventListener('load',function(){setTimeout(hide,Math.max(0,1300-(Date.
       <div class="hx-recent" id="hxRecent"></div>
     </section>
   </div>
-  <section class="hx-card hx-ach-card" hidden>
-    <button type="button" class="hx-card-head" onclick="openAchievement()"><span class="hx-card-ic"><svg class="ix" aria-hidden="true"><use href="#ix-piebars"/></svg></span><h3>Sales Achievement</h3><small>Your areas vs target</small><span class="hx-chev">›</span></button>
-  </section>
   <span hidden id="heroMonth"></span><span hidden id="heroFollowup"></span>
   <div class="home-grid home-grid-rich home-command-grid">
   <section class="home-command-card customers-card">
@@ -5277,7 +5315,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="2.3.2";
+const APP_VERSION="2.3.3";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -10926,7 +10964,34 @@ async function achRefreshAccess(){
     if(error)return;
     const on=achIsAdmin()||(data||[]).length>0;
     localStorage.setItem(key,on?"1":"0");achShowEntries(on);
+    if(on)achHomeSummary();
   }catch(e){}
+}
+/* The home card: year to date for all the user's areas, with vaccines and disinfectants. */
+async function achHomeSummary(){
+  try{
+    const d=await achLoad();const {sales,targets,meta}=d;if(!sales.length&&!targets.length)return;
+    const last=sales.reduce((m,r)=>r.month>m?r.month:m,"2026-01"),lm=Number(last.slice(5,7));
+    const ms=new Set(ACH_MONTHS.slice(0,lm).map((_,i)=>"2026-"+String(i+1).padStart(2,"0")));
+    const s=sales.filter(r=>ms.has(r.month)),t=targets.filter(r=>ms.has(r.month));
+    const sum=(a,f)=>a.reduce((x,r)=>x+(+r[f]||0),0);
+    const act=sum(s,"revenue"),tgt=sum(t,"target_value"),qty=sum(s,"qty"),tq=sum(t,"target_qty"),a=tgt?act/tgt:null;
+    const areas=[...new Set(s.map(r=>r.area_id))].filter(x=>ACH_AREAS[x]);
+    const custs=new Set(s.filter(r=>+r.revenue>0).map(r=>r.account||ACH_ACC_OF[r.customer_id]||r.customer_id)).size;
+    $("hxSalesPct").textContent=achP(a);
+    const arc=$("hxSalesArc");arc.style.stroke=a==null?"#c9d3e2":a>=1?"#5ee0a8":a>=0.85?"#ffd166":"#ff8a80";
+    requestAnimationFrame(()=>arc.setAttribute("stroke-dasharray",Math.min(100,Math.max(0,(a||0)*100)).toFixed(1)+" 100"));
+    $("hxSalesPeriod").textContent="Jan – "+ACH_MONTHS[lm-1]+" 2026 · "+(areas.length===1?ACH_AREAS[areas[0]]:areas.length+" areas");
+    $("hxSalesAmt").innerHTML=achM(act)+' <small>of '+achM(tgt)+' EGP</small>';
+    $("hxSalesUnits").textContent="Units "+achP(tq?qty/tq:null);
+    $("hxSalesCust").textContent=achN(custs)+" customers";
+    const col=v=>v==null?"#c9d3e2":v>=1?"#5ee0a8":v>=0.85?"#ffd166":"#ff8a80";
+    $("hxSalesSplit").innerHTML=[["Vaccine","Vaccines"],["Disinfectant","Disinfectants"]].map(([ty,l])=>{
+      const v=sum(s.filter(r=>r.type===ty),"revenue"),vt=sum(t.filter(r=>r.type===ty),"target_value"),x=vt?v/vt:null;
+      return '<button type="button" class="hx-sales-k" data-ach-type="'+ty+'"><em>'+l+'<b>'+achP(x)+'</b></em><i><u style="width:'+Math.min(100,(x||0)*100).toFixed(1)+'%;background:'+col(x)+'"></u></i><small>'+achM(v)+' of '+achM(vt)+'</small></button>';
+    }).join('');
+    $("hxSalesSplit").querySelectorAll("[data-ach-type]").forEach(b=>b.onclick=()=>{achState.type=b.dataset.achType;openAchievement()});
+  }catch(e){const p=$("hxSalesPeriod");if(p)p.textContent="Tap to open your figures"}
 }
 (function(){
   if(typeof showHome==="function"){const base=showHome;showHome=function(){const r=base.apply(this,arguments);achRefreshAccess();return r}}
