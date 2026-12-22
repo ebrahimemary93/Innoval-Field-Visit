@@ -1,5 +1,5 @@
 {
-  "version": "2.3.8",
+  "version": "2.3.9",
   "url": "https://ebrahimemary93.github.io/Innoval-Field-Visit/Innoval-Field-Visit.apk",
-  "notes": "Home: 3 cards with one arrow each. Field Visits opens the visits page, Sales opens the Sales dashboard, Dues opens Dues & Collections. Admin View: Notifications tab."
+  "notes": "Admin Notifications: option to send a test notification to yourself."
 }

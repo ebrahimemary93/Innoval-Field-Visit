@@ -5324,7 +5324,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="2.3.8";
+const APP_VERSION="2.3.9";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -11343,7 +11343,7 @@ async function achUpload(){
  async function renderPush(box){
   var users=[];try{users=MASTER_DATA.users.filter(function(u){return u.active&&u.id!==me().id})}catch(e){}
   box.innerHTML='<div class="pn" dir="rtl"><div class="pn-card"><div class="pn-h">🔔<div>إرسال إشعار<small id="pnCount">بيحسب الأجهزة…</small></div></div>'+
-   '<label>إلى</label><select id="pnTo"><option value="all">كل الزملاء</option>'+users.map(function(u){return '<option value="'+H(u.id)+'">'+H(u.name)+'</option>'}).join('')+'</select>'+
+   '<label>إلى</label><select id="pnTo"><option value="all">كل الزملاء</option><option value="'+H(me().id||'')+'">أنا بس (إشعار تجريبي)</option>'+users.map(function(u){return '<option value="'+H(u.id)+'">'+H(u.name)+'</option>'}).join('')+'</select>'+
    '<label>العنوان</label><input id="pnTitle" maxlength="120" placeholder="مثال: اجتماع الفريق بكرة">'+
    '<label>الرسالة</label><textarea id="pnBody" maxlength="500" placeholder="اكتب الرسالة هنا…"></textarea>'+
    '<label>يفتح على</label><select id="pnOpen">'+TARGETS.map(function(t){return '<option value="'+t[0]+'">'+H(t[1])+'</option>'}).join('')+'</select>'+
