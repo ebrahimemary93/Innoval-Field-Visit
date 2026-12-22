@@ -5324,7 +5324,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="2.3.9";
+const APP_VERSION="2.4.0";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -11464,6 +11464,27 @@ body.h3-vmode #hxToday.h3::after{display:none}
  // leaving home (bottom nav etc.) resets to the 3 cards
  var sh=window.showHome;if(typeof sh==='function')window.showHome=function(){back();return sh.apply(this,arguments)};
  setTimeout(setup,1000);setTimeout(setup,3500);setInterval(setup,6000);
+})();
+</script>
+<style id="innoval-ach-responsive-240">
+/* Sales dashboard fits any screen: small phone, big phone, tablet, PC */
+.modal.open .modal-box.ach-wide,.modal.open:not(:has(.monitor-dashboard)) .modal-box.ach-wide{width:min(1180px,calc((100vw - 24px) / var(--ib-z,1)))!important}
+.ach{max-width:100%;overflow-x:hidden}
+.ach-cards{grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr))!important}
+.ach-kpi{min-width:0}.ach-kpi b{overflow-wrap:anywhere}
+.ach-chart svg{max-height:360px;margin:0 auto}
+@media(min-width:601px){.ach-t th,.ach-t td{white-space:nowrap}}@media(max-width:600px){.ach-t{font-size:11px}.ach-t th,.ach-t td{padding:7px 5px!important;white-space:nowrap}.ach-t td:nth-child(2),.ach-t td:nth-child(3),.ach-t th{white-space:normal}.ach-t tr>:nth-child(n+5){display:none}.ach-t th:first-child,.ach-t td:first-child{padding-left:8px!important}.ach-t th:last-child,.ach-t td:last-child{padding-right:8px!important}}
+@media(min-width:700px){.ach-wide .ach-kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important}.ach-wide .ach-kpi:last-child{grid-column:auto!important}}
+@media(min-width:1000px){.ach-wide .ach-kpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))!important}}
+@media(max-width:380px){.ach-row{grid-template-columns:40px 1fr 40px;font-size:11px}.ach-sub{margin-left:47px}.ach-pic{width:48px;height:42px;flex-basis:48px}.ach-kpi b{font-size:17px!important}}
+@media(max-width:600px){.modal.open:not(:has(.monitor-dashboard)) .modal-box.ach-wide{width:100%!important}}
+</style>
+<script id="innoval-ach-responsive-240-js">
+(function(){
+ var oml=window.openModalLayer;
+ if(typeof oml==='function')window.openModalLayer=function(id){try{document.querySelectorAll('.modal-box.ach-wide').forEach(function(b){b.classList.remove('ach-wide')})}catch(e){}return oml.apply(this,arguments)};
+ var oa=window.openAchievement;
+ if(typeof oa==='function')window.openAchievement=function(){var r=oa.apply(this,arguments);try{var b=document.getElementById('achRoot');b=b&&b.closest('.modal-box');if(b)b.classList.add('ach-wide')}catch(e){}return r};
 })();
 </script>
 </body></html>
