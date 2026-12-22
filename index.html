@@ -488,6 +488,89 @@ html,body{min-height:100%;background:var(--bg)}
 .daily-report-result b{font-size:14px}
 .report-result-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 .report-recipients{background:#fff;border:1px solid #c9eed8;border-radius:8px;padding:7px 9px;font-size:12px;direction:ltr;word-break:break-all}
+/* ===== Sales Achievement (perf_* tables) ===== */
+.ach{--ok:#16b886;--warn:#e8a200;--bad:#dc3b32;color:var(--ink)}
+.ach-note{color:var(--muted);font-size:12px;margin:0 0 12px}
+.ach-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;align-items:center}
+.ach-chip{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800}
+.ach-chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.ach-sel{width:auto;min-height:38px;padding:7px 10px;border-radius:10px;font-size:13px;font-weight:700}
+.ach-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:14px}
+.ach-kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px;box-shadow:var(--shadow);min-width:0}
+.ach-kpi span{display:block;font-size:11px;color:var(--muted);font-weight:800}
+.ach-kpi b{display:block;font-size:22px;margin:3px 0 2px}
+.ach-kpi small{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ach-h{font-size:14px;font-weight:900;color:var(--navy);margin:16px 2px 8px}
+.ach-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:9px}
+.ach-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px;box-shadow:var(--shadow)}
+.ach-card h4{margin:0 0 1px;font-size:14px}
+.ach-card-top{display:flex;align-items:center;gap:10px;margin-bottom:2px}
+.ach-seg{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 2px}
+.ach-seg button{border:1px solid var(--line);background:#f6f9fd;color:var(--navy);border-radius:7px;padding:4px 8px;font-size:11px;font-weight:800}
+.ach-seg button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.ach-split{font-size:11px;color:var(--muted);margin-top:8px;padding-top:7px;border-top:1px dashed var(--line)}
+.ach-split b{color:var(--ink)}
+.ach-mchip{padding:6px 10px}
+.ach-pic{width:64px;height:52px;object-fit:contain;flex:0 0 64px;background:#fff;border-radius:8px}
+.ach-card .u{font-size:11px;color:var(--muted)}
+.ach-row{display:grid;grid-template-columns:44px 1fr 46px;gap:7px;align-items:center;margin-top:8px;font-size:12px}
+.ach-row em{font-style:normal;color:var(--muted);font-weight:700}
+.ach-row strong{text-align:right}
+.ach-track{height:8px;border-radius:5px;background:#edf1f7;overflow:hidden;position:relative}
+.ach-track i{display:block;height:100%;border-radius:5px}
+.ach-sub{font-size:11px;color:var(--muted);margin:2px 0 0 51px}
+.ach-ok{color:var(--ok)}.ach-warn{color:var(--warn)}.ach-bad{color:var(--bad)}
+.ach-chart{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:var(--shadow)}
+.ach-chart svg{display:block;width:100%;height:auto}
+.ach-legend{display:flex;gap:14px;font-size:11px;color:var(--muted);margin:2px 4px 6px}
+.ach-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.ach-tw{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:auto;box-shadow:var(--shadow)}
+.ach-t{width:100%;border-collapse:collapse;font-size:12px}
+.ach-t th{background:var(--navy);color:#fff;text-align:left;padding:8px;font-size:11px;white-space:nowrap}
+.ach-t td{padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ach-t td.n,.ach-t th.n{text-align:right}
+.ach-t td.nm{white-space:normal;min-width:150px}
+.ach-tag{display:inline-block;font-size:10px;font-weight:800;color:var(--blue);background:#eaf2ff;border-radius:4px;padding:0 5px;margin-left:4px}
+.ach-admin{margin-top:18px;border:1px dashed #b8c7de;border-radius:14px;padding:12px;background:#f8fbff}
+.ach-admin h4{margin:0 0 4px;font-size:13px}
+.ach-admin label{font-size:11px;margin:10px 0 4px}
+.ach-admin input{display:block;padding:10px 12px;min-height:auto;font-size:13px}
+.ach-admin input[type=file]{padding:8px;font-size:12px}
+.ach-admin button.save{position:static;display:block;margin-top:14px;font-size:15px;padding:13px}
+.ach-log{font-size:12px;color:var(--muted);margin-top:8px;white-space:pre-line}
+.ach-empty{padding:24px 10px;text-align:center;color:var(--muted);font-size:13px}
+@media(max-width:600px){.ach-kpis{grid-template-columns:1fr 1fr}.ach-kpi:last-child{grid-column:1/-1}.ach-kpi b{font-size:19px}}
+.achievement-command{background:linear-gradient(145deg,#eafaf3,#fff)}
+.hx-sales{margin:14px 12px 0;border-radius:22px;background:linear-gradient(135deg,#063b91 0%,#075dcc 60%,#11aeea 130%);color:#fff;box-shadow:0 12px 30px rgba(6,59,145,.28);overflow:hidden;position:relative}
+.hx-sales::after{content:"";position:absolute;right:-40px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),rgba(255,255,255,0) 70%);pointer-events:none}
+.hx-sales-btn{display:flex;align-items:center;gap:16px;width:100%;border:0;background:none;color:inherit;padding:16px 16px 10px;text-align:left;cursor:pointer;position:relative;z-index:1}
+.hx-sales-ring{position:relative;width:104px;height:104px;flex:0 0 104px}
+.hx-sales-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.hx-sales-ring circle{fill:none;stroke-width:11}
+.hx-sales-ring .bg{stroke:rgba(255,255,255,.18)}
+.hx-sales-ring .fg{stroke:#5ee0a8;stroke-linecap:round;transition:stroke-dasharray .9s ease}
+.hx-sales-pct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hx-sales-pct b{font-size:26px;line-height:1;font-weight:900}
+.hx-sales-pct span{font-size:10px;opacity:.8;margin-top:3px;font-weight:700}
+.hx-sales-main{flex:1;min-width:0}
+.hx-sales-title{display:flex;align-items:center;gap:7px;font-size:17px;font-weight:900}
+.hx-sales-title .ix{width:20px;height:20px;filter:brightness(0) invert(1)}
+.hx-sales-period{font-size:11px;opacity:.82;margin-top:3px;font-weight:600}
+.hx-sales-amt{font-size:14px;font-weight:800;margin-top:8px}
+.hx-sales-amt small{font-weight:600;opacity:.8}
+.hx-sales-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hx-sales-pills span:not(:empty){font-size:11px;font-weight:800;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:3px 9px}
+.hx-sales-go{font-size:30px;font-weight:300;opacity:.85;align-self:center}
+.hx-sales-split{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:2px 16px 16px;position:relative;z-index:1}
+.hx-sales-split:empty{display:none}
+.hx-sales-k{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:9px 11px;cursor:pointer;color:#fff;text-align:left;font:inherit}
+.hx-sales-k em{display:flex;justify-content:space-between;font-style:normal;font-size:11px;font-weight:800;opacity:.92}
+.hx-sales-k em b{font-size:13px}
+.hx-sales-k i{display:block;height:6px;border-radius:4px;background:rgba(255,255,255,.18);margin:7px 0 5px;overflow:hidden}
+.hx-sales-k i u{display:block;height:100%;border-radius:4px}
+.hx-sales-k small{font-size:10px;opacity:.78}
+@media(max-width:420px){.hx-sales-ring{width:92px;height:92px;flex-basis:92px}.hx-sales-pct b{font-size:23px}.hx-sales-title{font-size:15px}}
+.hx-ach-card[hidden],.ach-entry[hidden]{display:none!important}
 </style>
 <style id="v140-professional-overrides">
 /* ===== v1.4.0 Enterprise Home ===== */
@@ -1615,6 +1698,19 @@ window.addEventListener('load',function(){setTimeout(hide,Math.max(0,1300-(Date.
     <button type="button" onclick="openDailyReport()"><span class="hx-act-ic"><svg class="ix" aria-hidden="true"><use href="#ix-mail"/></svg></span><b>Send Report</b></button>
     <button type="button" onclick="openVisits()"><span class="hx-act-ic"><svg class="ix" aria-hidden="true"><use href="#ix-history"/></svg></span><b>Visit History</b></button>
   </section>
+  <section class="hx-sales hx-ach-card" id="hxSales" hidden>
+    <button type="button" class="hx-sales-btn" onclick="openAchievement()" aria-label="Open Sales Achievement">
+      <div class="hx-sales-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="bg"/><circle cx="60" cy="60" r="50" class="fg" id="hxSalesArc" pathLength="100" stroke-dasharray="0 100"/></svg><div class="hx-sales-pct"><b id="hxSalesPct">—</b><span>of target</span></div></div>
+      <div class="hx-sales-main">
+        <div class="hx-sales-title"><svg class="ix" aria-hidden="true"><use href="#ix-piebars"/></svg>Sales Achievement</div>
+        <div class="hx-sales-period" id="hxSalesPeriod">Loading your figures…</div>
+        <div class="hx-sales-amt" id="hxSalesAmt"></div>
+        <div class="hx-sales-pills"><span id="hxSalesUnits"></span><span id="hxSalesCust"></span></div>
+      </div>
+      <span class="hx-sales-go">›</span>
+    </button>
+    <div class="hx-sales-split" id="hxSalesSplit"></div>
+  </section>
   <section class="hx-today" id="hxToday">
     <div class="hx-today-top">
       <div class="hx-ring" id="hxRing"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="bg"/><circle cx="22" cy="22" r="18" class="fg" id="hxRingFg"/></svg><div><b id="hxRingN">0</b><small id="hxRingOf">/ 0</small></div></div>
@@ -1653,6 +1749,12 @@ window.addEventListener('load',function(){setTimeout(hide,Math.max(0,1300-(Date.
   <button type="button" class="home-command-wide dashboard-command" onclick="openDashboard()">
     <div class="wide-command-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-piebars"/></svg></div>
     <div><h3>Dashboard</h3><p>Track daily activity, monthly performance and visit insights.</p></div>
+    <span class="wide-command-arrow">›</span>
+  </button>
+
+  <button type="button" class="home-command-wide achievement-command ach-entry" hidden onclick="openAchievement()">
+    <div class="wide-command-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-chart"/></svg></div>
+    <div><h3>Sales Achievement</h3><p>Your areas' sales against target, by product, month and customer.</p></div>
     <span class="wide-command-arrow">›</span>
   </button>
 
@@ -1818,6 +1920,7 @@ window.addEventListener('load',function(){setTimeout(hide,Math.max(0,1300-(Date.
     
         <button class="drawer-item" onclick="closeMenu();openWeeklyPlan()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-calcheck"/></svg></span><span>Weekly Plan</span></button>
     <button class="drawer-item" onclick="closeMenu();openDailyReport()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-mail"/></svg></span><span>Send Report</span></button>
+    <button class="drawer-item ach-entry" hidden onclick="closeMenu();openAchievement()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-chart"/></svg></span><span>Sales Achievement</span></button>
     <button class="drawer-item" onclick="menuVisits()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-history"/></svg></span><span>Visit History</span></button>
     <button class="drawer-item" onclick="closeMenu();openFieldIncentive()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-calcheck"/></svg></span><span>Field Incentive (Excel)</span></button>
     <button class="drawer-item" onclick="menuExport()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-report"/></svg></span><span>Export Visit History</span></button>
@@ -5221,7 +5324,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="2.2.9";
+const APP_VERSION="2.3.4";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -10831,5 +10934,247 @@ body:has(#loginScreen:not(.hidden)) #ibInstallBar{bottom:calc(16px + env(safe-ar
  '#ibApkSend .go{background:linear-gradient(100deg,#0a5bd0,#1479e6);color:#fff}#ibApkSend .here{background:#eef4fb;color:#174a7c;font-size:13.5px}#ibApkSend .x{background:none;color:#7b8ca0;font-weight:600}';
  document.head.appendChild(st);
 })();
+</script>
+<script>
+/* ===== Sales Achievement: sales and targets from the perf_* tables.
+   Each person reads only the areas the database lets them read (row level security on perf_*). ===== */
+const ACH_AREAS={A08:"Cairo",A02:"Dakahlia",A05:"Sharkia",A04:"Menofia & Qalyubia",A03:"Gharbia",A01:"Behira",A07:"Fayoum",A06:"Upper Egypt"};
+const ACH_AREA_ID={Cairo:"A08",Dakahlia:"A02",Sharkia:"A05",Menofia:"A04",Gharbia:"A03",Behira:"A01",Fayoum:"A07",UE:"A06"};
+/* Products shown as cards. Units are converted to one pack size; values are simply added. */
+const ACH_PRODUCTS=[
+  {name:"PAMP",img:"products/pamp.webp",skus:[{"p": "Nobilis H9N2 P 2000D", "l": "Single (H9N2)"}, {"p": "Nobilis H9N2+ND P 2000D", "l": "Double (H9N2+ND)"}],unit:"2000-dose packs",parts:{"Nobilis H9N2 P 2000D":1,"Nobilis H9N2+ND P 2000D":1}},
+  {name:"Innovax ND-IBD",img:"products/innovax.webp",skus:[{"p": "Innovax ND-IBD 2000 Dose", "l": "2000 dose"}, {"p": "Innovax ND-IBD 4000 Dose", "l": "4000 dose"}],unit:"2000-dose packs",parts:{"Innovax ND-IBD 2000 Dose":1,"Innovax ND-IBD 4000 Dose":2}},
+  {name:"Innovax IBD+ILT",img:"products/ilt.webp",unit:"2000-dose packs",parts:{"Innovax IBD+ILT 2000 doses":1}},
+  {name:"Vaxsafe ND",img:"products/vaxsafe.webp",skus:[{"p": "Vaxsafe ND-5000 Dose", "l": "5000 dose"}, {"p": "Vaxsafe ND-10000 dose", "l": "10000 dose"}],unit:"5000-dose packs",parts:{"Vaxsafe ND-5000 Dose":1,"Vaxsafe ND-10000 dose":2}},
+  {name:"Bursavac",img:"products/bursavac.webp",unit:"1000-dose packs",parts:{"Bursavac 1000 Dose":1}},
+  {name:"Virkon-S",img:"products/virkon.webp",skus:[{"p": "Virkon-S 10Kg", "l": "10 Kg"}, {"p": "Virkon-S 50Kg", "l": "50 Kg"}],unit:"50 Kg packs",parts:{"Virkon-S 10Kg":0.2,"Virkon-S 50Kg":1}},
+  {name:"Biosentry 904",img:"products/biosentry.webp",skus:[{"p": "Biosentry 904 1 Gallon", "l": "1 Gallon"}, {"p": "Biosentry 904 5 Gallon", "l": "5 Gallon"}],unit:"1-gallon packs",parts:{"Biosentry 904 1 Gallon":1,"Biosentry 904 5 Gallon":5}},
+  {name:"Farmfluid S",img:"products/farmfluid.webp",skus:[{"p": "Farmfluid S 5 Liters", "l": "5 Liter"}, {"p": "Farmfluid S 25 Liters", "l": "25 Liter"}],unit:"5-liter packs",parts:{"Farmfluid S 5 Liters":1,"Farmfluid S 25 Liters":5}},
+  {name:"Shift",img:"products/shift.webp",unit:"5-liter packs",parts:{"Shift 5 Liter":1}},
+  {name:"Biocid-30",img:"products/biocid.webp",unit:"5-liter packs",parts:{"Biocid 5 Liter":1}},
+  {name:"GPC-8",img:"products/gpc8.webp",unit:"5-liter packs",parts:{"Gpc-8 5 Liter":1}}
+];
+/* Customers with more than one code count as one account (also stored in the account column). */
+const ACH_ACCOUNTS={"خالد حمزة (ILT)":["C-01951","C-05961","C-05955","C-05969","C-05968"],"محمد رشاد حمزة (ILT)":["C-05848","C-06779"],"انماء (جهاد جويفل)":["C-06520","C-06818","C-06833","C-06517","C-06932","C-05809"],"C3A":["C-05549","C-01025","C-06730"],"دلتا مصر":["C-02055","C-06890"]};
+const ACH_ACC_OF=Object.fromEntries(Object.entries(ACH_ACCOUNTS).flatMap(([n,cs])=>cs.map(c=>[c,n])));
+const ACH_MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+let achData=null,achState={areas:null,period:"ytd",type:"",months:null,view:{}};
+/* Only the sales team sees Sales Achievement: admins and the users in perf_viewers.
+   The database enforces the same rule, so this only hides the buttons. */
+function achShowEntries(on){document.querySelectorAll(".hx-ach-card,.ach-entry").forEach(el=>{el.hidden=!on})}
+async function achRefreshAccess(){
+  try{
+    const p=profile();
+    if(!p||!p.id){achShowEntries(false);return}
+    const key="innovalAchAccess:"+p.id;
+    achShowEntries(localStorage.getItem(key)==="1"||achIsAdmin());
+    const sb=await ensureSupabaseClient();
+    const {data,error}=await sb.from("perf_viewers").select("user_id").limit(1);
+    if(error)return;
+    const on=achIsAdmin()||(data||[]).length>0;
+    localStorage.setItem(key,on?"1":"0");achShowEntries(on);
+    if(on)achHomeSummary();
+  }catch(e){}
+}
+/* The home card: year to date for all the user's areas, with vaccines and disinfectants. */
+async function achHomeSummary(){
+  try{
+    const d=await achLoad();const {sales,targets,meta}=d;if(!sales.length&&!targets.length)return;
+    const last=sales.reduce((m,r)=>r.month>m?r.month:m,"2026-01"),lm=Number(last.slice(5,7));
+    const ms=new Set(ACH_MONTHS.slice(0,lm).map((_,i)=>"2026-"+String(i+1).padStart(2,"0")));
+    const s=sales.filter(r=>ms.has(r.month)),t=targets.filter(r=>ms.has(r.month));
+    const sum=(a,f)=>a.reduce((x,r)=>x+(+r[f]||0),0);
+    const act=sum(s,"revenue"),tgt=sum(t,"target_value"),qty=sum(s,"qty"),tq=sum(t,"target_qty"),a=tgt?act/tgt:null;
+    const areas=[...new Set(s.map(r=>r.area_id))].filter(x=>ACH_AREAS[x]);
+    const custs=new Set(s.filter(r=>+r.revenue>0).map(r=>r.account||ACH_ACC_OF[r.customer_id]||r.customer_id)).size;
+    $("hxSalesPct").textContent=achP(a);
+    const arc=$("hxSalesArc");arc.style.stroke=a==null?"#c9d3e2":a>=1?"#5ee0a8":a>=0.85?"#ffd166":"#ff8a80";
+    requestAnimationFrame(()=>arc.setAttribute("stroke-dasharray",Math.min(100,Math.max(0,(a||0)*100)).toFixed(1)+" 100"));
+    $("hxSalesPeriod").textContent="Jan – "+ACH_MONTHS[lm-1]+" 2026 · "+(areas.length===1?ACH_AREAS[areas[0]]:areas.length+" areas");
+    $("hxSalesAmt").innerHTML=achM(act)+' <small>of '+achM(tgt)+' EGP</small>';
+    $("hxSalesUnits").textContent="Units "+achP(tq?qty/tq:null);
+    $("hxSalesCust").textContent=achN(custs)+" customers";
+    const col=v=>v==null?"#c9d3e2":v>=1?"#5ee0a8":v>=0.85?"#ffd166":"#ff8a80";
+    $("hxSalesSplit").innerHTML=[["Vaccine","Vaccines"],["Disinfectant","Disinfectants"]].map(([ty,l])=>{
+      const v=sum(s.filter(r=>r.type===ty),"revenue"),vt=sum(t.filter(r=>r.type===ty),"target_value"),x=vt?v/vt:null;
+      return '<button type="button" class="hx-sales-k" data-ach-type="'+ty+'"><em>'+l+'<b>'+achP(x)+'</b></em><i><u style="width:'+Math.min(100,(x||0)*100).toFixed(1)+'%;background:'+col(x)+'"></u></i><small>'+achM(v)+' of '+achM(vt)+'</small></button>';
+    }).join('');
+    $("hxSalesSplit").querySelectorAll("[data-ach-type]").forEach(b=>b.onclick=()=>{achState.type=b.dataset.achType;openAchievement()});
+  }catch(e){const p=$("hxSalesPeriod");if(p)p.textContent="Tap to open your figures"}
+}
+(function(){
+  if(typeof showHome==="function"){const base=showHome;showHome=function(){const r=base.apply(this,arguments);achRefreshAccess();return r}}
+  document.addEventListener("DOMContentLoaded",()=>setTimeout(achRefreshAccess,1500));
+  setTimeout(achRefreshAccess,4000);
+})();
+
+async function achFetchAll(sb,table,cols){
+  const out=[];for(let from=0;;from+=1000){
+    const {data,error}=await sb.from(table).select(cols).order("id").range(from,from+999);
+    if(error)throw error;out.push(...data);if(data.length<1000)break;
+  }
+  return out;
+}
+async function achLoad(force){
+  if(achData&&!force)return achData;
+  const sb=await ensureSupabaseClient();
+  const [sales,targets,meta]=await Promise.all([
+    achFetchAll(sb,"perf_sales","id,month,area_id,product,type,customer_id,customer,account,qty,revenue"),
+    achFetchAll(sb,"perf_targets","id,month,area_id,product,type,target_qty,target_value"),
+    sb.from("perf_meta").select("key,value,updated_at").then(r=>r.data||[])
+  ]);
+  achData={sales,targets,meta:Object.fromEntries(meta.map(m=>[m.key,m]))};
+  return achData;
+}
+const achEsc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const achN=v=>v==null||!isFinite(v)?"—":Math.round(v).toLocaleString("en-US");
+const achM=v=>v==null||!isFinite(v)?"—":Math.abs(v)>=1e6?(v/1e6).toFixed(1)+"M":Math.abs(v)>=1e3?(v/1e3).toFixed(0)+"K":String(Math.round(v));
+const achP=v=>v==null||!isFinite(v)?"—":Math.round(v*100)+"%";
+const achCls=v=>v==null?"":v>=1?"ach-ok":v>=0.85?"ach-warn":"ach-bad";
+const achCol=v=>v==null?"#c9d3e2":v>=1?"#16b886":v>=0.85?"#e8a200":"#dc3b32";
+
+function achMonths(last){
+  const lm=Number((last||"2026-12").slice(5,7)),p=achState.period;
+  if(p==="ytd")return ACH_MONTHS.slice(0,lm).map((_,i)=>"2026-"+String(i+1).padStart(2,"0"));
+  if(/^Q[1-4]$/.test(p)){const q=+p[1];return [1,2,3].map(k=>"2026-"+String((q-1)*3+k).padStart(2,"0"))}
+  if(p==="custom"){if(!achState.months||!achState.months.length)achState.months=["2026-"+String(lm).padStart(2,"0")];return achState.months.slice()}
+  return [p];
+}
+function openAchievement(){
+  $("modalTitle").textContent="Sales Achievement";
+  $("modalBody").innerHTML='<div class="ach" id="achRoot"><div class="ach-empty">Loading sales and targets…</div></div>';
+  openModalLayer("modal");
+  achLoad().then(achRender).catch(e=>{const r=$("achRoot");if(r)r.innerHTML='<div class="ach-empty">Could not load the figures. Check the connection and try again.<br><small>'+achEsc(e.message||e)+'</small></div>'+achAdminBox()});
+}
+function achRender(){
+  const root=$("achRoot");if(!root||!achData)return;
+  const {sales,targets,meta}=achData;
+  const areas=[...new Set(sales.map(r=>r.area_id).concat(targets.map(r=>r.area_id)))].filter(a=>ACH_AREAS[a]).sort((a,b)=>Object.keys(ACH_AREAS).indexOf(a)-Object.keys(ACH_AREAS).indexOf(b));
+  if(!areas.length){root.innerHTML='<div class="ach-empty">No sales figures for your areas yet.</div>'+achAdminBox();achBindAdmin();return}
+  if(!achState.areas||!achState.areas.every(a=>areas.includes(a)))achState.areas=areas.slice();
+  const last=sales.reduce((m,r)=>r.month>m?r.month:m,"2026-01");
+  const ms=new Set(achMonths(last)),on=new Set(achState.areas),ty=achState.type;
+  const keep=r=>on.has(r.area_id)&&(!ty||r.type===ty);
+  const s=sales.filter(r=>keep(r)&&ms.has(r.month)),t=targets.filter(r=>keep(r)&&ms.has(r.month));
+  const sum=(a,f)=>a.reduce((x,r)=>x+(+r[f]||0),0);
+  const act=sum(s,"revenue"),tgt=sum(t,"target_value"),qty=sum(s,"qty"),tq=sum(t,"target_qty");
+  const custs=new Set(s.filter(r=>+r.revenue>0).map(r=>r.account||ACH_ACC_OF[r.customer_id]||r.customer_id)).size;
+  const lm=Number(last.slice(5,7));
+  const periodOpts=[["ytd","Year to date (Jan–"+ACH_MONTHS[lm-1]+")"]].concat(["Q1","Q2","Q3","Q4"].map(q=>[q,q+" 2026"])).concat([["custom","Choose months…"]]);
+  if(/^2026-\d\d$/.test(achState.period)){achState.months=[achState.period];achState.period="custom"}
+  let h='';
+  h+='<p class="ach-note">Your areas only'+(meta.last_update?' · figures to '+achEsc(meta.last_update.value):'')+'. Green: 100% of target or more · Amber: 85% to under 100% · Red: under 85%.</p>';
+  h+='<div class="ach-bar">';
+  if(areas.length>1){h+='<button type="button" class="ach-chip" data-ach-area="" aria-pressed="'+(on.size===areas.length)+'">All my areas</button>';}
+  areas.forEach(a=>{h+='<button type="button" class="ach-chip" data-ach-area="'+a+'" aria-pressed="'+(areas.length>1?(on.size<areas.length&&on.has(a)):true)+'">'+ACH_AREAS[a]+'</button>'});
+  h+='</div><div class="ach-bar"><select class="ach-sel" id="achPeriod" aria-label="Period">'+periodOpts.map(([v,l])=>'<option value="'+v+'"'+(v===achState.period?' selected':'')+'>'+l+'</option>').join('')+'</select>';
+  h+='<select class="ach-sel" id="achType" aria-label="Product type"><option value="">All products</option><option value="Vaccine"'+(ty==="Vaccine"?" selected":"")+'>Vaccines</option><option value="Disinfectant"'+(ty==="Disinfectant"?" selected":"")+'>Disinfectants</option></select></div>';
+  if(achState.period==="custom")h+='<div class="ach-bar" role="group" aria-label="Months">'+ACH_MONTHS.slice(0,lm).map((m,i)=>{const k="2026-"+String(i+1).padStart(2,"0");return '<button type="button" class="ach-chip ach-mchip" data-ach-month="'+k+'" aria-pressed="'+ms.has(k)+'">'+m+'</button>'}).join('')+'</div>';
+  h+='<div class="ach-kpis">'+
+     '<div class="ach-kpi"><span>Sales (EGP)</span><b class="'+achCls(tgt?act/tgt:null)+'">'+achP(tgt?act/tgt:null)+'</b><small>'+achM(act)+' of '+achM(tgt)+'</small></div>'+
+     '<div class="ach-kpi"><span>Units (packs)</span><b class="'+achCls(tq?qty/tq:null)+'">'+achP(tq?qty/tq:null)+'</b><small>'+achN(qty)+' of '+achN(tq)+'</small></div>'+
+     '<div class="ach-kpi"><span>Customers who bought</span><b>'+achN(custs)+'</b><small>'+(on.size===1?ACH_AREAS[[...on][0]]:on.size+' areas')+'</small></div></div>';
+  // product cards
+  const cards=ACH_PRODUCTS.map(g=>{
+    const ps=s.filter(r=>g.parts[r.product]!=null),pt=t.filter(r=>g.parts[r.product]!=null);
+    if(!ps.length&&!pt.length)return null;
+    const view=(g.skus&&g.skus.some(k=>k.p===achState.view[g.name]))?achState.view[g.name]:"";
+    const f=view?{[view]:1}:g.parts,fs=ps.filter(r=>f[r.product]!=null),ft=pt.filter(r=>f[r.product]!=null);
+    const v=sum(fs,"revenue"),vt=sum(ft,"target_value");
+    const u=fs.reduce((x,r)=>x+(+r.qty||0)*f[r.product],0),ut=ft.reduce((x,r)=>x+(+r.target_qty||0)*f[r.product],0);
+    const split=(g.skus||[]).map(k=>({l:k.l,n:ps.filter(r=>r.product===k.p).reduce((x,r)=>x+(+r.qty||0),0)}));
+    return {g,v,vt,u,ut,va:vt?v/vt:null,ua:ut?u/ut:null,view,split};
+  }).filter(Boolean);
+  const bar=(lbl,a,sub)=>'<div class="ach-row"><em>'+lbl+'</em><div class="ach-track"><i style="width:'+Math.min(100,Math.max(0,(a||0)*100)).toFixed(1)+'%;background:'+achCol(a)+'"></i></div><strong class="'+achCls(a)+'">'+achP(a)+'</strong></div><div class="ach-sub">'+sub+'</div>';
+  h+='<div class="ach-h">Achievement by product</div><div class="ach-cards">'+(cards.length?cards.map(c=>'<div class="ach-card"><div class="ach-card-top"><img class="ach-pic" src="'+c.g.img+'" alt="" loading="lazy"><div><h4>'+c.g.name+'</h4><div class="u">'+(c.view?c.g.skus.find(k=>k.p===c.view).l+' packs':(c.g.skus?'Total, in ':'')+c.g.unit)+'</div></div></div>'+
+    (c.g.skus?'<div class="ach-seg" role="group" aria-label="Pack of '+c.g.name+'">'+c.g.skus.map(k=>'<button type="button" data-ach-prod="'+achEsc(c.g.name)+'" data-ach-sku="'+achEsc(k.p)+'" aria-pressed="'+(c.view===k.p)+'">'+k.l+'</button>').join('')+'<button type="button" data-ach-prod="'+achEsc(c.g.name)+'" data-ach-sku="" aria-pressed="'+(!c.view)+'">Total</button></div>':'')+bar("Value",c.va,achM(c.v)+' of '+achM(c.vt)+' EGP')+bar("Units",c.ua,achN(c.u)+' of '+achN(c.ut))+(c.g.skus&&!c.view?'<div class="ach-split">Sold: '+c.split.map(x=>x.l+' <b>'+achN(x.n)+'</b>').join(' · ')+'</div>':'')+'</div>').join(''):'<div class="ach-empty">No product sales in this period.</div>')+'</div>';
+  // monthly chart, all months of the year for the chosen areas and type
+  const allS=sales.filter(keep),allT=targets.filter(keep);
+  const mv=ACH_MONTHS.map((_,i)=>{const k="2026-"+String(i+1).padStart(2,"0");return {k,a:k<=last?sum(allS.filter(r=>r.month===k),"revenue"):null,t:sum(allT.filter(r=>r.month===k),"target_value")}});
+  h+='<div class="ach-h">Monthly sales vs target (EGP)</div><div class="ach-chart"><div class="ach-legend"><span><i style="background:#075dcc"></i>Sales</span><span><i style="background:#102a5b;height:2px"></i>Target</span></div>'+achMonthSvg(mv,ms)+'</div>';
+  // areas table
+  if(on.size>1){
+    const rows=[...on].map(a=>{const sa=s.filter(r=>r.area_id===a),ta=t.filter(r=>r.area_id===a),v=sum(sa,"revenue"),vt=sum(ta,"target_value");return {a,v,vt,ach:vt?v/vt:null}}).sort((x,y)=>y.v-x.v);
+    h+='<div class="ach-h">By area</div><div class="ach-tw"><table class="ach-t"><thead><tr><th>Area</th><th class="n">Sales</th><th class="n">Target</th><th class="n">Achievement</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+ACH_AREAS[r.a]+'</td><td class="n">'+achM(r.v)+'</td><td class="n">'+achM(r.vt)+'</td><td class="n '+achCls(r.ach)+'"><b>'+achP(r.ach)+'</b></td></tr>').join('')+'</tbody></table></div>';
+  }
+  // top 15 customers, customers with several codes as one account
+  const acc={};s.forEach(r=>{const k=r.account||ACH_ACC_OF[r.customer_id]||r.customer_id;const o=acc[k]||(acc[k]={name:r.account||ACH_ACC_OF[r.customer_id]||r.customer||r.customer_id,codes:new Set(),v:0,a:{}});o.codes.add(r.customer_id);o.v+=+r.revenue||0;o.a[r.area_id]=(o.a[r.area_id]||0)+(+r.revenue||0)});
+  const top=Object.values(acc).sort((x,y)=>y.v-x.v).slice(0,15);let run=0;
+  h+='<div class="ach-h">Top 15 customers</div><div class="ach-tw"><table class="ach-t"><thead><tr><th>#</th><th>Customer</th>'+(on.size>1?'<th>Area</th>':'')+'<th class="n">Sales</th><th class="n">Share</th><th class="n">Running share</th></tr></thead><tbody>'+
+     (top.length?top.map((c,i)=>{run+=c.v;const ar=Object.entries(c.a).sort((x,y)=>y[1]-x[1])[0][0];return '<tr><td>'+(i+1)+'</td><td class="nm" dir="auto">'+achEsc(c.name)+(c.codes.size>1?' <span class="ach-tag" dir="ltr">'+c.codes.size+' codes</span>':'')+'</td>'+(on.size>1?'<td>'+ACH_AREAS[ar]+'</td>':'')+'<td class="n">'+achN(c.v)+'</td><td class="n">'+achP(act?c.v/act:null)+'</td><td class="n">'+achP(act?run/act:null)+'</td></tr>'}).join(''):'<tr><td colspan="6" class="ach-empty">No customer sales in this period.</td></tr>')+'</tbody></table></div>';
+  h+=achAdminBox();
+  root.innerHTML=h;
+  root.querySelectorAll("[data-ach-area]").forEach(b=>b.addEventListener("click",()=>{const a=b.dataset.achArea;achState.areas=a?[a]:areas.slice();achRender()}));
+  $("achPeriod").addEventListener("change",e=>{achState.period=e.target.value;achRender()});
+  root.querySelectorAll("[data-ach-month]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.achMonth,set=new Set(achState.months||[]);if(set.has(k)){if(set.size>1)set.delete(k)}else set.add(k);achState.months=[...set].sort();achRender()}));
+  root.querySelectorAll("[data-ach-sku]").forEach(b=>b.addEventListener("click",()=>{achState.view[b.dataset.achProd]=b.dataset.achSku;achRender()}));
+  $("achType").addEventListener("change",e=>{achState.type=e.target.value;achRender()});
+  achBindAdmin();
+}
+function achMonthSvg(mv,ms){
+  const W=380,H=200,m={t:18,r:4,b:20,l:4},iw=W-m.l-m.r,ih=H-m.t-m.b,bw=iw/12;
+  const max=Math.max(1,...mv.map(x=>Math.max(x.a||0,x.t||0)))*1.12,y=v=>m.t+ih-(v/max)*ih;
+  let g='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Monthly sales against monthly target">';
+  mv.forEach((x,i)=>{const cx=m.l+i*bw,inP=ms.has(x.k);
+    if(x.a!=null){g+='<rect x="'+(cx+bw*0.18).toFixed(1)+'" y="'+y(Math.max(0,x.a)).toFixed(1)+'" width="'+(bw*0.64).toFixed(1)+'" height="'+(m.t+ih-y(Math.max(0,x.a))).toFixed(1)+'" rx="3" fill="#075dcc" opacity="'+(inP?1:0.35)+'"><title>'+ACH_MONTHS[i]+': '+achM(x.a)+' of '+achM(x.t)+'</title></rect>';
+      if(inP&&x.t)g+='<text x="'+(cx+bw/2).toFixed(1)+'" y="'+(Math.min(y(Math.max(0,x.a)),y(x.t))-5).toFixed(1)+'" text-anchor="middle" font-size="9" font-weight="700" fill="'+achCol(x.a/x.t)+'">'+achP(x.a/x.t)+'</text>';}
+    if(x.t)g+='<line x1="'+(cx+bw*0.08).toFixed(1)+'" x2="'+(cx+bw*0.92).toFixed(1)+'" y1="'+y(x.t).toFixed(1)+'" y2="'+y(x.t).toFixed(1)+'" stroke="#102a5b" stroke-width="2"/>';
+    g+='<text x="'+(cx+bw/2).toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" font-size="10" fill="#71809a">'+ACH_MONTHS[i]+'</text>';
+  });
+  return g+'<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+(m.t+ih)+'" y2="'+(m.t+ih)+'" stroke="#e2e8f1"/></svg>';
+}
+
+/* ----- Admin: load the monthly sheets (CSV) into the perf_* tables ----- */
+function achIsAdmin(){const p=profile();return String(p.role||"").toLowerCase()==="admin"}
+function achAdminBox(){
+  if(!achIsAdmin())return "";
+  return '<div class="ach-admin"><h4>Update the figures (admins)</h4><p class="ach-note" style="margin:0">Choose the CSV files of the new month. Each file replaces its table for everyone. Files you leave empty stay as they are.</p>'+
+    [["sales_2026","2026 sales (sales_2026.csv)"],["target_2026","2026 targets (target_2026.csv)"],["sales_2025","2025 sales (sales_2025.csv)"],["injections","Injections (injections_2026.csv)"]].map(([k,l])=>'<label for="achF_'+k+'">'+l+'</label><input type="file" accept=".csv,text/csv" id="achF_'+k+'">').join('')+
+    '<label for="achLast">Figures up to (shown to everyone)</label><input id="achLast" placeholder="e.g. 30 November 2026" value="'+achEsc(achData?.meta?.last_update?.value||"")+'">'+
+    '<button type="button" class="save" id="achUpload">Upload and replace</button><div class="ach-log" id="achLog"></div></div>';
+}
+function achParseCSV(text){
+  const rows=[];let row=[],f="",q=false;text=text.replace(/^\uFEFF/,"");
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===','){row.push(f);f=""}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);f="";if(row.some(x=>x!==""))rows.push(row);row=[]}else f+=c}
+  row.push(f);if(row.some(x=>x!==""))rows.push(row);
+  const head=rows.shift().map(h=>h.trim());return rows.map(r=>Object.fromEntries(head.map((h,i)=>[h,(r[i]??"").trim()])));
+}
+const ACH_TABLES={
+  sales_2026:{table:"perf_sales",need:["month","area","product","type","qty","revenue"],row:r=>({month:r.month,quarter:r.quarter||("Q"+Math.ceil(+r.month.slice(5,7)/3)),area_id:ACH_AREA_ID[r.area],product:r.product,type:r.type,customer_id:r.customer_id||null,customer:r.customer||null,account:ACH_ACC_OF[r.customer_id]||null,segment:r.segment||null,qty:+r.qty||0,revenue:+r.revenue||0})},
+  target_2026:{table:"perf_targets",need:["month","area","product","type","target_qty","target_value"],row:r=>({month:r.month,area_id:ACH_AREA_ID[r.area],product:r.product,type:r.type,target_qty:+r.target_qty||0,target_value:+r.target_value||0})},
+  sales_2025:{table:"perf_sales_2025",need:["quarter","area","product","type","qty","revenue"],row:r=>({quarter:r.quarter,area_id:ACH_AREA_ID[r.area],product:r.product,type:r.type,customer_id:r.customer_id||null,customer:r.customer||null,account:ACH_ACC_OF[r.customer_id]||null,segment:r.segment||null,qty:+r.qty||0,revenue:+r.revenue||0})},
+  injections:{table:"perf_injections",need:["month","area","customer","batches","chicks"],row:r=>({month:r.month,area_id:ACH_AREA_ID[r.area],customer:r.customer||null,hatchery:r.hatchery||null,batches:+r.batches||0,chicks:+r.chicks||0,innovax_2000:+r.innovax_2000||0,innovax_4000:+r.innovax_4000||0,innovax_ilt:+r.innovax_ilt||0,pamp_h9:+r.pamp_h9||0,pamp_h9nd:+r.pamp_h9nd||0})}
+};
+function achBindAdmin(){const b=$("achUpload");if(b)b.addEventListener("click",achUpload)}
+async function achUpload(){
+  const log=$("achLog"),btn=$("achUpload"),say=s=>{log.textContent+=s+"\n"};log.textContent="";
+  const jobs=[];
+  try{
+    for(const [k,cfg] of Object.entries(ACH_TABLES)){
+      const f=$("achF_"+k)?.files?.[0];if(!f)continue;
+      const raw=achParseCSV(await f.text());
+      const miss=cfg.need.filter(c=>!(c in (raw[0]||{})));if(miss.length)throw new Error(f.name+": missing column "+miss.join(", "));
+      const bad=raw.filter(r=>!ACH_AREA_ID[r.area]);if(bad.length)throw new Error(f.name+": unknown area "+[...new Set(bad.map(r=>r.area))].join(", "));
+      jobs.push({k,cfg,name:f.name,rows:raw.map(cfg.row)});
+    }
+    const last=($("achLast")?.value||"").trim();
+    if(!jobs.length&&!last){say("Choose at least one file.");return}
+    if(!confirm("Replace "+(jobs.map(j=>j.cfg.table+" ("+j.rows.length+" rows)").join(", ")||"the date only")+" for everyone?"))return;
+    btn.disabled=true;
+    const sb=await ensureSupabaseClient();
+    for(const j of jobs){
+      say("• "+j.name+": removing old rows…");
+      const del=await sb.from(j.cfg.table).delete().gte("id",0);if(del.error)throw del.error;
+      for(let i=0;i<j.rows.length;i+=500){const r=await sb.from(j.cfg.table).insert(j.rows.slice(i,i+500));if(r.error)throw r.error}
+      say("  "+j.rows.length+" rows loaded ✓");
+    }
+    if(last){const r=await sb.from("perf_meta").upsert({key:"last_update",value:last,updated_at:new Date().toISOString()});if(r.error)throw r.error}
+    say("Done. Everyone sees the new figures the next time they open Sales Achievement.");
+    toast("Sales figures updated ✓");
+    await achLoad(true);achRender();
+  }catch(e){say("Stopped: "+(e.message||e)+(jobs.length?"\nIf a table was half loaded, upload its file again.":""));btn&&(btn.disabled=false)}
+}
 </script>
 </body></html>
