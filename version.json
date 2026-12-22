@@ -1,5 +1,5 @@
 {
-  "version": "2.4.0",
+  "version": "2.4.1",
   "url": "https://ebrahimemary93.github.io/Innoval-Field-Visit/Innoval-Field-Visit.apk",
-  "notes": "Sales dashboard fits every screen: small and large phones, tablets and PC."
+  "notes": "Missions now appear inside the visits Excel on their own day (Full day / Half day + comment), not in a separate sheet."
 }

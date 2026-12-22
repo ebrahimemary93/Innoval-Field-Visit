@@ -5125,10 +5125,19 @@ function buildUnifiedReportWorkbook(fromStr,toStr){
    const W=[13,12,8,16,20,30,14,13,12,12,22,22,30,20,20,20,13,24,46];
    const row=v=>[v.date||'',v.date?new Date(v.date+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long'}):'',v.visitNo||'',v.gov||'',v.area||'',v.customer||'',innovalArType(v.type),v.visitType||(v.planId?'Planned':'Not Planned'),v.potential||'',v.loyalty||'',v.meted||'',v.jobTitle||'',v.objective||'',v.p1||'',v.p2||'',v.p3||'',v.nextDate||'',(Array.isArray(v.jointUserIds)?v.jointUserIds:[]).map(innovalReportUserName).join(', '),v.conclusion||''];
    const dl=innovalShortDay(C.day);
-   sheets.push({name:'Daily '+innovalDM(C.day),widths:W,tpl:{header:2},rows:[['INNOVAL  |  Daily Field Visits Report — '+dl],['Representative: '+(p.rep||'')+'   |   Visits: '+C.daily.length+' ('+C.dailyPlanned+' planned, '+(C.daily.length-C.dailyPlanned)+' not planned)'],H,...(C.daily.length?C.daily.map(row):[['No visits recorded on this day']])]});
-   let run=0;
-   sheets.push({name:'Cumulative '+innovalDM(C.start)+' - '+innovalDM(C.day),widths:[10].concat(W),tpl:{header:2},rows:[['INNOVAL  |  Cumulative Visits — '+innovalShortDay(C.start)+' to '+dl],['Total: '+C.cum.length+' visits   |   '+C.cumCustomers+' customers   |   '+C.pct+'% of monthly target ('+C.target+')'],['Cum. #'].concat(H),...C.cum.map((v,i)=>[i+1].concat(row(v)))]});
-   sheets.push({name:'Daily Summary',widths:[22,14,14,14,18],tpl:{header:2,total:true},rows:[['INNOVAL  |  Daily Summary'],[(p.rep||'')+'   |   '+innovalShortDay(C.start)+' to '+dl],['Date','Visits','Planned','Not Planned','Cumulative Total'],...C.perDay.map(d=>{run+=d.n;return [innovalShortDay(d.date),d.n,d.planned,d.n-d.planned,run]}),['Total',C.cum.length,C.cumPlanned,C.cum.length-C.cumPlanned,C.cum.length]]});
+   // Missions sit inside the same day as the visits: one row per mission, Visit Type = Mission
+   const MS=(window.innovalMissionsInRange?innovalMissionsInRange(C.start<fromStr?C.start:fromStr,C.day):[]).map(m=>Object.assign({},m,{name:String(m.label||'').split(' — ')[0]||'Mission'}));
+   const mTxt=m=>m.name+(m.duration?' ('+m.duration+')':'');
+   const mrow=m=>[m.date,new Date(m.date+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long'}),'','',p.area||'','MISSION — '+mTxt(m),'','Mission','','','','',mTxt(m),'','','','','',m.notes||''];
+   const withM=(list,from,to)=>{const out=[];const ms=MS.filter(m=>m.date>=from&&m.date<=to);const ds=[...new Set(list.map(v=>v.date).concat(ms.map(m=>m.date)))].sort();ds.forEach(d=>{list.filter(v=>v.date===d).forEach(v=>out.push({v}));ms.filter(m=>m.date===d).forEach(m=>out.push({m}))});return out};
+   const dayM=MS.filter(m=>m.date===C.day);
+   const dItems=withM(C.daily,C.day,C.day);
+   sheets.push({name:'Daily '+innovalDM(C.day),widths:W,tpl:{header:2},rows:[['INNOVAL  |  Daily Field Visits Report — '+dl],['Representative: '+(p.rep||'')+'   |   Visits: '+C.daily.length+' ('+C.dailyPlanned+' planned, '+(C.daily.length-C.dailyPlanned)+' not planned)'+(dayM.length?'   |   Mission: '+dayM.map(mTxt).join(', '):'')],H,...(dItems.length?dItems.map(x=>x.v?row(x.v):mrow(x.m)):[['No visits recorded on this day']])]});
+   let run=0,cn=0;
+   const cItems=withM(C.cum,C.start,C.day),cM=MS.filter(m=>m.date>=C.start&&m.date<=C.day);
+   sheets.push({name:'Cumulative '+innovalDM(C.start)+' - '+innovalDM(C.day),widths:[10].concat(W),tpl:{header:2},rows:[['INNOVAL  |  Cumulative Visits — '+innovalShortDay(C.start)+' to '+dl],['Total: '+C.cum.length+' visits   |   '+C.cumCustomers+' customers   |   '+C.pct+'% of monthly target ('+C.target+')'+(cM.length?'   |   Missions: '+cM.length:'')],['Cum. #'].concat(H),...cItems.map(x=>x.v?[++cn].concat(row(x.v)):[''].concat(mrow(x.m)))]});
+   const pd={};C.perDay.forEach(d=>pd[d.date]=d);const sd=[...new Set(C.perDay.map(d=>d.date).concat(cM.map(m=>m.date)))].sort();
+   sheets.push({name:'Daily Summary',widths:[22,14,14,14,18,30],tpl:{header:2,total:true},rows:[['INNOVAL  |  Daily Summary'],[(p.rep||'')+'   |   '+innovalShortDay(C.start)+' to '+dl],['Date','Visits','Planned','Not Planned','Cumulative Total','Mission'],...sd.map(dt=>{const d=pd[dt]||{n:0,planned:0};run+=d.n;return [innovalShortDay(dt),d.n,d.planned,d.n-d.planned,run,cM.filter(m=>m.date===dt).map(mTxt).join(', ')]}),['Total',C.cum.length,C.cumPlanned,C.cum.length-C.cumPlanned,C.cum.length,cM.length?cM.length+' mission'+(cM.length>1?'s':''):'']]});
  }
  if(types.includes('plan')){
    sheets.push({name:'Weekly Plan',widths:[13,12,30,22,14,22],tpl:{header:0},rows:[['Plan Date','Day','Customer','Area','Status','Recorded By'],...R.plans.map(x=>[x.date||'',x.day||(x.date?new Date(x.date+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long'}):''),x.customer||'',x.area||'',R.planDone(x)?'Visited':(x.date<today()?'Missed':'Planned'),p.rep||''])]});
@@ -5136,7 +5145,6 @@ function buildUnifiedReportWorkbook(fromStr,toStr){
  if(types.includes('database')){
    sheets.push({name:'Area Database',widths:[30,20,22,16,13,12,22,16,10,10,10,13],tpl:{header:0},rows:[['Customer','Area','Governorate / Center','Customer Type','Potentiality','Loyalty','Responsible','Phone','Broiler','Layer','Breeder','Snapshot Date'],...R.customers.map(x=>[x.name||'',x.area||'',x.gov||'',innovalArType(x.type),x.potential||'',x.loyalty||'',x.responsible||'',x.phone||'',x.tasmim||0,x.bayad||0,x.omhat||0,today()])]});
  }
- if(types.includes('visits')&&window.innovalMissionsInRange){const ms=innovalMissionsInRange(fromStr,toStr);sheets.push({name:'Missions',widths:[13,12,30,12,60],tpl:{header:0},rows:[['Date','Day','Mission','Duration','Comment'],...(ms.length?ms.map(m=>[m.date,new Date(m.date+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long'}),m.label,m.duration,m.notes]):[['No missions recorded in this period','','','','']])]});}
  {const vi=sheets.findIndex(x=>/^Daily /.test(x.name));const si=sheets.findIndex(x=>x.name==='Summary');if(vi>0&&si===0){const sm=sheets.shift();sheets.push(sm);}}
  const safeName=String(p.rep||'Rep').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'');
  const rd=types.includes('visits')?innovalCumulative(fromStr,toStr).day:toStr;
@@ -5324,7 +5332,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="2.4.0";
+const APP_VERSION="2.4.1";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
