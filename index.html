@@ -533,6 +533,8 @@ html,body{min-height:100%;background:var(--bg)}
 .ach-empty{padding:24px 10px;text-align:center;color:var(--muted);font-size:13px}
 @media(max-width:600px){.ach-kpis{grid-template-columns:1fr 1fr}.ach-kpi:last-child{grid-column:1/-1}.ach-kpi b{font-size:19px}}
 .achievement-command{background:linear-gradient(145deg,#eafaf3,#fff)}
+.hx-ach-card{margin-top:12px}
+.hx-ach-card[hidden],.ach-entry[hidden]{display:none!important}
 </style>
 <style id="v140-professional-overrides">
 /* ===== v1.4.0 Enterprise Home ===== */
@@ -1681,6 +1683,9 @@ window.addEventListener('load',function(){setTimeout(hide,Math.max(0,1300-(Date.
       <div class="hx-recent" id="hxRecent"></div>
     </section>
   </div>
+  <section class="hx-card hx-ach-card" hidden>
+    <button type="button" class="hx-card-head" onclick="openAchievement()"><span class="hx-card-ic"><svg class="ix" aria-hidden="true"><use href="#ix-piebars"/></svg></span><h3>Sales Achievement</h3><small>Your areas vs target</small><span class="hx-chev">›</span></button>
+  </section>
   <span hidden id="heroMonth"></span><span hidden id="heroFollowup"></span>
   <div class="home-grid home-grid-rich home-command-grid">
   <section class="home-command-card customers-card">
@@ -1701,7 +1706,7 @@ window.addEventListener('load',function(){setTimeout(hide,Math.max(0,1300-(Date.
     <span class="wide-command-arrow">›</span>
   </button>
 
-  <button type="button" class="home-command-wide achievement-command" onclick="openAchievement()">
+  <button type="button" class="home-command-wide achievement-command ach-entry" hidden onclick="openAchievement()">
     <div class="wide-command-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-chart"/></svg></div>
     <div><h3>Sales Achievement</h3><p>Your areas' sales against target, by product, month and customer.</p></div>
     <span class="wide-command-arrow">›</span>
@@ -1869,7 +1874,7 @@ window.addEventListener('load',function(){setTimeout(hide,Math.max(0,1300-(Date.
     
         <button class="drawer-item" onclick="closeMenu();openWeeklyPlan()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-calcheck"/></svg></span><span>Weekly Plan</span></button>
     <button class="drawer-item" onclick="closeMenu();openDailyReport()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-mail"/></svg></span><span>Send Report</span></button>
-    <button class="drawer-item" onclick="closeMenu();openAchievement()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-chart"/></svg></span><span>Sales Achievement</span></button>
+    <button class="drawer-item ach-entry" hidden onclick="closeMenu();openAchievement()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-chart"/></svg></span><span>Sales Achievement</span></button>
     <button class="drawer-item" onclick="menuVisits()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-history"/></svg></span><span>Visit History</span></button>
     <button class="drawer-item" onclick="closeMenu();openFieldIncentive()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-calcheck"/></svg></span><span>Field Incentive (Excel)</span></button>
     <button class="drawer-item" onclick="menuExport()"><span class="drawer-icon ix-tile"><svg class="ix" aria-hidden="true"><use href="#ix-report"/></svg></span><span>Export Visit History</span></button>
@@ -5264,7 +5269,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="2.2.9";
+const APP_VERSION="2.3.0";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -10899,6 +10904,27 @@ const ACH_ACCOUNTS={"خالد حمزة (ILT)":["C-01951","C-05961","C-05955","C-
 const ACH_ACC_OF=Object.fromEntries(Object.entries(ACH_ACCOUNTS).flatMap(([n,cs])=>cs.map(c=>[c,n])));
 const ACH_MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 let achData=null,achState={areas:null,period:"ytd",type:""};
+/* Only the sales team sees Sales Achievement: admins and the users in perf_viewers.
+   The database enforces the same rule, so this only hides the buttons. */
+function achShowEntries(on){document.querySelectorAll(".hx-ach-card,.ach-entry").forEach(el=>{el.hidden=!on})}
+async function achRefreshAccess(){
+  try{
+    const p=profile();
+    if(!p||!p.id){achShowEntries(false);return}
+    const key="innovalAchAccess:"+p.id;
+    achShowEntries(localStorage.getItem(key)==="1"||achIsAdmin());
+    const sb=await ensureSupabaseClient();
+    const {data,error}=await sb.from("perf_viewers").select("user_id").limit(1);
+    if(error)return;
+    const on=achIsAdmin()||(data||[]).length>0;
+    localStorage.setItem(key,on?"1":"0");achShowEntries(on);
+  }catch(e){}
+}
+(function(){
+  if(typeof showHome==="function"){const base=showHome;showHome=function(){const r=base.apply(this,arguments);achRefreshAccess();return r}}
+  document.addEventListener("DOMContentLoaded",()=>setTimeout(achRefreshAccess,1500));
+  setTimeout(achRefreshAccess,4000);
+})();
 
 async function achFetchAll(sb,table,cols){
   const out=[];for(let from=0;;from+=1000){
