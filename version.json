@@ -1,5 +1,5 @@
 {
-  "version": "2.3.6",
+  "version": "2.3.8",
   "url": "https://ebrahimemary93.github.io/Innoval-Field-Visit/Innoval-Field-Visit.apk",
-  "notes": "New home: 3 compact cards — Field Visits, Sales Achievement, Dues & Collections. Tap a card for its details."
+  "notes": "Home: 3 cards with one arrow each. Field Visits opens the visits page, Sales opens the Sales dashboard, Dues opens Dues & Collections. Admin View: Notifications tab."
 }

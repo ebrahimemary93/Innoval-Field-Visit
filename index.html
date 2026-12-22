@@ -5324,7 +5324,7 @@ function showReportDraftHelp(recipients,subject,body,report){
 
 // ===== Innoval App Update Checker =====
 // Web/PWA updater. Native Android uses the Android bridge for the actual APK installation.
-const APP_VERSION="2.3.6";
+const APP_VERSION="2.3.8";
 const UPDATE_MANIFEST = "https://raw.githubusercontent.com/ebrahimemary93/Innoval-Field-Visit/main/version.json";
 let innovalSwRegistration=null;
 
@@ -11299,6 +11299,171 @@ async function achUpload(){
  var rh=window.renderHomeX;if(typeof rh==='function')window.renderHomeX=function(){var r=rh.apply(this,arguments);setTimeout(paint,50);return r};
  setTimeout(paint,900);setTimeout(paint,3300);setInterval(function(){if(!document.hidden)paint()},5000);
  document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(paint,100)});
+})();
+</script>
+<style id="innoval-push-admin-237-css">
+.pn{display:grid;gap:12px}
+.pn-card{background:#fff;border:1px solid #e3eefa;border-radius:16px;padding:14px;box-shadow:0 6px 18px rgba(10,80,170,.06)}
+.pn-h{display:flex;align-items:center;gap:8px;font-weight:900;color:#123b6b;font-size:15px}
+.pn-h small{display:block;font-weight:600;color:#6b7f95;font-size:12px;margin-top:2px}
+.pn label{display:block;font-weight:800;color:#24415f;font-size:13px;margin:12px 0 5px}
+.pn input,.pn textarea,.pn select{width:100%;border:1px solid #d5e2ef;border-radius:12px;padding:11px 12px;font:inherit;font-size:14px;background:#fff}
+.pn textarea{min-height:84px;resize:vertical}
+.pn-prev{margin-top:12px;background:#eef3f9;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+.pn-prev img{width:34px;height:34px;border-radius:9px;background:#fff;object-fit:contain;flex:0 0 auto}
+.pn-prev small{color:#7b8ca0;font-size:11px}.pn-prev b{display:block;color:#0f2a4a;font-size:13.5px;margin-top:1px}.pn-prev p{margin:2px 0 0;color:#3b4f66;font-size:12.5px;white-space:pre-wrap}
+.pn-send{margin-top:12px;width:100%;border:0;border-radius:13px;padding:13px;font:inherit;font-weight:900;font-size:15px;color:#fff;background:linear-gradient(100deg,#0a3a78,#0a72c9 60%,#0b90d6)}
+.pn-send:disabled{opacity:.6}
+.pn-row{display:flex;gap:10px;padding:10px 0;border-top:1px solid #eef2f7}.pn-row:first-of-type{border-top:0}
+.pn-ic{width:30px;height:30px;border-radius:9px;background:#e8f1fb;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.pn-row b{color:#0f2a4a;font-size:13.5px}.pn-row p{margin:2px 0;color:#52677e;font-size:12.5px}.pn-row em{font-style:normal;color:#0a5bd0;font-size:12px;font-weight:800}
+.pn-row time{margin-inline-start:auto;color:#8395a8;font-size:11.5px;white-space:nowrap}
+.pn-empty{color:#7b8ca0;font-size:13px;padding:10px 0}
+#pnBanner{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:99990;background:#fff;border-radius:16px;box-shadow:0 14px 34px rgba(10,30,60,.25);padding:12px 14px;display:flex;gap:10px;align-items:center}
+#pnBanner b{display:block;color:#0f2a4a;font-size:14px}#pnBanner small{color:#52677e;font-size:12.5px}
+#pnBanner .go{border:0;background:#0a5bd0;color:#fff;border-radius:10px;padding:8px 12px;font-weight:800;font:inherit;font-size:13px;margin-inline-start:auto}
+#pnBanner .x{border:0;background:none;color:#7b8ca0;font-size:20px}
+</style>
+<script id="innoval-push-admin-237">
+(function(){
+ var $$=function(id){return document.getElementById(id)};
+ var H=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+ var TARGETS=[['home','الرئيسية',function(){showHome()}],['visit','زيارة جديدة',function(){showVisitPage()}],['report','إرسال التقرير',function(){openDailyReport()}],['plan','خطة الزيارات',function(){openWeeklyPlan()}],['history','سجل الزيارات',function(){openVisits()}],['sales','Sales Achievement',function(){openAchievement()}]];
+ function isAdmin(){try{return String((profile()||{}).role||'').toLowerCase()==='admin'}catch(e){return false}}
+ function me(){try{return profile()||{}}catch(e){return {}}}
+ async function deviceCount(target){
+  try{var q=innovalSupabase.from('innoval_push_devices').select('user_id',{count:'exact'}).eq('enabled',true);
+   q=target==='all'?q.neq('user_id',me().id||''):q.eq('user_id',target);
+   var r=await q;if(r.error)throw r.error;var users=new Set((r.data||[]).map(function(x){return x.user_id}));return {d:r.count||(r.data||[]).length,u:users.size}}catch(e){return null}
+ }
+ async function history(){
+  try{var r=await innovalSupabase.from('innoval_messages').select('message_id,title,body,target_scope,recipient_user_id,created_at,delivered,open_target').eq('sender_user_id',me().id||'').order('created_at',{ascending:false}).limit(30);if(r.error)throw r.error;return r.data||[]}catch(e){return null}
+ }
+ function nameOf(id){try{var u=MASTER_DATA.users.find(function(x){return x.id===id});return u?u.name:id}catch(e){return id}}
+ async function renderPush(box){
+  var users=[];try{users=MASTER_DATA.users.filter(function(u){return u.active&&u.id!==me().id})}catch(e){}
+  box.innerHTML='<div class="pn" dir="rtl"><div class="pn-card"><div class="pn-h">🔔<div>إرسال إشعار<small id="pnCount">بيحسب الأجهزة…</small></div></div>'+
+   '<label>إلى</label><select id="pnTo"><option value="all">كل الزملاء</option>'+users.map(function(u){return '<option value="'+H(u.id)+'">'+H(u.name)+'</option>'}).join('')+'</select>'+
+   '<label>العنوان</label><input id="pnTitle" maxlength="120" placeholder="مثال: اجتماع الفريق بكرة">'+
+   '<label>الرسالة</label><textarea id="pnBody" maxlength="500" placeholder="اكتب الرسالة هنا…"></textarea>'+
+   '<label>يفتح على</label><select id="pnOpen">'+TARGETS.map(function(t){return '<option value="'+t[0]+'">'+H(t[1])+'</option>'}).join('')+'</select>'+
+   '<div style="font-size:12px;color:#6b7f95;margin-top:12px">شكل الإشعار على الموبايل</div>'+
+   '<div class="pn-prev"><img src="icon-192.png" alt=""><div style="flex:1;min-width:0"><small>Innoval · الآن</small><b id="pnPT">عنوان الإشعار</b><p id="pnPB">نص الرسالة هيظهر هنا</p></div></div>'+
+   '<button type="button" class="pn-send" id="pnSend">إرسال</button></div>'+
+   '<div class="pn-card"><div class="pn-h">📄 الإشعارات اللي اتبعتت</div><div id="pnHist"><div class="pn-empty">جاري التحميل…</div></div></div></div>';
+  var t=$$('pnTitle'),b=$$('pnBody'),to=$$('pnTo');
+  var prev=function(){$$('pnPT').textContent=t.value.trim()||'عنوان الإشعار';$$('pnPB').textContent=b.value.trim()||'نص الرسالة هيظهر هنا'};
+  t.oninput=prev;b.oninput=prev;
+  var cnt=async function(){var c=await deviceCount(to.value);$$('pnCount').innerHTML=c?('هيوصل لـ <b>'+c.d+'</b> جهاز مفعّل الإشعارات'+(to.value==='all'?' عند '+c.u+' زميل':'')):'مقدرتش أحسب الأجهزة دلوقتي'};
+  to.onchange=cnt;cnt();
+  $$('pnSend').onclick=async function(){
+   var title=t.value.trim(),body=b.value.trim(),target=to.value,open=$$('pnOpen').value;
+   if(!title||!body){toast('اكتب العنوان والرسالة');return}
+   var btn=this;btn.disabled=true;btn.textContent='جاري الإرسال…';
+   try{
+    var row={message_id:'MSG-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),sender_user_id:me().id||'',sender_name:me().rep||'Admin',recipient_user_id:target==='all'?null:target,target_scope:target==='all'?'all':'user',title:title,body:body,message_type:'push',open_target:open};
+    var ins=await innovalSupabase.from('innoval_messages').insert(row);if(ins.error)throw ins.error;
+    var res=await sendInnovalPush1947({target_scope:row.target_scope,target_user_id:target==='all'?'':target,title:title,body:body,type:'open:'+open});
+    var n=res&&res.ok?(+res.sent||0):0;
+    try{await innovalSupabase.from('innoval_messages').update({delivered:n}).eq('message_id',row.message_id)}catch(e){}
+    if(res&&res.ok)toast('✓ الإشعار اتبعت لـ '+n+' جهاز');else toast('اتحفظ في رسايل الأبلكيشن، بس الإشعار ماتبعتش: '+((res&&res.error)||''));
+    t.value='';b.value='';prev();loadHist();
+   }catch(e){toast('مقدرتش أبعت: '+(e.message||e))}
+   btn.disabled=false;btn.textContent='إرسال';
+  };
+  async function loadHist(){var h=await history(),el=$$('pnHist');if(!el)return;
+   if(h==null){el.innerHTML='<div class="pn-empty">مقدرتش أجيب الإشعارات</div>';return}
+   if(!h.length){el.innerHTML='<div class="pn-empty">لسه مفيش إشعارات اتبعتت</div>';return}
+   el.innerHTML=h.map(function(m){var d=new Date(m.created_at);return '<div class="pn-row"><span class="pn-ic">🔔</span><div style="min-width:0"><b>'+H(m.title)+'</b><p>'+H(m.body)+'</p><em>'+(m.target_scope==='all'?'لكل الزملاء':'لـ '+H(nameOf(m.recipient_user_id)))+(m.delivered!=null?' · وصل لـ '+m.delivered+' جهاز':'')+'</em></div><time>'+d.toLocaleDateString('ar-EG',{day:'numeric',month:'long'})+'</time></div>'}).join('')}
+  loadHist();
+ }
+ // Admin View: add a third tab
+ var _open=window.openAdminView;
+ if(typeof _open==='function'){window.openAdminView=function(){
+  var r=_open.apply(this,arguments);
+  try{var w=$$('adWrap');if(!w||w.querySelector('[data-t="push"]'))return r;
+   var tabs=w.querySelector('.ad-tabs');tabs.insertAdjacentHTML('beforeend','<button type="button" data-t="push">🔔 Notifications</button>');
+   var pb=document.createElement('div');pb.id='adPush';pb.hidden=true;w.appendChild(pb);
+   tabs.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var push=b.dataset.t==='push';
+    pb.hidden=!push;w.querySelector('.ad-week').style.display=push?'none':'';$$('adBody').style.display=push?'none':'';
+    if(push){tabs.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});if(!pb.dataset.ok){pb.dataset.ok='1';renderPush(pb)}}
+    else{pb.dataset.ok='';}
+   },true);
+  }catch(e){console.warn(e)}
+  return r};}
+ // Everyone: show the newest notification (last 3 days) once, with a button that opens its screen
+ function seen(){try{return JSON.parse(localStorage.getItem('innovalPushSeen')||'[]')}catch(e){return []}}
+ async function banner(){
+  try{if(!window.innovalSupabase||isAdmin()||document.getElementById('pnBanner'))return;
+   var since=new Date(Date.now()-3*864e5).toISOString();
+   var r=await innovalSupabase.from('innoval_messages').select('message_id,title,body,open_target,created_at').eq('message_type','push').gte('created_at',since).order('created_at',{ascending:false}).limit(1);
+   var m=r.data&&r.data[0];if(!m)return;var sn=seen();if(sn.indexOf(m.message_id)>=0)return;
+   sn.push(m.message_id);localStorage.setItem('innovalPushSeen',JSON.stringify(sn.slice(-50)));
+   var tg=TARGETS.find(function(x){return x[0]===m.open_target})||TARGETS[0];
+   var d=document.createElement('div');d.id='pnBanner';d.dir='rtl';
+   d.innerHTML='<span style="font-size:22px">🔔</span><div style="min-width:0"><b>'+H(m.title)+'</b><small>'+H(m.body)+'</small></div>'+(tg[0]!=='home'?'<button type="button" class="go">افتح</button>':'')+'<button type="button" class="x" aria-label="Close">×</button>';
+   document.body.appendChild(d);
+   d.querySelector('.x').onclick=function(){d.remove()};
+   var g=d.querySelector('.go');if(g)g.onclick=function(){d.remove();try{tg[2]()}catch(e){}};
+   setTimeout(function(){if(d.parentNode)d.remove()},15000);
+  }catch(e){}
+ }
+ setTimeout(banner,4000);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(banner,1500)});
+})();
+</script>
+<style id="innoval-home3-238-css">
+/* One arrow only; tapping a card opens its own page */
+.h3-head i{transform:none!important}
+.hx-sales.h3 .hx-sales-go{display:none!important}
+#hxToday.h3 > :not(.h3-head){display:none!important}
+.hx-sales.h3 .hx-sales-btn,.hx-sales.h3 .hx-sales-split{display:none!important}
+.hx-dues > :not(.h3-head){display:none!important}
+.h3-head{margin-bottom:0!important}
+/* Field Visits page = the previous home */
+#h3Back{display:none;margin:14px 12px 0;border:0;background:#fff;color:#0b6f66;border-radius:14px;padding:10px 14px;font:inherit;font-weight:900;font-size:15px;box-shadow:0 6px 18px rgba(10,80,170,.08);width:calc(100% - 24px);text-align:left}
+body.h3-vmode #h3Back{display:block}
+body.h3-vmode #hxSales,body.h3-vmode #hxDues,body.h3-vmode #hxToday > .h3-head,body.h3-vmode #hxToday .h3-pills,body.h3-vmode .h3-week{display:none!important}
+body.h3-vmode #homeScreen .hx-kpis,body.h3-vmode .hx-kpis.h3-off{display:grid!important}
+body.h3-vmode #homeScreen .hx-actions,body.h3-vmode .hx-actions.h3-off{display:grid!important}
+body.h3-vmode #homeScreen .hx-row,body.h3-vmode .hx-row.h3-off{display:grid!important}
+body.h3-vmode #hxToday.h3{background:#fff;color:inherit;box-shadow:0 8px 22px rgba(10,80,170,.07);border:1px solid #e3eefa}
+body.h3-vmode #hxToday.h3 > :not(.h3-head):not(.h3-pills){display:revert!important}
+body.h3-vmode #hxToday.h3 .hx-today-top{display:flex!important}
+body.h3-vmode #hxToday.h3 .hx-today-list{display:flex!important}
+body.h3-vmode #hxToday.h3 .hx-today-send[hidden]{display:none!important}
+body.h3-vmode #hxToday.h3 .hx-ring .bg{stroke:#e3eefa}body.h3-vmode #hxToday.h3 .hx-ring .fg{stroke:#0a72c9}
+body.h3-vmode #hxToday.h3 .hx-ring b{color:#0f2a4a}body.h3-vmode #hxToday.h3 .hx-ring small{color:#6b7f95}
+body.h3-vmode #hxToday.h3 .hx-today-t b{color:#0f2a4a}body.h3-vmode #hxToday.h3 .hx-today-t small{color:#52677e}
+body.h3-vmode #hxToday.h3 .hx-pc{background:#eef5fd;border:1px solid #d5e5f7;color:#0a4f9e}
+body.h3-vmode #hxToday.h3 .hx-pc.done{background:#e6f7ef;color:#0b7a4b}
+body.h3-vmode #hxToday.h3 .hx-pc.add{background:#0a72c9;color:#fff}
+body.h3-vmode #hxToday.h3::after{display:none}
+</style>
+<script id="innoval-home3-238">
+(function(){
+ var $$=function(id){return document.getElementById(id)};
+ function rebind(card,fn){var h=card&&card.querySelector(':scope > .h3-head');if(!h||h.dataset.h38)return;h.dataset.h38='1';
+  var n=h.cloneNode(true);n.dataset.h38='1';h.parentNode.replaceChild(n,h);n.addEventListener('click',function(e){e.preventDefault();fn()});}
+ function visitsPage(){document.body.classList.add('h3-vmode');try{window.scrollTo({top:0})}catch(e){}history.pushState&&history.pushState({h3:'v'},'');}
+ function back(){document.body.classList.remove('h3-vmode');try{window.scrollTo({top:0})}catch(e){}}
+ window.innovalHomeBack=back;
+ function duesPage(){
+  try{$('modalTitle').textContent='Dues & Collections';
+   $('modalBody').innerHTML='<div dir="rtl" style="text-align:center;padding:26px 10px"><div style="font-size:46px">💰</div><h3 style="margin:10px 0 6px;color:#c2410c">المديونيات والتحصيل</h3><p style="color:#52677e;line-height:1.7;margin:0">هنا هيظهر لكل عميل: <b>المستحق</b> و<b>المتأخر</b> و<b>المحصّل</b> الشهر ده، وأكبر المديونيات.<br>الصفحة هتشتغل أول ما بيانات المديونيات تتضاف للأبلكيشن.</p><span style="display:inline-block;margin-top:14px;background:#fff1e8;color:#c2410c;border-radius:999px;padding:6px 14px;font-weight:800">قريبًا</span></div>';
+   if(typeof openModalLayer==='function')openModalLayer('modal');else $('modal').classList.add('open');}catch(e){toast('Dues & Collections — coming soon')}
+ }
+ function setup(){
+  var v=$$('hxToday');if(!v||!v.classList.contains('h3'))return;
+  rebind(v,visitsPage);
+  rebind($$('hxSales'),function(){if(typeof openAchievement==='function')openAchievement()});
+  rebind($$('hxDues'),duesPage);
+  if(!$$('h3Back')){var b=document.createElement('button');b.type='button';b.id='h3Back';b.textContent='‹  Home';b.onclick=function(){if(history.state&&history.state.h3)history.back();else back()};
+   var hero=document.querySelector('.hx-hero');(hero||v).insertAdjacentElement('afterend',b);}
+ }
+ window.addEventListener('popstate',function(){if(document.body.classList.contains('h3-vmode'))back()});
+ // leaving home (bottom nav etc.) resets to the 3 cards
+ var sh=window.showHome;if(typeof sh==='function')window.showHome=function(){back();return sh.apply(this,arguments)};
+ setTimeout(setup,1000);setTimeout(setup,3500);setInterval(setup,6000);
 })();
 </script>
 </body></html>
